@@ -209,7 +209,8 @@ def collect_dataset(
     server_time = request_json("/api/v3/time")
     server_ms = int(server_time["serverTime"])
     # Use the most recent H2X scheduled cycle boundary, not an arbitrary wall-clock minute.
-    end_time_ms = aligned_cycle_end_ms(server_ms, cycle_start_minute_utc=22)\n    warmup_ms = WARMUP_MINUTES * INTERVAL_MS
+    end_time_ms = aligned_cycle_end_ms(server_ms, cycle_start_minute_utc=22)
+    warmup_ms = WARMUP_MINUTES * INTERVAL_MS
     test_start_ms = end_time_ms - lookback_days * 24 * 60 * INTERVAL_MS
     fetch_start_ms = test_start_ms - warmup_ms
 
