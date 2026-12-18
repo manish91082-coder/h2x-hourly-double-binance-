@@ -1,7 +1,7 @@
 {
   "project_id": "H2X_HOURLY_DOUBLE",
   "project_name": "Binance 10 USDT Hourly Double Capital Research Mission",
-  "checkpoint_id": "H2X-CP-0008",
+  "checkpoint_id": "H2X-CP-0009",
   "checkpoint_date": "2026-12-18",
   "canonical_repository": "manish91082-coder/h2x-hourly-double-binance-",
   "canonical_repository_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-",
@@ -74,6 +74,37 @@
       "run_id": 50226848826,
       "result": "SUCCESS",
       "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226848826"
+    },
+    "first_public_snapshot": {
+      "status": "DATA_VALID",
+      "workflow_run_id": 50230261517,
+      "workflow_run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230261517",
+      "snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-18.jsonl",
+      "snapshot_blob_sha": "53f771d6785cd737770486ba64e451b5e234ba78",
+      "persistence_commit": "10c186465418058aec2b9c1c054f3efbade9f696",
+      "collected_at_utc": "2026-12-18T05:11:29.986110Z",
+      "binance_server_time_utc": "2026-12-18T05:11:24.604Z",
+      "snapshot_status": "DATA_VALID",
+      "symbols_requested": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT"
+      ],
+      "symbols_valid": 4,
+      "closed_1m_candles_per_symbol": 60,
+      "window_start_utc": "2026-12-18T04:11:00.000Z",
+      "window_end_utc": "2026-12-18T05:10:59.999Z",
+      "observation_window_ms": 3600000,
+      "orders_placed": 0,
+      "private_account_access": false,
+      "minimum_notional_usdt_by_symbol": {
+        "BTCUSDT": 5,
+        "ETHUSDT": 5,
+        "BNBUSDT": 5,
+        "SOLUSDT": 5
+      },
+      "quality_audit": "PASS"
     }
   },
   "infrastructure": {
@@ -99,9 +130,15 @@
     "old_repository_resumed": false
   },
   "latest_checkpoint": {
-    "phase": "H2X_CI_PASS_AND_PUBLIC_MARKET_OBSERVER_ACTIVE",
-    "next_action": "Verify first hourly public snapshot schema, timestamps, symbol coverage and JSONL persistence; then build the 30-day observation series.",
-    "last_successful_market_snapshot": null,
+    "phase": "FIRST_PUBLIC_DATA_SMOKE_PASS_FORMAL_OBSERVATION_PENDING",
+    "next_action": "Harden automated snapshot quality gate, then begin the formal scheduled 30-day observation window and reconcile every expected hourly slot.",
+    "last_successful_market_snapshot": {
+      "workflow_run_id": 50230261517,
+      "collected_at_utc": "2026-12-18T05:11:29.986110Z",
+      "snapshot_status": "DATA_VALID",
+      "snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-18.jsonl",
+      "persistence_commit": "10c186465418058aec2b9c1c054f3efbade9f696"
+    },
     "last_successful_destination_ci": {
       "run_id": 50226699735,
       "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226699735",
@@ -123,5 +160,25 @@
     "no_private_account_data": true,
     "no_orders": true,
     "snapshots_are_not_trade_signals": true
+  },
+  "market_observation": {
+    "smoke_snapshot_count": 1,
+    "formal_observation_window_status": "WAITING_FOR_FIRST_SCHEDULED_OBSERVATION",
+    "formal_window_start_utc": null,
+    "target_days": 30,
+    "target_hourly_slots": 720,
+    "observed_formal_slots": 0,
+    "missed_slots": 0,
+    "partial_slots": 0,
+    "rule": "Only successfully persisted scheduled snapshots count; missed/partial slots remain visible and do not count as success."
+  },
+  "capital_feasibility": {
+    "reference_equity_usdt": 10,
+    "minimum_notional_usdt": 5,
+    "minimum_notional_fraction_of_reference_equity": 0.5,
+    "proposed_max_risk_fraction": 0.0025,
+    "proposed_risk_budget_usdt": 0.025,
+    "maximum_gross_adverse_move_fraction_at_minimum_notional_before_costs": 0.005,
+    "trading_status": "BLOCKED_FROM_ACTIVATION_PENDING_COST_AND_FILTER_SIZING_RESEARCH"
   }
 }
