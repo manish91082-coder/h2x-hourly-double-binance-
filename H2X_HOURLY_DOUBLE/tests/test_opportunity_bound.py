@@ -23,3 +23,24 @@ class OpportunityBoundTests(unittest.TestCase):
                 hourly_bound({"A": [{"low": low, "high": high}]*60})
         with self.assertRaises(ValueError):
             hourly_bound({"A": []})
+
+
+class ChronologicalOracleTests(unittest.TestCase):
+    def test_flat_and_hidden_range(self):
+        from H2X_HOURLY_DOUBLE.opportunity_bound import chronological_oracle
+        bars = {"A": [{"open":100,"close":100,"low":50,"high":200}]*60}
+        self.assertAlmostEqual(chronological_oracle(bars), 1)
+        self.assertAlmostEqual(chronological_oracle(bars, .0003, .001), 1)
+
+    def test_compounding_and_costs(self):
+        from H2X_HOURLY_DOUBLE.opportunity_bound import chronological_oracle
+        bars = {"A": [{"open":100,"close":101}]*60}
+        self.assertAlmostEqual(chronological_oracle(bars), 1.01**60)
+        self.assertLess(chronological_oracle(bars,.0003,.001), chronological_oracle(bars))
+
+    def test_no_same_minute_switch(self):
+        from H2X_HOURLY_DOUBLE.opportunity_bound import chronological_oracle
+        bars = {"A":[{"open":1,"close":1}]*60,"B":[{"open":1,"close":1}]*60}
+        bars["A"][1]={"open":2,"close":2}
+        bars["B"][1]={"open":1,"close":2}
+        self.assertAlmostEqual(chronological_oracle(bars),2)
