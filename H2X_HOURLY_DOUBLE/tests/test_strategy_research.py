@@ -1,0 +1,99 @@
+import unittest
+
+from H2X_HOURLY_DOUBLE.strategy_research import (
+    StrategyConfig,
+    candidate_signal,
+    simulate_cycle,
+)
+
+
+def feature_row(symbol,open_ms,**overrides):
+    row = {
+        "status":"DATA_VALID",
+        "symbol":symbol,
+        "last_candle_open_time_ms":open_ms,
+        "last_candle_close_time_ms":open_ms+59999,
+        "last_candle_open":100.0,
+        "last_candle_high":100.1,
+        "last_candle_low":99.9,
+        "last_candle_close":100.05,
+        "last_candle_base_volume":100.0,
+        "last_candle_quote_volume":10000.0,
+        "last_candle_taker_buy_base_volume":60.0,
+        "last_candle_taker_buy_quote_volume":6000.0,
+        "atr14_usdt":0.20,
+        "previous_20m_high":99.9,
+        "previous_20m_low":98.0,
+        "return_5m_pct":0.30,
+        "return_15m_pct":0.50,
+        "return_60m_pct":0.80,
+        "taker_buy_share_60m":0.60,
+        "last_minute_volume_ratio_vs_prior_20":2.0,
+        "ema9":100.0,
+        "ema21":99.5,
+        "ema50":99.0,
+        "trend_context":"UP_TREND",
+        "spread_mean_bps":1.0,
+        "minimum_notional_usdt":5.0,
+    }
+    row.update(overrides)
+    return row
+
+
+class CandidateSignalTests(unittest.TestCase):
+    def test_strong_momentum_breakout_returns_candidate(self):
+        result = candidate_signal(feature_row("BTCUSDT",1_800_000_000_000))
+        self.assertIsNotNone(result)
+        self.assertEqual(result["side"],"LONG")
+        self.assertEqual(result["strategy_id"],"momentum_breakout_v1")
+
+    def test_missing_breakout_does_not_signal(self):
+        row = feature_row("BTCUSDT",1_800_000_000_000,last_candle_close=99.8)
+        self.assertIsNone(candidate_signal(row))
+
+    def test_wide_spread_does_not_signal(self):
+        row = feature_row("BTCUSDT",1_800_000_000_000,spread_mean_bps=10.0)
+        self.assertIsNone(candidate_signal(row))
+
+    def test_downtrend_does_not_signal(self):
+        row = feature_row("BTCUSDT",1_800_000_000_000,trend_context="DOWN_TREND")
+        self.assertIsNone(candidate_signal(row))
+
+
+class CandidateBacktestTests(unittest.TestCase):
+    def test_candidate_entry_uses_next_candle_open(self):
+        t0 = 1_800_000_000_000
+        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0)
+        next_bar = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=101.2,last_candle_low=100.1,last_candle_close=101.0)
+        result = simulate_cycle([signal,next_bar],cycle_id="test-next-open",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        self.assertEqual(result["trades_closed"],1)
+        self.assertEqual(result["trades"][0]["entry_time_ms"],t0+60_000)
+        self.assertGreater(result["trades"][0]["entry_exec_price"],100.2)
+
+    def test_stop_wins_when_stop_and_target_touch_same_candle(self):
+        t0 = 1_800_000_000_000
+        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0)
+        both_hit = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=101.5,last_candle_low=99.0,last_candle_close=100.5)
+        result = simulate_cycle([signal,both_hit],cycle_id="test-stop-first",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        self.assertEqual(result["trades_closed"],1)
+        self.assertEqual(result["trades"][0]["exit_reason"],"STOP")
+
+    def test_no_signal_is_reported_as_missed_cycle(self):
+        rows = [feature_row("BTCUSDT",1_800_000_000_000,spread_mean_bps=50.0)]
+        result = simulate_cycle(rows,cycle_id="test-no-signal",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        self.assertEqual(result["status"],"MISSED_NO_QUALIFIED_TRADE")
+
+    def test_risk_sized_position_below_minimum_is_rejected(self):
+        t0 = 1_800_000_000_000
+        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0)
+        next_bar = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,atr14_usdt=2.0)
+        result = simulate_cycle([signal,next_bar],cycle_id="test-min-notional",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        self.assertGreaterEqual(result["unfilled_or_rejected_candidates"],1)
+
+    def test_simulator_never_claims_live_orders(self):
+        result = simulate_cycle([],cycle_id="test-safe",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        self.assertEqual(result["status"],"PARTIAL")
+
+
+if __name__ == "__main__":
+    unittest.main()
