@@ -30,6 +30,7 @@ STABLE_BASES = {
     "RLUSD", "RWUSD", "U",
 }
 TOKENIZED_EQUITY_BASES = {"NVDAB", "SOXLB", "SOXSB", "SNDKB"}
+TOKENIZED_COMMODITY_BASES = {"XAUT", "PAXG"}
 LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR", "2L", "2S", "3L", "3S", "5L", "5S")
 MAX_UNIVERSE = 30
 MIN_24H_QUOTE_VOLUME_USDT = 1_000_000.0
@@ -112,6 +113,7 @@ def select_universe(
             and meta.get("isSpotTradingAllowed") is True
             and base not in STABLE_BASES
             and base not in TOKENIZED_EQUITY_BASES
+            and base not in TOKENIZED_COMMODITY_BASES
             and not (base.endswith("B") and base != "BNB")
             and not any(base.endswith(suffix) for suffix in LEVERAGED_SUFFIXES)
         ):

@@ -40,6 +40,8 @@ class IntrahourObserverTests(unittest.TestCase):
             meta("NVDABUSDT", "NVDAB"),
             meta("SOXLBUSDT", "SOXLB"),
             meta("SNDKBUSDT", "SNDKB"),
+            meta("XAUTUSDT", "XAUT"),
+            meta("PAXGUSDT", "PAXG"),
             meta("FAKEUSDT", "FAKE", status="HALT"),
             meta("HIGHMINUSDT", "HIGHMIN", min_notional="25"),
             meta("NOUSDT", "NO", quote="BTC"),
@@ -58,6 +60,8 @@ class IntrahourObserverTests(unittest.TestCase):
             ticker("NVDABUSDT", 900_000_000),
             ticker("SOXLBUSDT", 900_000_000),
             ticker("SNDKBUSDT", 900_000_000),
+            ticker("XAUTUSDT", 900_000_000),
+            ticker("PAXGUSDT", 900_000_000),
             ticker("FAKEUSDT", 900_000_000),
             ticker("HIGHMINUSDT", 900_000_000),
             ticker("STEPFLOORUSDT", 900_000_000, price="10"),
@@ -69,7 +73,8 @@ class IntrahourObserverTests(unittest.TestCase):
         self.assertEqual(names[:4], ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"])
         self.assertEqual(names[4], "XRPUSDT")
         for excluded in ("USDCUSDT", "RLUSDUSDT", "RWUSDUSDT", "UUSDT",
-                         "NVDABUSDT", "SOXLBUSDT", "SNDKBUSDT", "FAKEUSDT",
+                         "NVDABUSDT", "SOXLBUSDT", "SNDKBUSDT", "XAUTUSDT",
+                         "PAXGUSDT", "FAKEUSDT",
                          "HIGHMINUSDT", "STEPFLOORUSDT"):
             self.assertNotIn(excluded, names)
 

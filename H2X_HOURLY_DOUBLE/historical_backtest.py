@@ -318,6 +318,14 @@ def run_historical_backtest(
         "symbols_used":list(candle_map),
         "historical_data_source":"Binance public Spot one-minute OHLCV klines",
         "historical_spread_warning":"Order-book spread is not stored in public klines; fixed 2bps and 5bps sensitivity assumptions are not observed historical spread data.",
+        "universe_selection_provenance":{
+            "method":"Current Binance exchangeInfo and current 24h ticker volume ranking",
+            "applied_retrospectively":True,
+            "point_in_time_universe_reconstructed":False,
+            "delisted_historical_symbols_included":False,
+            "survivorship_and_current_liquidity_bias":"PRESENT",
+            "warning":"This is an in-sample baseline using a current screened universe; it is not an unbiased point-in-time universe test."
+        },
         "daily_loss_limit_fraction":0.01,
         "max_peak_to_trough_drawdown_limit_fraction":0.03,
         "scenarios":scenario_reports,
