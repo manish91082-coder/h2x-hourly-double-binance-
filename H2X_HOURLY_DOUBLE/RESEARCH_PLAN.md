@@ -1,68 +1,95 @@
 # H2X Research and Execution Plan
 
-## Current execution checkpoint — H2X-CP-0012 (18 December 2026)
-- Dedicated-repository CI: PASS, Python 3.12 compile and 24/24 deterministic tests.
-- Two operational public-data smoke snapshots: PASS, 4/4 symbols and 60 closed 1m candles per symbol, persisted to GitHub.
-- New post-persistence validator: PASS in live hosted workflow run 50230662636; partial/stale/malformed snapshots fail the data-quality step after persistence.
-- Scheduled-only 720-slot ledger: implemented in `record_observation.py`; tests cover prestart attempts, first-success window start, gap/MISSED creation, partial/failed slots, duplicate protection, late-arrival non-backfill and 720-slot completion.
-- Latest dedicated CI: [50231621863 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863), 35/35 tests PASS.
-- Non-scheduled push regression run [50231723128 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128): ledger returns NO_OP, absent ledger path does not break persistence, post-persistence validator passes.
-- Previous regression failure [50231540123](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231540123) caught a direct-execution import issue, fixed and verified.
-- Formal P1 observation window: NOT STARTED; three push-triggered smoke snapshots do not count. The observation ledger file remains absent until the first successful scheduled event.
-- Formal target: 30 days / 720 expected hourly slots. Reconcile each slot as SUCCESS, PARTIAL, FAILED or MISSED; never omit missed runs or convert partial data into success.
-- Micro-capital feasibility warning: all four watched pairs reported 5 USDT minimum notional in the first snapshot, equal to 50% of the 10 USDT reference equity. The proposed 0.25% risk ceiling equals 0.025 USDT. Trading remains blocked until fees, spread, slippage, tick/step-size and minimum-notional compatibility are proven together.
-- Both smoke snapshots are operational tests and do not count as any of the formal 720 scheduled observations.
+## Current checkpoint — H2X-CP-0013 (18 December 2026)
 
+### Mission definition
+- Initial reference capital: 10 USDT.
+- Objective: at the end of each completed 60-minute cycle, net realized/reconciled equity after all fees, spread, slippage and exit costs must be at least 2.00× that cycle's starting equity.
+- Multiple sequential trades may be evaluated inside the 60-minute window. The mission is not one trade or one scan per hour.
+- One concurrent position maximum. No forced entry. No Martingale, averaging down, leverage or margin.
+- This is an objective, not a guaranteed return.
 
-## P0 — Canonical mission and safe bootstrap
-Deliverables: continuity, state JSON, rules, math tests, hourly public-data collector and scheduled workflow.
-Exit gate: files committed; deterministic tests pass; first public snapshot is source-timestamped and validated.
-Status at CP-0001: bootstrap prepared; first workflow run not yet verified.
+### Verified intrahour infrastructure
+- Scheduled workflow: `.github/workflows/h2x-intrahour-engine.yml`, active, cron `22 * * * *` UTC.
+- Each scheduled run operates for 3600 seconds after market-universe and initial-data warm-up.
+- Book ticker target interval 5 seconds; closed-1m feature refresh 60 seconds.
+- Up to 30 liquid USDT Spot pairs. Four core pairs (BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT) are mandatory.
+- Additional symbols require at least 1,000,000 USDT 24h quote volume and effective minimum order size <=10 USDT. The effective floor combines exchange notional and LOT_SIZE/MARKET_LOT_SIZE minimum quantity × last price.
+- Stablecoin-base, leveraged and tokenized-equity-like assets are excluded.
+- Per-minute features include returns, realized volatility, quote volume, taker-buy share, volume ratio, EMA9/21/50 and descriptive context; these are not validated trade signals.
+- Session outputs: compressed per-symbol feature rows, session manifest and validated 4-core-symbol quality snapshot.
+- Hardened smoke [50236334496 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236334496): 12 expected book polls, 12 actual with data, zero missed, 30-symbol universe, 60 compressed records, core 4/4 valid, quality validator PASS.
+- CI [50236869206 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236869206): Python compile PASS, 53/53 tests PASS.
+- Smoke is a 60-second infrastructure test only; it is not a full 60-minute run, a paper trade, or evidence of 2× profitability.
 
-## P1 — Market observation and data integrity
-- Collect hourly snapshots for BTCUSDT, ETHUSDT, BNBUSDT and SOLUSDT.
-- Store Binance server time, exchange status, current filters/min notional, best bid/ask, spread and statistics from last 60 closed one-minute candles.
-- Record collection time, endpoint, per-symbol errors and schema validation.
-- Observe for at least 30 days; 720 hourly observations is an intended sample count, not a guarantee that every scheduled run occurs.
-- GitHub scheduled workflow is approximate, not an exchange clock. Schedule at minute 17 UTC rather than minute 00 because GitHub documents potential schedule delays/dropped runs under high load.
-- `record_observation.py` updates the formal ledger only for `schedule` events; workflow_dispatch and push-triggered smoke snapshots do not count.
-- First quality-valid scheduled snapshot anchors the 720-slot window. Missing hours discovered at the next observation are recorded as MISSED; duplicate and late arrivals are kept separately and never overwrite an earlier slot.
-- PARTIAL snapshots are persisted before the post-persistence validator fails the clean-data gate; the ledger retains the PARTIAL status. A DATA_VALID-labelled record that fails the full quality validator is recorded FAILED, not SUCCESS.
+### Paper-cycle engine
+- `intrahour_cycle.py` supports multiple sequential closed paper trades and reconciles net realized P&L after entry fee, exit fee and slippage.
+- It enforces one position at a time, 0.25% planned loss cap per trade and 50% maximum position fraction.
+- When the cycle target is reached, further entries in that cycle are blocked.
+- No strategy is activated yet. Current smoke cycle = NOT_EVALUATED; paper trades = 0.
 
-## P2 — Historical data acquisition
-- Use Binance's official public-data repository/archive for personal, non-production historical research only.
-- Record exact archive URL, product, symbol, interval, date range, file size and SHA-256 checksum.
-- Check timestamps, duplicates, gaps, OHLC consistency, volume and schema.
-- Respect Binance Public Data terms, including non-commercial and redistribution restrictions. Do not use those archives to power a commercial product or paid signals.
-- Keep Spot and derivatives data separate. Initial H2X scope remains Spot.
+### Formal 30-day observation
+- Target: 30 days / 720 scheduled 60-minute cycles.
+- Only GitHub schedule events update the formal ledger; push/manual smoke events are excluded.
+- Slot anchor uses `intrahour_session.session_start_utc` when present, so the cycle is labelled to its start hour, not its collection-end time.
+- First quality-valid scheduled 3600-second cycle starts the formal window.
+- Gaps become immutable MISSED; PARTIAL/FAILED remain visible; duplicates and late arrivals never rewrite history.
+- Ledger file remains absent; formal count 0/720.
 
-## P3 — Baselines and strategy hypotheses
-Pre-register hypotheses before examining held-out data:
-1. No-trade baseline and simple buy/hold reference.
-2. Trend/momentum continuation.
-3. Breakout with volatility and liquidity filters.
-4. Regime-filtered mean reversion.
-5. Cost-aware volatility expansion.
-6. ML/meta-model only if it adds reproducible out-of-sample value over simpler baselines.
+### Capital feasibility blocker
+- Core pairs recently reported 5 USDT minimum notional, 50% of the 10 USDT starting reference.
+- Proposed per-trade planned-loss ceiling is 0.25% of cycle starting equity (0.025 USDT at 10 USDT).
+- Fees, spread, slippage, stop distance and quantity-step compatibility must be demonstrated together before a strategy activates.
+- Actual account fee tier has not been verified.
 
-Each experiment defines universe, timestamps, features, parameters, order timing, fill model, risk sizing, stop/exit logic and acceptance metrics before evaluation.
+## P0 — Instrumentation and state governance
+Status: PASS for public-data observer smoke; first scheduled full 3600-second run pending.
+Deliverables: continuous observer, intrahour cycle accounting, strict universe filters, compressed evidence, 720-cycle ledger, quality gate and continuity.
+Exit gate: scheduled full-session run completes, persists outputs, starts formal ledger and passes quality checks.
 
-## P4 — Cost-aware simulation and robustness
-Include applicable maker/taker fees, spread, slippage, partial fills, latency, min notional, tick/step size and rejected orders. Use next executable prices, not a convenient candle close. Use chronological train/validation/test splits and walk-forward tests. Preserve a final untouched holdout.
+## P1 — Formal continuous observation
+- Begin at the first quality-valid scheduled 3600-second cycle.
+- Collect 5-second book observations and 60-second feature refreshes for the screened universe.
+- Reconcile each completed cycle as SUCCESS, PARTIAL, FAILED or MISSED.
+- Target 30 days / 720 cycles; no missing results may be silently omitted.
+- Store UTC cycle-start/end times, universe membership, quote volume, current filters, bid/ask, spread statistics, candle features and data-quality result.
 
-Report net/gross return separately, hourly target hit rate, consecutive HIT streak, max drawdown, downside tail, losing streak, risk of ruin, profit factor, expectancy, trade count, exposure, turnover, fees, spread, slippage, missed fills and parameter/cost sensitivity.
+## P2 — Historical data and execution-cost model
+- Acquire historical Spot klines and, where available, trade/book data for the screened universe.
+- Record source URLs, symbol, interval, date range, file size and SHA-256.
+- Model account fee tier, maker/taker fills, spread, slippage, partial fills, latency, minimum notional, quantity step and rejected orders.
+- Do not assume a candle-close fill if the signal needs that same close.
+- Keep Spot separate from derivatives and respect source licensing/redistribution restrictions.
 
-A strategy is not suitable for H2X merely because average return is positive. Test whether the 100% net hourly hurdle was met out of sample, how often, and with what drawdown/ruin profile. A historic hit does not imply repeatability.
+## P3 — Multi-trade strategy research
+Pre-register hypotheses before validation/holdout:
+1. No-trade baseline.
+2. Momentum continuation with trend + taker-flow + spread filter.
+3. Volatility breakout with volume expansion and liquidity gate.
+4. Regime-filtered mean reversion with strict stops.
+5. Cross-sectional relative-strength rotation across screened USDT assets.
+6. Hybrid ensemble only if it adds reproducible out-of-sample net value over simple baselines.
+
+Each candidate defines entry/exit rules, timeouts, exact position sizing, fee/slippage model, max sequential trades per cycle, one-position enforcement, stops, daily/drawdown rules, no-trade conditions and cycle-level realized-equity reconciliation.
+
+The key metric is the fraction of complete 60-minute cycles meeting the 2× net hurdle, alongside worst-cycle loss, maximum drawdown, ruin risk, cost sensitivity and regime stability. Do not optimise only for one lucky hour.
+
+## P4 — Chronological backtest and robustness
+- Chronological train/validation/test and walk-forward splits.
+- Untouched final holdout.
+- Conservative execution cost, delay and partial-fill simulation.
+- Report net/gross return separately, cycle HIT rate, missed cycles, consecutive streak, max drawdown, downside tail, losing streak, profit factor, expectancy, turnover, fee, spread, slippage, trade count and exposure.
+- A positive average return is not enough. Test how often 2× net actually occurs within 60 minutes and at what risk.
 
 ## P5 — Forward paper validation
 Only after P4 passes:
-- Run a minimum 30-day forward paper trial.
-- Use live public market data, simulated orders and pessimistic fills.
-- Reconcile hourly equity and costs.
-- Report missing runs and target misses; never backfill absent results as wins.
-- Compare paper results with locked backtest expectations.
+- Minimum 30-day forward paper trial on live public data.
+- Multiple sequential paper trades may occur in one 60-minute cycle; no overlapping position.
+- Reconcile actual fees, spread, slippage and realized equity.
+- Report every cycle as HIT/MISSED/PARTIAL/FAILED with immutable evidence.
+- No strategy is active yet.
 
-## P6 — Restricted live pilot review
-Not enabled. Requires P1–P5 evidence and independent audit, robust positive out-of-sample edge after conservative costs, account-specific fee/filter verification, tested kill switch and reconciliation, separate explicit user authorization, Spot-only API, withdrawals disabled, IP restriction and hard capital-loss limit.
+## P6 — Restricted live-pilot review
+Not authorized. Requires P1–P5 evidence, independent audit, positive out-of-sample edge after conservative costs, account-specific fee/filter verification, kill switch and reconciliation tests, separate explicit user authorization, Spot-only API, withdrawals disabled, IP restriction and hard loss limits.
 
-A verified 2× every-hour system may remain unachievable. If evidence rejects the objective under the risk envelope, report it honestly rather than escalating risk.
+If the objective cannot be met under the locked risk envelope, report it honestly rather than escalating risk.
