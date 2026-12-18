@@ -278,7 +278,23 @@ def simulate_cycle(
             rejected_entries.append({"symbol":symbol,"reason":"Invalid cost-adjusted unit risk"})
             return None
 
-        risk_budget = starting_equity_usdt * config.risk_fraction_per_trade
+        base_risk_budget = starting_equity_usdt * config.risk_fraction_per_trade
+        risk_headroom = (
+            math.inf if max_loss_floor_usdt is None
+            else max(0.0, equity - max_loss_floor_usdt)
+        )
+        # The next position may use only the risk headroom remaining above
+        # the daily-loss / peak-drawdown floor, never the full budget blindly.
+        risk_budget = min(base_risk_budget, risk_headroom)
+        if risk_budget <= 1e-12:
+            rejected_entries.append({
+                "symbol":symbol,
+                "reason":"No risk headroom remaining above daily/drawdown floor",
+                "risk_headroom_usdt":risk_headroom,
+                "max_loss_floor_usdt":max_loss_floor_usdt,
+            })
+            return None
+
         position_cap = equity * config.max_position_fraction
         quantity_by_risk = risk_budget / per_unit_risk
         quantity_by_position = position_cap / entry_exec
@@ -396,7 +412,9 @@ def simulate_cycle(
                 equity += trade["net_realized_pnl_usdt"]
 
     net_pnl = equity - starting_equity_usdt
-    risk_stop_triggered = max_loss_floor_usdt is not None and equity <= max_loss_floor_usdt
+    risk_stop_triggered = (
+        max_loss_floor_usdt is not None and equity <= max_loss_floor_usdt + 1e-9
+    )
     if risk_stop_triggered:
         status = "RISK_STOP"
     elif equity >= target:

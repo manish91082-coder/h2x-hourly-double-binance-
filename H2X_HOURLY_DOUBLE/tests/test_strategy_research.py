@@ -105,15 +105,41 @@ class CandidateBacktestTests(unittest.TestCase):
         result = simulate_cycle([signal,duplicate,next_bar],cycle_id="deduplicate",cycle_start_utc="2027-01-15T08:00:00Z",starting_equity_usdt=10.0)
         self.assertEqual(result["trades_closed"],0)
 
-    def test_max_loss_floor_stops_new_entries_in_the_same_cycle(self):
+    def test_remaining_risk_headroom_caps_position_loss_at_hard_floor(self):
         t0 = 1_800_000_000_000
-        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0,atr14_usdt=0.03)
-        stop_bar = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=100.3,last_candle_low=99.0,last_candle_close=100.1,atr14_usdt=0.03)
-        later_bar = feature_row("BTCUSDT",t0+120_000,last_candle_open=100.1,last_candle_high=101.5,last_candle_low=100.0,last_candle_close=101.0,atr14_usdt=0.03)
-        result = simulate_cycle([signal,stop_bar,later_bar],cycle_id="daily-stop",cycle_start_utc="2027-01-15T08:00:00Z",starting_equity_usdt=10.0,max_loss_floor_usdt=9.99)
+        signal = feature_row(
+            "BTCUSDT",t0,last_candle_open=10.0,last_candle_high=10.02,
+            last_candle_low=9.99,last_candle_close=10.02,
+            last_candle_quote_volume=10000.0,previous_20m_high=10.0,
+            atr14_usdt=0.01,ema9=10.01,ema21=10.0,ema50=9.99,
+            spread_mean_bps=0.0
+        )
+        stop_bar = feature_row(
+            "BTCUSDT",t0+60_000,last_candle_open=10.02,last_candle_high=10.10,
+            last_candle_low=9.99,last_candle_close=10.04,atr14_usdt=0.01,
+            spread_mean_bps=0.0
+        )
+        later_bar = feature_row(
+            "BTCUSDT",t0+120_000,last_candle_open=10.04,last_candle_high=10.3,
+            last_candle_low=10.0,last_candle_close=10.2,atr14_usdt=0.01,
+            spread_mean_bps=0.0
+        )
+        config=StrategyConfig(fee_rate_per_side=0.0,slippage_bps_per_side=0.0)
+        hard_floor=10.0-(5.0/10.02*0.015)
+        result = simulate_cycle(
+            [signal,stop_bar,later_bar],
+            cycle_id="daily-stop",
+            cycle_start_utc="2027-01-15T08:00:00Z",
+            starting_equity_usdt=10.0,
+            config=config,
+            max_loss_floor_usdt=hard_floor
+        )
         self.assertEqual(result["trades_closed"],1)
         self.assertEqual(result["status"],"RISK_STOP")
         self.assertTrue(result["risk_stop_triggered"])
+        self.assertGreaterEqual(result["ending_realized_equity_usdt"],hard_floor-1e-8)
+        self.assertLessEqual(result["ending_realized_equity_usdt"],hard_floor+1e-8)
+        self.assertAlmostEqual(result["trades"][0]["risk_budget_applied_usdt"],5.0/10.02*0.015,places=7)
 
     def test_no_signal_is_reported_as_missed_cycle(self):
         rows = [feature_row("BTCUSDT",1_800_000_000_000,spread_mean_bps=50.0)]
