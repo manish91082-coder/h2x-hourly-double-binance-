@@ -41,6 +41,11 @@ def feature_row(symbol,open_ms,**overrides):
 
 
 class CandidateSignalTests(unittest.TestCase):
+    def test_unknown_strategy_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "Unregistered research strategy"):
+            candidate_signal(feature_row("BTCUSDT", 1_800_000_000_000),
+                             StrategyConfig(strategy_id="unknown_research_strategy"))
+
     def test_strong_momentum_breakout_returns_candidate(self):
         result = candidate_signal(feature_row("BTCUSDT",1_800_000_000_000))
         self.assertIsNotNone(result)
