@@ -1,7 +1,7 @@
 {
   "project_id": "H2X_HOURLY_DOUBLE",
   "project_name": "Binance 10 USDT Hourly Double Capital Research Mission",
-  "checkpoint_id": "H2X-CP-0012",
+  "checkpoint_id": "H2X-CP-0013",
   "checkpoint_date": "2026-12-18",
   "canonical_repository": "manish91082-coder/h2x-hourly-double-binance-",
   "canonical_repository_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-",
@@ -13,7 +13,7 @@
     "hourly_multiplier": 2,
     "required_hourly_net_return_pct": 100,
     "hour_boundary_timezone": "UTC",
-    "target_definition": "At each completed UTC hour, net realized/reconciled equity must be at least 2.0 times reconciled equity at that hour's start.",
+    "target_definition": "Within every completed 60-minute cycle, net realized/reconciled equity after all costs must be at least 2.00x reconciled equity at that cycle's start. Continuous observation runs throughout the cycle; this is not one scan or one trade per hour.",
     "strict_reference_ladder": "initial_capital_usdt * hourly_multiplier ** completed_hours",
     "miss_policy": "Record MISSED; reset consecutive-hit streak; never rewrite historical results.",
     "profit_measurement": "After commissions, spread, slippage and estimated liquidation/exit costs; unrealized PnL excluded.",
@@ -108,12 +108,12 @@
       "quality_gate_live_run_id": 50230662636
     },
     "dedicated_repository_ci_latest": {
-      "run_id": 50231975197,
+      "run_id": 50236869206,
       "result": "SUCCESS",
-      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231975197",
+      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236869206",
       "python_compile": "PASS",
-      "tests": "35/35 PASS",
-      "commit_sha": "43739a692f74fa9b8cbdb8be7f3a84636d95e8b2"
+      "tests": "53/53 PASS",
+      "commit_sha": "71a4beebf998f93e192294974779a0476ad86f0b"
     },
     "post_persistence_snapshot_quality_gate": {
       "status": "LIVE_PASS",
@@ -165,7 +165,54 @@
       "formal_window_start_utc": null,
       "observed_formal_slots": 0,
       "last_non_scheduled_noop_run_id": 50231723128,
-      "last_non_scheduled_noop_result": "NO_OP_VERIFIED"
+      "last_non_scheduled_noop_result": "NO_OP_VERIFIED",
+      "cycle_slot_anchor": "intrahour_session.session_start_utc when present; collected_at_utc is fallback.",
+      "cycle_start_alignment_test": "Covered by passing CI run 50236869206."
+    },
+    "intrahour_engine": {
+      "status": "ACTIVE_VERIFIED",
+      "workflow_id": 458853649,
+      "workflow_path": ".github/workflows/h2x-intrahour-engine.yml",
+      "cron_utc": "22 * * * *",
+      "duration_seconds": 3600,
+      "warmup_excluded_from_cycle_clock": true,
+      "book_poll_interval_seconds": 5,
+      "feature_refresh_interval_seconds": 60,
+      "max_universe_symbols": 30,
+      "core_symbols": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT"
+      ],
+      "paper_strategy_active": false,
+      "live_trading_enabled": false,
+      "orders_placed": 0
+    },
+    "intrahour_smoke_latest": {
+      "run_id": 50236334496,
+      "result": "SUCCESS",
+      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236334496",
+      "duration_seconds_requested": 60,
+      "duration_seconds_actual": 62.017,
+      "universe_size": 30,
+      "expected_book_poll_cycles": 12,
+      "actual_book_poll_cycles": 12,
+      "book_poll_cycles_with_data": 12,
+      "missed_book_poll_cycles": 0,
+      "feature_refreshes": 2,
+      "minute_feature_records": 60,
+      "core_snapshot_status": "DATA_VALID",
+      "core_symbols_valid": 4,
+      "post_persistence_validator": "PASS",
+      "paper_strategy_active": false,
+      "paper_trades": 0,
+      "paper_cycle_status": "NOT_EVALUATED",
+      "live_trading_enabled": false,
+      "orders_placed": 0,
+      "private_account_access": false,
+      "manifest_path": "H2X_HOURLY_DOUBLE/data/intrahour/2026-12-18/session_50236334496.json",
+      "compressed_records_path": "H2X_HOURLY_DOUBLE/data/intrahour/2026-12-18/session_50236334496.jsonl.gz"
     }
   },
   "infrastructure": {
@@ -191,8 +238,8 @@
     "old_repository_resumed": false
   },
   "latest_checkpoint": {
-    "phase": "CP0012_LEDGER_NON_SCHEDULED_NOOP_AND_DOCS_CI_PASS",
-    "next_action": "Verify first schedule-triggered run creates observation_ledger.json and starts formal 720-slot P1; keep 10 USDT minimum-notional and cost feasibility research as a separate gate.",
+    "phase": "CONTINUOUS_INTRAHOUR_ENGINE_SMOKE_PASS_CP0013",
+    "next_action": "Verify first scheduled 3600-second cycle and start the formal 720-cycle ledger; build and test a cost-aware multi-trade paper strategy while keeping live execution disabled.",
     "last_successful_market_snapshot": {
       "run_id": 50231723128,
       "run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128",
@@ -229,7 +276,7 @@
   },
   "market_observation": {
     "smoke_snapshot_count": 3,
-    "formal_observation_window_status": "WAITING_FOR_FIRST_QUALITY_VALID_SCHEDULED_SNAPSHOT",
+    "formal_observation_window_status": "WAITING_FOR_FIRST_QUALITY_VALID_SCHEDULED_INTRAHOUR_CYCLE",
     "formal_window_start_utc": null,
     "target_days": 30,
     "target_hourly_slots": 720,
@@ -256,5 +303,25 @@
     "proposed_risk_budget_usdt": 0.025,
     "maximum_gross_adverse_move_fraction_at_minimum_notional_before_costs": 0.005,
     "trading_status": "BLOCKED_PENDING_FEES_SPREAD_SLIPPAGE_AND_FILTER_SIZING_RESEARCH"
+  },
+  "execution_model": {
+    "cycle_duration_seconds": 3600,
+    "multiple_sequential_trades_allowed": true,
+    "one_concurrent_position_max": true,
+    "paper_strategy_active": false,
+    "live_execution_enabled": false,
+    "workflow_id": 458853649,
+    "schedule_utc": "22 * * * *",
+    "observer_duration_seconds": 3600,
+    "warmup_excluded_from_cycle_clock": true,
+    "book_poll_interval_seconds": 5,
+    "feature_refresh_interval_seconds": 60,
+    "universe_max_symbols": 30,
+    "core_symbols": [
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "SOLUSDT"
+    ]
   }
 }
