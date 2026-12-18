@@ -1,4 +1,4 @@
-name: H2X opportunity diagnostic
+name: H2X opportunity diagnostic V2
 on:
   push:
     paths:
