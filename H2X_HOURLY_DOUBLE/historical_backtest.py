@@ -192,7 +192,10 @@ def run_historical_backtest(
     spread_scenarios:tuple[float,...]=(2.0,5.0),
     slippage_bps_per_side:float=2.0,
     fee_rate_per_side:float=0.001,
+    strategy_id:str="momentum_breakout_v1",
 )->dict[str,Any]:
+    if strategy_id not in ("momentum_breakout_v1", "mean_reversion_v1", "volatility_expansion_v1"):
+        raise ValueError("Unregistered research strategy: "+strategy_id)
     manifest=json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     if manifest.get("quality_gate")!="PASS":
         raise RuntimeError("historical dataset quality gate did not pass")
@@ -231,6 +234,7 @@ def run_historical_backtest(
     scenario_reports={}
     for spread in spread_scenarios:
         config=StrategyConfig(
+            strategy_id=strategy_id,
             fee_rate_per_side=fee_rate_per_side,
             slippage_bps_per_side=slippage_bps_per_side,
             max_spread_bps=max(5.0,spread),
@@ -312,6 +316,7 @@ def run_historical_backtest(
         "project":"H2X_HOURLY_DOUBLE",
         "dataset_id":manifest["dataset_id"],
         "research_mode":"HISTORICAL_PAPER_BACKTEST_ONLY",
+        "strategy_id":strategy_id,
         "initial_capital_usdt":10.0,
         "hourly_target_multiple":2.0,
         "hourly_cycle_count":expected_cycles,
@@ -351,11 +356,12 @@ def main()->int:
     parser.add_argument("--spreads-bps",nargs="+",type=float,default=[2.0,5.0])
     parser.add_argument("--slippage-bps-per-side",type=float,default=2.0)
     parser.add_argument("--fee-rate-per-side",type=float,default=0.001)
+    parser.add_argument("--strategy-id",choices=["momentum_breakout_v1","mean_reversion_v1","volatility_expansion_v1"],default="momentum_breakout_v1")
     args=parser.parse_args()
     report=run_historical_backtest(
         manifest_path=args.manifest,data_dir=args.data_dir,output_path=args.output,
         spread_scenarios=tuple(args.spreads_bps),slippage_bps_per_side=args.slippage_bps_per_side,
-        fee_rate_per_side=args.fee_rate_per_side,
+        fee_rate_per_side=args.fee_rate_per_side,strategy_id=args.strategy_id,
     )
     print(json.dumps({
         "dataset_id":report["dataset_id"],
