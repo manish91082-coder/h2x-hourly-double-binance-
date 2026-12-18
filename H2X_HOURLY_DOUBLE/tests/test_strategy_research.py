@@ -41,6 +41,28 @@ def feature_row(symbol,open_ms,**overrides):
 
 
 class CandidateSignalTests(unittest.TestCase):
+    def test_mean_reversion_recovery(self):
+        cfg = StrategyConfig(strategy_id="mean_reversion_v1")
+        row = feature_row("BTCUSDT", 1800000000000, return_15m_pct=-0.3, ema9=99.9, ema21=100.5)
+        self.assertEqual(candidate_signal(row, cfg)["strategy_id"], cfg.strategy_id)
+        self.assertIsNone(candidate_signal(dict(row, return_5m_pct=-0.1), cfg))
+        self.assertIsNone(candidate_signal(dict(row, ema21=99.0), cfg))
+
+    def test_volatility_expansion_without_trend_gate(self):
+        cfg = StrategyConfig(strategy_id="volatility_expansion_v1")
+        row = feature_row("BTCUSDT", 1800000000000, trend_context="DOWN_TREND")
+        self.assertEqual(candidate_signal(row, cfg)["strategy_id"], cfg.strategy_id)
+        self.assertIsNone(candidate_signal(dict(row, last_minute_volume_ratio_vs_prior_20=1.49), cfg))
+        self.assertIsNone(candidate_signal(dict(row, previous_20m_high=101.0), cfg))
+
+    def test_comparative_strategies_reject_invalid_market_data(self):
+        for strategy in ("mean_reversion_v1", "volatility_expansion_v1"):
+            cfg = StrategyConfig(strategy_id=strategy)
+            row = feature_row("BTCUSDT", 1800000000000, return_15m_pct=-0.3, ema9=99.9, ema21=100.5)
+            for patch in ({"spread_mean_bps": 6}, {"atr14_usdt": 0}, {"last_candle_close": float("nan")}, {"status": "INVALID"}):
+                with self.subTest(strategy=strategy, patch=patch):
+                    self.assertIsNone(candidate_signal(dict(row, **patch), cfg))
+
     def test_unknown_strategy_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "Unregistered research strategy"):
             candidate_signal(feature_row("BTCUSDT", 1_800_000_000_000),
