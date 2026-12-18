@@ -1,0 +1,36 @@
+{
+  "duplicate_slot_attempts": [],
+  "formal_window_end_exclusive_utc": "2027-01-17T18:00:00Z",
+  "formal_window_start_utc": "2026-12-18T18:00:00Z",
+  "formal_window_status": "IN_PROGRESS",
+  "last_processed_run_id": "50357952195",
+  "last_processed_snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-18.jsonl",
+  "last_update_utc": "2026-12-18T19:13:39.119162+00:00",
+  "late_or_out_of_order_attempts": [],
+  "post_window_attempts": [],
+  "prestart_attempts": [],
+  "project": "H2X_HOURLY_DOUBLE",
+  "schema_version": "1.0",
+  "slots": [
+    {
+      "collected_at_utc": "2026-12-18T19:13:38.957768+00:00",
+      "cycle_start_utc": "2026-12-18T18:13:36.962617+00:00",
+      "slot_utc": "2026-12-18T18:00:00Z",
+      "snapshot_status": "DATA_VALID",
+      "status": "SUCCESS",
+      "symbols_valid": 4,
+      "workflow_run_id": "50357952195"
+    }
+  ],
+  "summary": {
+    "failed_slots": 0,
+    "missed_slots": 0,
+    "partial_slots": 0,
+    "recorded_slots": 1,
+    "remaining_slots": 719,
+    "success_slots": 1
+  },
+  "target_days": 30,
+  "target_slots": 720,
+  "timezone": "UTC"
+}
