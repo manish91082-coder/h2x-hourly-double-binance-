@@ -1,7 +1,7 @@
 {
-  "request_id": "H2X-FIRST-SNAPSHOT-20261218-01",
-  "requested_at_utc": "2026-12-18",
-  "purpose": "First dedicated-repository public market snapshot and persistence verification",
+  "request_id": "H2X-QUALITY-GATE-SMOKE-20261218-02",
+  "requested_at_utc": "2026-12-18T05:14:00Z",
+  "purpose": "Exercise the post-persistence fail-closed validator against a fresh public Binance snapshot",
   "allowed_scope": [
     "Binance public Spot market-data endpoints",
     "BTCUSDT",
@@ -18,6 +18,6 @@
     "Trade execution"
   ],
   "expected_output": "H2X_HOURLY_DOUBLE/data/snapshots/YYYY-MM-DD.jsonl",
-  "acceptance": "All four symbols DATA_VALID; 60 closed candles per symbol; valid UTC timestamps; no duplicate/gap; orders_placed=0; private_account_access=false",
+  "acceptance": "Persist a new JSONL line; validator must verify all four requested symbols DATA_VALID with 60 contiguous closed 1m candles, safe timestamp freshness, orders_placed=0 and private_account_access=false.",
   "requested_by": "project owner through assistant execution"
 }
