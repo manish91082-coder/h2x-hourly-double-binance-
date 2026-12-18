@@ -1,0 +1,104 @@
+name: H2X intrahour 60-minute market engine (public data / observation only)
+
+on:
+  schedule:
+    - cron: "22 * * * *"
+  workflow_dispatch:
+    inputs:
+      duration_seconds:
+        description: "Session duration in seconds (scheduled runs always use 3600)"
+        required: false
+        default: "3600"
+        type: string
+      sample_interval_seconds:
+        description: "Best-bid/ask polling interval in seconds"
+        required: false
+        default: "5"
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - "H2X_HOURLY_DOUBLE/control/intrahour_observer_request.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: h2x-intrahour-60-minute-session
+  cancel-in-progress: false
+
+jobs:
+  intrahour-session:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run deterministic H2X tests
+        run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
+
+      - name: Run continuous intrahour public-market observer
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_DURATION: ${{ inputs.duration_seconds }}
+          DISPATCH_POLL: ${{ inputs.sample_interval_seconds }}
+          H2X_WORKFLOW_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "schedule" ]]; then
+            duration=3600
+            poll=5
+          elif [[ "$EVENT_NAME" == "push" ]]; then
+            duration=60
+            poll=5
+          else
+            duration="${DISPATCH_DURATION:-3600}"
+            poll="${DISPATCH_POLL:-5}"
+          fi
+          python H2X_HOURLY_DOUBLE/intrahour_observer.py \
+            --duration-seconds "$duration" \
+            --poll-interval-seconds "$poll" \
+            --trigger-source "$EVENT_NAME" \
+            --run-id "$H2X_WORKFLOW_RUN_ID"
+
+      - name: Record formal scheduled observation slot
+        env:
+          H2X_TRIGGER_SOURCE: ${{ github.event_name }}
+          H2X_WORKFLOW_RUN_ID: ${{ github.run_id }}
+        run: |
+          python H2X_HOURLY_DOUBLE/record_observation.py \
+            --trigger-source "$H2X_TRIGGER_SOURCE" \
+            --run-id "$H2X_WORKFLOW_RUN_ID"
+
+      - name: Persist session, snapshot and observation ledger
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- H2X_HOURLY_DOUBLE/data/intrahour/ H2X_HOURLY_DOUBLE/data/snapshots/
+          if [ -f H2X_HOURLY_DOUBLE/data/observation_ledger.json ]; then
+            git add -- H2X_HOURLY_DOUBLE/data/observation_ledger.json
+          fi
+          if git diff --cached --quiet; then
+            echo "No intrahour session data to persist."
+            exit 0
+          fi
+          git commit -m "chore(h2x): persist intrahour market session"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Validate persisted core-symbol snapshot
+        run: |
+          set -euo pipefail
+          snapshot_file="$(find H2X_HOURLY_DOUBLE/data/snapshots -maxdepth 1 -type f -name '*.jsonl' | sort | tail -n1)"
+          test -n "$snapshot_file"
+          python H2X_HOURLY_DOUBLE/validate_market_snapshot.py --path "$snapshot_file"

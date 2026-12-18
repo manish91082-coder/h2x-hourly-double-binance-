@@ -1,0 +1,101 @@
+import unittest
+
+from H2X_HOURLY_DOUBLE.intrahour_observer import (
+    calculate_features,
+    select_universe,
+)
+
+
+def meta(symbol, base, quote="USDT", status="TRADING", spot=True, min_notional="5"):
+    return {
+        "symbol": symbol,
+        "baseAsset": base,
+        "quoteAsset": quote,
+        "status": status,
+        "isSpotTradingAllowed": spot,
+        "filters": [{"filterType": "NOTIONAL", "minNotional": min_notional}],
+    }
+
+
+def ticker(symbol, volume):
+    return {"symbol": symbol, "quoteVolume": str(volume)}
+
+
+class IntrahourObserverTests(unittest.TestCase):
+    def test_universe_keeps_core_pairs_and_ranks_liquid_usdt_pairs(self):
+        symbols = [
+            meta("BTCUSDT", "BTC"),
+            meta("ETHUSDT", "ETH"),
+            meta("BNBUSDT", "BNB"),
+            meta("SOLUSDT", "SOL"),
+            meta("XRPUSDT", "XRP"),
+            meta("USDCUSDT", "USDC"),
+            meta("FAKEUSDT", "FAKE", status="HALT"),
+            meta("HIGHMINUSDT", "HIGHMIN", min_notional="25"),
+            meta("NOUSDT", "NO", quote="BTC"),
+        ]
+        tickers = [
+            ticker("BTCUSDT", 1_000_000_000),
+            ticker("ETHUSDT", 500_000_000),
+            ticker("BNBUSDT", 50_000_000),
+            ticker("SOLUSDT", 100_000_000),
+            ticker("XRPUSDT", 10_000_000),
+            ticker("USDCUSDT", 900_000_000),
+            ticker("FAKEUSDT", 900_000_000),
+            ticker("HIGHMINUSDT", 900_000_000),
+        ]
+        selected = select_universe(
+            {"symbols": symbols}, tickers, max_symbols=5, min_quote_volume_usdt=1_000_000
+        )
+        names = [x["symbol"] for x in selected]
+        self.assertEqual(names[:4], ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"])
+        self.assertEqual(names[4], "XRPUSDT")
+        self.assertNotIn("USDCUSDT", names)
+        self.assertNotIn("FAKEUSDT", names)
+        self.assertNotIn("HIGHMINUSDT", names)
+
+    def test_universe_fails_if_core_pair_not_eligible(self):
+        with self.assertRaisesRegex(ValueError, "Core watchlist"):
+            select_universe(
+                {"symbols": [meta("BTCUSDT", "BTC")]},
+                [ticker("BTCUSDT", 1_000_000)],
+            )
+
+    def test_feature_metrics_are_finite_and_context_is_descriptive(self):
+        candles = []
+        raw = []
+        first = 1_800_000_000_000
+        price = 100.0
+        for i in range(60):
+            open_price = price
+            close_price = 100.0 + i * 0.05
+            candles.append({
+                "open_time_ms": first + i * 60_000,
+                "close_time_ms": first + i * 60_000 + 59_999,
+                "open": open_price,
+                "high": max(open_price, close_price) + 0.02,
+                "low": min(open_price, close_price) - 0.02,
+                "close": close_price,
+                "base_volume": 100.0,
+                "quote_volume": 10_000.0 if i == 59 else 1_000.0,
+            })
+            raw.append([first + i * 60_000, str(open_price), str(max(open_price, close_price)+0.02),
+                        str(min(open_price, close_price)-0.02), str(close_price), "100",
+                        first + i*60_000+59_999, "10000" if i==59 else "1000",
+                        100, "60", "6000" if i==59 else "600", "0"])
+            price = close_price
+        features = calculate_features(candles, raw, spread_bps_observed=1.0)
+        self.assertEqual(features["closed_1m_candles_used"], 60)
+        self.assertGreater(features["return_15m_pct"], 0)
+        self.assertGreater(features["realized_volatility_60m_pct"], 0)
+        self.assertGreater(features["last_minute_volume_ratio_vs_prior_20"], 1.0)
+        self.assertFalse(features["context_is_validated_trade_signal"])
+        self.assertIn(features["market_context"], ("MOMENTUM_LONG_CONTEXT", "NO_CLEAR_CONTEXT"))
+
+    def test_feature_builder_rejects_wrong_candle_count(self):
+        with self.assertRaisesRegex(ValueError, "exactly 60"):
+            calculate_features([], [], spread_bps_observed=1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

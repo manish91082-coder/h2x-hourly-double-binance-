@@ -1,19 +1,17 @@
-name: H2X hourly public market watch (research only)
+name: H2X on-demand public market snapshot (smoke only)
 
 on:
   push:
     branches: [main]
     paths:
       - "H2X_HOURLY_DOUBLE/control/market_snapshot_request.json"
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: h2x-hourly-public-market-watch
+  group: h2x-on-demand-market-snapshot
   cancel-in-progress: false
 
 jobs:
@@ -35,18 +33,18 @@ jobs:
       - name: Run H2X deterministic tests
         run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
 
-      - name: Collect Binance public Spot data
+      - name: Collect one public Spot snapshot
         env:
           H2X_TRIGGER_SOURCE: ${{ github.event_name }}
         run: python H2X_HOURLY_DOUBLE/collect_market_snapshot.py --trigger-source "$H2X_TRIGGER_SOURCE"
 
-      - name: Record formal hourly observation slot (scheduled runs only)
+      - name: Record data observation only when scheduled
         env:
           H2X_TRIGGER_SOURCE: ${{ github.event_name }}
           H2X_WORKFLOW_RUN_ID: ${{ github.run_id }}
         run: python H2X_HOURLY_DOUBLE/record_observation.py --trigger-source "$H2X_TRIGGER_SOURCE" --run-id "$H2X_WORKFLOW_RUN_ID"
 
-      - name: Persist compact daily JSONL snapshot
+      - name: Persist snapshot
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -59,7 +57,7 @@ jobs:
             echo "No snapshot changes to commit."
             exit 0
           fi
-          git commit -m "chore(h2x): hourly public market snapshot"
+          git commit -m "chore(h2x): persist on-demand public snapshot"
           git pull --rebase origin main
           git push origin HEAD:main
 
