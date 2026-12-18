@@ -36,3 +36,10 @@ python -m compileall -q H2X_HOURLY_DOUBLE
 python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
 python H2X_HOURLY_DOUBLE/validate_market_snapshot.py
 ```
+
+
+## CP-0014 research update
+- Latest CI [#50244885666 PASS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50244885666): 75/75 tests.
+- 1-day historical smoke [#50244630452 PASS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50244630452): four core symbols, 24 cycles, 0/24 target hits under both 2bps and 5bps spread assumptions.
+- 30-day/30-symbol baseline [#50245022114](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50245022114) was in progress at last verification, in the historical OHLCV download step.
+- Current top-30 universe applied retrospectively has survivorship/current-liquidity bias; historical spread assumptions are proxies, not observed spreads.

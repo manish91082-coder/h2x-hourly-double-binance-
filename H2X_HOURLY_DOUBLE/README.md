@@ -24,3 +24,7 @@ At each completed 60-minute cycle, net realized/reconciled equity after all cost
 
 ## Project files
 `CONTINUITY.md`, `MISSION_STATE.json`, `OPERATING_RULES.md`, `RESEARCH_PLAN.md`, `intrahour_observer.py`, `intrahour_cycle.py`, `record_observation.py`, `validate_market_snapshot.py`, `tests/`, `execution_logs/`.
+
+
+## CP-0014 historical research
+The 1-day/four-core integration smoke completed with full OHLCV coverage and 24 cycles; both spread assumptions produced 0/24 target hits. The 30-day/30-symbol workflow is running at https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50245022114. The current-universe retrospective sample carries survivorship/current-liquidity bias and is not out-of-sample validation.

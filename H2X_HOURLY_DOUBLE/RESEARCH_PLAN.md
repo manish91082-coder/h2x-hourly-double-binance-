@@ -93,3 +93,11 @@ Only after P4 passes:
 Not authorized. Requires P1–P5 evidence, independent audit, positive out-of-sample edge after conservative costs, account-specific fee/filter verification, kill switch and reconciliation tests, separate explicit user authorization, Spot-only API, withdrawals disabled, IP restriction and hard loss limits.
 
 If the objective cannot be met under the locked risk envelope, report it honestly rather than escalating risk.
+
+
+## CP-0014: Historical baseline and validity controls
+1. 1-day integration smoke: [run 50244630452 PASS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50244630452), four core pairs full coverage, 24 cycles, 0/24 HIT under both spread scenarios.
+2. Active 30-day/30-symbol baseline: [run 50245022114](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50245022114), 720 target cycles; last checked historical download step in progress.
+3. Point-in-time universe caveat: current listing status/current 24h volume/current min-notional screen applied retrospectively produces survivorship/current-liquidity bias. Historical/delisted symbol membership is not reconstructed yet.
+4. Public 1m OHLCV has no historical bid/ask spread. 2bps and 5bps are sensitivity proxies only. Account fee tier remains unverified.
+5. After this in-sample baseline, reconstruct a point-in-time universe, then run chronological untouched holdout and walk-forward testing. Only after that begin forward paper validation.

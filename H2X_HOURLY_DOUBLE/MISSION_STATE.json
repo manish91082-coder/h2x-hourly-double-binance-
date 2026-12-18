@@ -1,7 +1,7 @@
 {
   "project_id": "H2X_HOURLY_DOUBLE",
   "project_name": "Binance 10 USDT Hourly Double Capital Research Mission",
-  "checkpoint_id": "H2X-CP-0013",
+  "checkpoint_id": "H2X-CP-0014",
   "checkpoint_date": "2026-12-18",
   "canonical_repository": "manish91082-coder/h2x-hourly-double-binance-",
   "canonical_repository_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-",
@@ -108,12 +108,11 @@
       "quality_gate_live_run_id": 50230662636
     },
     "dedicated_repository_ci_latest": {
-      "run_id": 50236869206,
+      "run_id": 50244885666,
       "result": "SUCCESS",
-      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236869206",
+      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50244885666",
       "python_compile": "PASS",
-      "tests": "53/53 PASS",
-      "commit_sha": "71a4beebf998f93e192294974779a0476ad86f0b"
+      "tests": "75/75 PASS"
     },
     "post_persistence_snapshot_quality_gate": {
       "status": "LIVE_PASS",
@@ -213,6 +212,56 @@
       "private_account_access": false,
       "manifest_path": "H2X_HOURLY_DOUBLE/data/intrahour/2026-12-18/session_50236334496.json",
       "compressed_records_path": "H2X_HOURLY_DOUBLE/data/intrahour/2026-12-18/session_50236334496.jsonl.gz"
+    },
+    "historical_pipeline_smoke": {
+      "run_id": 50244630452,
+      "result": "SUCCESS",
+      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50244630452",
+      "dataset_id": "binance-spot-1m-1d-20261217T0622Z",
+      "lookback_days": 1,
+      "evaluation_cycles": 24,
+      "symbols_valid": [
+        "BTCUSDT",
+        "ETHUSDT",
+        "BNBUSDT",
+        "SOLUSDT"
+      ],
+      "candles_per_symbol_including_warmup": 1500,
+      "coverage_fraction": 1,
+      "quality_gate": "PASS",
+      "manifest_path": "H2X_HOURLY_DOUBLE/data/research/historical_dataset_manifest.json",
+      "report_path": "H2X_HOURLY_DOUBLE/data/research/h2x_historical_backtest.json",
+      "artifact_id": 17203038160,
+      "artifact_size_bytes": 305188,
+      "artifact_expires_at": "2027-01-17T07:01:34Z",
+      "spread_2bps": {
+        "cycles_hit": 0,
+        "cycles_total": 24,
+        "total_trades": 1,
+        "ending_equity_usdt": 9.99395362,
+        "total_net_return_pct": -0.060464,
+        "max_drawdown_fraction": 0.00060464
+      },
+      "spread_5bps": {
+        "cycles_hit": 0,
+        "cycles_total": 24,
+        "total_trades": 1,
+        "ending_equity_usdt": 9.99245416,
+        "total_net_return_pct": -0.075458,
+        "max_drawdown_fraction": 0.00075458
+      },
+      "warning": "One-day/four-core smoke baseline only; not out-of-sample and not evidence of profitability."
+    },
+    "historical_30day_run": {
+      "run_id": 50245022114,
+      "result_at_last_verification": "IN_PROGRESS",
+      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50245022114",
+      "request_id": "H2X-HISTORICAL-30D-30SYMBOL-20261218-01",
+      "lookback_days": 30,
+      "max_symbols": 30,
+      "expected_cycles": 720,
+      "last_verified_updated_at_utc": "2026-12-18T07:04:30Z",
+      "last_verified_step": "Download and validate historical Spot 1-minute OHLCV"
     }
   },
   "infrastructure": {
@@ -238,8 +287,8 @@
     "old_repository_resumed": false
   },
   "latest_checkpoint": {
-    "phase": "CONTINUOUS_INTRAHOUR_ENGINE_SMOKE_PASS_CP0013",
-    "next_action": "Verify first scheduled 3600-second cycle and start the formal 720-cycle ledger; build and test a cost-aware multi-trade paper strategy while keeping live execution disabled.",
+    "phase": "HISTORICAL_PIPELINE_SMOKE_PASS_AND_30D_RESEARCH_IN_PROGRESS_CP0014",
+    "next_action": "Complete the active 30-day/30-symbol historical collection and 720-cycle baseline; audit data quality, costs, risk stops, current-universe survivorship bias; then run point-in-time-universe and out-of-sample research. Live trading remains disabled.",
     "last_successful_market_snapshot": {
       "run_id": 50231723128,
       "run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128",
@@ -275,7 +324,7 @@
     "snapshots_are_not_trade_signals": true
   },
   "market_observation": {
-    "smoke_snapshot_count": 3,
+    "smoke_snapshot_count": 5,
     "formal_observation_window_status": "WAITING_FOR_FIRST_QUALITY_VALID_SCHEDULED_INTRAHOUR_CYCLE",
     "formal_window_start_utc": null,
     "target_days": 30,
@@ -323,5 +372,15 @@
       "BNBUSDT",
       "SOLUSDT"
     ]
+  },
+  "research_governance": {
+    "historical_universe_method": "CURRENT_SCREENED_UNIVERSE_APPLIED_RETROSPECTIVELY",
+    "survivorship_and_current_liquidity_bias": "PRESENT",
+    "implication": "Today's exchange status, quote-volume ranking and min-notional eligibility are applied retrospectively. Delisted assets and historical point-in-time universe membership are not reconstructed; this baseline is not an unbiased universe test.",
+    "historical_spread": "Not contained in public 1m kline OHLCV; 2bps and 5bps are sensitivity assumptions only.",
+    "account_fee_tier": "UNVERIFIED; 0.10% per side is a planning default.",
+    "out_of_sample_validation": "NOT_STARTED",
+    "forward_paper_validation": "NOT_STARTED",
+    "profitable_edge": "NOT_ESTABLISHED"
   }
 }

@@ -42,3 +42,11 @@
 3. Out-of-sample/walk-forward robustness gate pass करना।
 4. फिर कम-से-कम 30 दिन forward paper test और हर 60-minute cycle का net reconciliation।
 5. Independent review और अलग अनुमति से पहले live trading नहीं।
+
+
+## CP-0014 historical research स्थिति
+- Latest CI [#50244885666 PASS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50244885666): 75/75 tests.
+- 1-day historical smoke [#50244630452 PASS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50244630452): चार core pairs, 24 hourly cycles, सभी data 100% valid. 2bps और 5bps दोनों scenarios में 0/24 HIT, एक losing trade.
+- 30-day/30-symbol run [#50245022114](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50245022114) last verification पर historical kline download कर रहा था.
+- Today's top-30 universe को पीछे लागू करने से survivorship/current-liquidity bias है. Historical spread klines में नहीं है; 2/5bps sensitivity assumptions हैं.
+- अभी strategy edge established नहीं, out-of-sample और forward paper validation शुरू नहीं, live trading disabled.

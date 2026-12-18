@@ -54,3 +54,11 @@ If these constraints make trading impossible at 10 USDT, the correct response is
 - Never put exchange secrets in source files, Git history, workflow YAML, Actions logs or chat.
 - Any future live pilot requires Spot-only key, withdrawals disabled, IP restriction and approved secret storage.
 - No live order or funds movement is enabled by this bootstrap. Separate safety review and explicit user authorization remain required.
+
+
+## I. Historical backtest validity
+- Current listing status, current 24h turnover rank and current min-notional filters applied retrospectively create survivorship/current-liquidity selection bias.
+- Any retrospective current-universe report must disclose this bias; it cannot be described as point-in-time universe validation.
+- Public 1-minute kline OHLCV lacks historical bid/ask spread. Fixed 2/5bps cost scenarios are sensitivities, not observed historical spreads.
+- Default 0.10% fee per side is not an account-specific fee verification.
+- Historical in-sample metrics do not establish edge; untouched holdout, walk-forward and forward paper validation remain mandatory.

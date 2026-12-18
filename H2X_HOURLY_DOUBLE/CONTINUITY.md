@@ -72,3 +72,12 @@ The old multi-project repository `manish91082-coder/aists-btcusdt-research-runne
 
 ## 10. No-drift handoff
 Read this file and `MISSION_STATE.json` first. The objective is 2× within the entire 60-minute cycle, not one trade per hour. Never call a monitoring smoke test a strategy HIT. Safety and evidence take precedence over the target.
+
+
+## CP-0014 historical baseline update
+- CI [50244885666 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50244885666): 75/75 tests.
+- 1-day historical pipeline smoke [50244630452 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50244630452), dataset binance-spot-1m-1d-20261217T0622Z, four core symbols, 24 cycles, 100% coverage.
+- Both 2bps and 5bps scenarios recorded zero hourly target hits, one losing trade and 23 no-qualified-entry cycles; ending equity 9.99395362 and 9.99245416 USDT respectively.
+- 30-day/30-symbol run [50245022114](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50245022114) was in progress at last verification; historical download step active.
+- Bias: today's screened top-30 universe is applied retrospectively; point-in-time listings and historical eligibility are not rebuilt. Historical spread is not present in klines, so 2/5bps are assumptions.
+- Do not call this a profitable edge or out-of-sample validation.
