@@ -1,0 +1,55 @@
+{
+  "request_id": "H2X-HISTORICAL-PIPELINE-SMOKE-20261218-01",
+  "requested_at_utc": "2026-12-18T06:58:30Z",
+  "purpose": "1-day four-core-symbol integration smoke for public Spot OHLCV acquisition, gzip artifact creation, chronological 60-minute multi-trade backtest, risk controls and report persistence",
+  "lookback_days": 1,
+  "max_symbols": 4,
+  "workers": 4,
+  "request_interval_seconds": 0.15,
+  "cycle_alignment_minute_utc": 22,
+  "expected_evaluation_cycles": 24,
+  "expected_core_symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+  ],
+  "source": "Binance public Spot /api/v3/klines",
+  "prohibited": [
+    "private account endpoints",
+    "API credentials",
+    "live orders",
+    "margin",
+    "leverage",
+    "fund transfers"
+  ],
+  "cost_model": {
+    "fee_rate_per_side": 0.001,
+    "slippage_bps_per_side": 2,
+    "spread_sensitivity_bps": [
+      2,
+      5
+    ],
+    "spread_data_status": "SENSITIVITY_ASSUMPTION_NOT_HISTORICAL_ORDER_BOOK_DATA"
+  },
+  "risk_limits": {
+    "max_risk_per_trade_fraction": 0.0025,
+    "max_daily_loss_fraction": 0.01,
+    "max_peak_to_trough_drawdown_fraction": 0.03,
+    "max_position_fraction_of_equity": 0.5,
+    "simultaneous_positions": 1,
+    "martingale": false,
+    "averaging_down": false
+  },
+  "acceptance": {
+    "historical_kline_gap_free": true,
+    "core_symbols_full_coverage": true,
+    "evaluation_cycles": 24,
+    "paper_backtest_report_created": true,
+    "strategy_edge_claimed": false,
+    "out_of_sample_validation_claimed": false,
+    "forward_paper_trading": false,
+    "live_trading_enabled": false,
+    "orders_placed": 0
+  }
+}
