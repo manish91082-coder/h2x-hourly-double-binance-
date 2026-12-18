@@ -1,14 +1,14 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0007  
+**Checkpoint:** H2X-CP-0008  
 **Date:** 18 December 2026  
 **Mission boundary:** UTC  
 **Response language:** Normal Hindi / Hinglish
 
-## Immutable mission
-Initial reference capital is 10 USDT. At each completed UTC hour, the objective is net realized/reconciled equity >= 2.00× the reconciled equity at that hour's start. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. Fees, spread, slippage and estimated exit costs count; unrealized P&L does not. Missed hours remain MISSED. This is a target, not a guarantee.
+## 1. Immutable mission
+Initial reference capital is 10 USDT. At each completed UTC hour, the objective is net realized/reconciled equity >= 2.00× the reconciled equity at that hour's start. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. Fees, spread, slippage and estimated exit costs count; unrealized P&L does not. Missed hours remain MISSED. This is an objective, not a guarantee.
 
-## Canonical repository
+## 2. Canonical repository
 - Exact slug: `manish91082-coder/h2x-hourly-double-binance-` (trailing hyphen is part of the verified GitHub name).
 - URL: https://github.com/manish91082-coder/h2x-hourly-double-binance-
 - Default branch: `main`.
@@ -16,30 +16,43 @@ Initial reference capital is 10 USDT. At each completed UTC hour, the objective 
 - Created by the project owner on 18 December 2026.
 - This is the only active H2X development home.
 
-## Old repository freeze
+## 3. Old repository freeze
 On 18 December 2026, all 14 old-repository workflow trigger blocks were paused. Schedule, manual dispatch, pull-request and normal-main-push triggers were removed; the old H2X market-watch workflow was included. The Actions run-list check returned zero queued/in-progress runs at verification. Old source, data, workflow definitions and Git history were preserved. Do not resume work in `manish91082-coder/aists-btcusdt-research-runner`.
 
-## Migration scope
-Only H2X mission/state/risk documentation, public-data collector, target math, tests, execution logs, and H2X-specific workflows are permitted. No unrelated revenue mission, Dual AI Studio, HD-03/HD-04, Supabase research or other project assets are to be imported.
+## 4. Migration scope
+Only H2X mission/state/risk documentation, public-data collector, target math, tests, execution logs, and H2X-specific workflows are present. No unrelated revenue mission, Dual AI Studio, HD-03/HD-04, Supabase research or other project assets were imported.
 
-## Historical source baseline
-The H2X suite passed 15/15 and the old parent research suite passed 48/48 in source-repository run [50207147238](https://github.com/manish91082-coder/aists-btcusdt-research-runner/actions/runs/50207147238). This historical success does not replace a passing CI run in this dedicated repository.
+## 5. Dedicated-repository CI evidence
+- Workflow: `.github/workflows/h2x-ci.yml`.
+- Run: [50226699735 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226699735).
+- Commit tested: `de5153004bcf56638d337efaf8d6eee4e0b957b0`.
+- Python 3.12 compile check: PASS.
+- H2X deterministic tests: **15/15 PASS**.
+- This confirms code compilation and unit tests only. It does not establish trading profitability.
 
-## Research truth
+## 6. Public market observation workflow
+- Workflow: `.github/workflows/h2x-hourly-market-watch.yml`.
+- Schedule: `17 * * * *` UTC, subject to GitHub Actions scheduling delays.
+- Manual dispatch: available.
+- Data scope: public Binance Spot endpoints for BTCUSDT, ETHUSDT, BNBUSDT and SOLUSDT.
+- Expected output: append-only daily JSONL under `H2X_HOURLY_DOUBLE/data/snapshots/`.
+- No private API, account balance, order placement or live trading.
+- First dedicated-repository snapshot: PENDING.
+
+## 7. Research truth
 - Historical strategy backtest: NOT STARTED.
 - Out-of-sample validation: NOT STARTED.
 - Forward paper validation: NOT STARTED.
 - Repeatable strategy edge: NOT ESTABLISHED.
 - Live pilot: NOT AUTHORIZED.
 - Private account access/order placement/live trading: DISABLED.
-- First dedicated-repository CI and first market snapshot: PENDING.
 
-## Next gates
-1. Verify destination file inventory and migration commit.
-2. Obtain a passing H2X-only CI run in this repository.
-3. Only after CI passes, activate the hourly public-data collector.
-4. Audit the first snapshot for schema, freshness, completeness and source timestamps.
-5. Begin P1 observation with a 30-day sample; record skipped/missed runs honestly.
+## 8. Next gates
+1. Verify the market-watch workflow is active in GitHub Actions.
+2. Verify first scheduled/manual snapshot schema, source timestamp, symbol coverage and JSONL persistence.
+3. Build a minimum 30-day observation series and explicitly report missed/partial runs.
+4. Only then begin pre-registered backtest hypotheses and cost-aware simulation.
+5. No paper/live trading until the evidence and authorization gates in `RESEARCH_PLAN.md` and `OPERATING_RULES.md` pass.
 
-## No-drift handoff
-Every new session must read this file and `MISSION_STATE.json` first. Never infer completion from workflow creation, a green badge or a market snapshot. Record every gate as PASS, FAIL, BLOCKED or NOT STARTED with evidence. Safety overrides the target; if risk controls make trading impossible, record NO TRADE / MISSED rather than relaxing them.
+## 9. No-drift handoff
+Every new session must read this file and `MISSION_STATE.json` first. Never infer completion from a workflow being active, a green badge or a market snapshot. Record each gate with evidence. Safety overrides the target; if controls make trading impossible, record NO TRADE / MISSED rather than relaxing controls.

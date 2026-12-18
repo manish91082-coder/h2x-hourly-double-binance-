@@ -2,22 +2,22 @@
 
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
 **Operating mode:** Research-only, public market data.  
-**Mission checkpoint:** H2X-CP-0007.
+**Mission checkpoint:** H2X-CP-0008.
 
 ## Locked objective
 
-Initial reference capital: **10 USDT**. The objective is at least **2.00× net realized/reconciled equity at the close of every completed UTC hour**, measured from that hour's reconciled starting equity. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT.
+Initial reference capital: **10 USDT**. The mission objective is at least **2.00× net realized/reconciled equity at the close of every completed UTC hour**, measured from that hour's reconciled starting equity. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT.
 
 This is an unusually aggressive research objective, not a forecast or guarantee. Missed hours are recorded as MISSED. Unrealized P&L does not count. Fees, spread, slippage and exit costs count.
 
-## Current verified boundaries
+## Current engineering status
 
-- This is the sole canonical H2X repository, separate from the old multi-project research repository.
-- The old repository's 14 workflow triggers were paused on 18 December 2026; its source and history remain preserved as an archive.
-- Binance public Spot market-data endpoints only.
-- No Binance private-account credentials are configured; no orders are placed; live trading is disabled.
+- Dedicated repository migration completed for H2X-only material.
+- Dedicated CI: **PASS**, Python 3.12 compile check and **15/15 tests** in [run 50226699735](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226699735).
+- H2X hourly public-data workflow is configured separately from CI, scheduled at minute 17 UTC, and manual dispatch is available.
+- Binance public Spot market-data endpoints only; no private-account credentials, no order placement, no live trading.
 - Historical strategy backtest, out-of-sample validation and forward paper validation are not complete. A profitable edge has **not** been established.
-- The source-repository H2X tests previously passed 15/15. Dedicated-repository CI must independently pass.
+- The old multi-project repository remains frozen: 14/14 workflow trigger blocks paused at last verification.
 
 ## Repository map
 
@@ -47,4 +47,4 @@ The collector appends JSONL under `H2X_HOURLY_DOUBLE/data/snapshots/`. Output is
 
 ## Workflow isolation
 
-Only H2X deterministic CI and the H2X public-data observer belong here. No old ₹10-crore mission, Dual AI Studio, HD-03/HD-04, Supabase history research or unrelated workflow is included. Safety rules take precedence over the hourly target.
+Only H2X deterministic CI and the H2X public-data observer run here. Data snapshot commits are excluded from the CI path filter to avoid rerunning the full test suite on every hourly JSONL append. No old revenue mission, Dual AI Studio, HD-03/HD-04, Supabase history research or unrelated workflow is included. Safety rules take precedence over the hourly target.

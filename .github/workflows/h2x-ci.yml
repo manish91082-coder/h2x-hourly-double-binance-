@@ -4,12 +4,18 @@ on:
   push:
     branches: [main]
     paths:
-      - "H2X_HOURLY_DOUBLE/**"
+      - "H2X_HOURLY_DOUBLE/*.py"
+      - "H2X_HOURLY_DOUBLE/*.md"
+      - "H2X_HOURLY_DOUBLE/MISSION_STATE.json"
+      - "H2X_HOURLY_DOUBLE/tests/**"
       - ".github/workflows/h2x-ci.yml"
   pull_request:
     branches: [main]
     paths:
-      - "H2X_HOURLY_DOUBLE/**"
+      - "H2X_HOURLY_DOUBLE/*.py"
+      - "H2X_HOURLY_DOUBLE/*.md"
+      - "H2X_HOURLY_DOUBLE/MISSION_STATE.json"
+      - "H2X_HOURLY_DOUBLE/tests/**"
       - ".github/workflows/h2x-ci.yml"
   workflow_dispatch:
 

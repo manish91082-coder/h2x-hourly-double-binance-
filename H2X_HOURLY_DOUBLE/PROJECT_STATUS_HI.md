@@ -1,43 +1,43 @@
 # H2X Project Status — Hindi/Hinglish
 
-**Checkpoint:** H2X-CP-0007 | **Date:** 18 December 2026  
+**Checkpoint:** H2X-CP-0008 | **Date:** 18 December 2026  
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
-**State:** Dedicated repository created; H2X-only migration underway.
+**State:** Dedicated migration complete; H2X CI passed; hourly public-data workflow configured.
 
 ## Mission lock
 10 USDT se start karke har completed UTC hour mein us hour ke start ki reconciled equity ka **2.00× net realized target**. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. Yeh objective hai, guaranteed market return nahi.
 
-## Repository isolation
-- Naya public repository owner ne create kiya.
-- Exact slug GitHub API se verify: `h2x-hourly-double-binance-` (trailing hyphen naam ka hissa hai).
-- Default branch: `main`.
-- Is repository mein sirf H2X assets aur H2X-specific automation allowed hai.
+## Destination engineering verification
+- Dedicated repo created and exact slug API se verify.
+- H2X-only docs, state, collector, math engine, tests aur execution logs migrated.
+- CI run [50226699735](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226699735): **SUCCESS**.
+- Python 3.12 compilation: PASS.
+- H2X deterministic tests: **15/15 PASS**.
+- CI snapshot data commits par trigger nahi hota; code/docs/workflow changes par trigger hota hai.
+
+## Market observation
+- H2X hourly public-data workflow configured: cron `17 * * * *` UTC plus manual dispatch.
+- Workflow sirf public Spot data collect karega: BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT.
+- First snapshot: PENDING.
+- Snapshot data trade signal nahi hai; private account/order APIs use nahi honge.
 
 ## Old repository freeze
-- Old repository: `manish91082-coder/aists-btcusdt-research-runner`.
-- Workflow files found: **14**; trigger blocks paused: **14/14**.
+- Old repo: `manish91082-coder/aists-btcusdt-research-runner`.
+- **14/14** workflow trigger blocks paused.
 - Schedule, manual dispatch, pull-request aur normal-main-push triggers removed.
-- Old H2X market-watch workflow bhi paused.
 - Verification ke waqt **0 queued/in-progress Actions runs**.
-- Old files, data aur Git history preserve hain; koi deletion nahi hui.
+- Old source, project data aur history untouched/preserved. Old H2X folder archive only.
 
-## Engineering baseline
-- Source repository H2X tests: **15/15 PASS**.
-- Source repository parent research tests: **48/48 PASS**.
-- Last source smoke: [50207147238 SUCCESS](https://github.com/manish91082-coder/aists-btcusdt-research-runner/actions/runs/50207147238).
-- Dedicated repository ka CI alag se pass hona zaroori hai.
-
-## Research and safety
+## Strategy evidence and safety
 - Historical strategy backtest: NOT STARTED.
 - Out-of-sample edge: NOT ESTABLISHED.
 - Forward paper validation: NOT STARTED.
 - Live trading / order placement: DISABLED.
-- Binance private API credentials: NOT configured.
-- Public-data snapshots trade signals nahi hain.
+- Private Binance API credentials: NOT configured.
+- No forced entry, Martingale, averaging down, borrowing, margin or leverage.
 
 ## Next gates
-1. Destination tree aur commit verify.
-2. Dedicated H2X CI PASS.
-3. CI ke baad hourly public-data workflow activate/verify.
-4. First snapshot ka schema, completeness aur timestamp audit.
-5. P1 observation: minimum 30-day timestamped sample.
+1. Market-watch workflow active-state verify.
+2. First snapshot ka timestamp, data schema, symbol coverage aur persistence audit.
+3. Minimum 30-day observation series.
+4. Pre-registered cost-aware backtests and out-of-sample evaluation.
