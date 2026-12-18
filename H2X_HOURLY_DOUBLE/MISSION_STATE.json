@@ -1,7 +1,7 @@
 {
   "project_id": "H2X_HOURLY_DOUBLE",
   "project_name": "Binance 10 USDT Hourly Double Capital Research Mission",
-  "checkpoint_id": "H2X-CP-0011",
+  "checkpoint_id": "H2X-CP-0012",
   "checkpoint_date": "2026-12-18",
   "canonical_repository": "manish91082-coder/h2x-hourly-double-binance-",
   "canonical_repository_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-",
@@ -108,12 +108,12 @@
       "quality_gate_live_run_id": 50230662636
     },
     "dedicated_repository_ci_latest": {
-      "run_id": 50231354865,
+      "run_id": 50231621863,
       "result": "SUCCESS",
-      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231354865",
+      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863",
       "python_compile": "PASS",
       "tests": "35/35 PASS",
-      "commit_sha": "eed33da94fbdef1d0f39b3ca364c8894935c6c8e"
+      "commit_sha": "ad6d6530b67c9c34779410bfedf67cfe7568bd11"
     },
     "post_persistence_snapshot_quality_gate": {
       "status": "LIVE_PASS",
@@ -133,31 +133,37 @@
       "no_orders": true
     },
     "latest_public_snapshot": {
-      "run_id": 50230662636,
-      "run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636",
-      "collected_at_utc": "2026-12-18T05:14:25.272537Z",
+      "run_id": 50231723128,
+      "run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128",
+      "collected_at_utc": "2026-12-18T05:22:40.081002Z",
+      "trigger_source": "push",
       "snapshot_status": "DATA_VALID",
       "symbols_valid": 4,
       "closed_1m_candles_per_symbol": 60,
       "snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-18.jsonl",
-      "snapshot_blob_sha": "2a120f04756273ed108c3d4948382727fc6d34c6",
-      "persistence_commit": "7691020ae4d84958e8c7f65007313de1c64d62b4"
+      "snapshot_blob_sha": "5fb8f58fd201cf92d2ec145484e802910f18be62",
+      "persistence_commit": "ba456413d8966c3caa948bc40c68611480d2c18d"
     },
     "formal_observation_ledger": {
       "status": "IMPLEMENTED_TESTED_NOT_STARTED",
       "updater_path": "H2X_HOURLY_DOUBLE/record_observation.py",
       "ledger_path": "H2X_HOURLY_DOUBLE/data/observation_ledger.json",
+      "ledger_file_created": false,
       "target_days": 30,
       "target_slots": 720,
-      "trigger_policy": "Only GitHub schedule events update formal observation ledger; push and workflow_dispatch smoke snapshots are ignored.",
-      "start_policy": "First scheduled snapshot that passes full snapshot quality validation starts the formal window.",
-      "missed_policy": "Gaps between recorded UTC hourly slots are immutable MISSED entries.",
-      "partial_policy": "PARTIAL records are persisted and recorded as PARTIAL; post-persistence quality gate fails the clean-data run.",
-      "failed_policy": "A DATA_VALID-labelled snapshot that fails full quality validation is recorded FAILED.",
-      "duplicate_policy": "Duplicate same-hour attempts are recorded separately and do not overwrite the slot.",
-      "late_policy": "Late arrivals for MISSED or prior slots are recorded separately and never backfill old outcomes.",
-      "ci_run_id": 50231354865,
-      "ci_result": "SUCCESS_35_OF_35_TESTS"
+      "trigger_policy": "Only GitHub schedule events update formal ledger; push and workflow_dispatch smoke snapshots are ignored.",
+      "start_policy": "First schedule-triggered snapshot that passes full snapshot quality validation starts formal window.",
+      "missed_policy": "Missing UTC hour slots between observations become immutable MISSED entries.",
+      "partial_policy": "PARTIAL records are persisted and ledger status PARTIAL; post-persistence data-quality gate fails clean pass.",
+      "failed_policy": "DATA_VALID-labelled snapshot that fails full quality validator is recorded FAILED.",
+      "duplicate_policy": "Same-slot retries are recorded separately; first slot result remains immutable.",
+      "late_policy": "Late arrivals for MISSED or earlier slots are retained separately and never backfill/overwrite.",
+      "ci_run_id": 50231621863,
+      "ci_result": "SUCCESS_35_OF_35_TESTS",
+      "non_scheduled_regression_run_id": 50231723128,
+      "non_scheduled_regression_result": "SUCCESS_NO_OP_VERIFIED",
+      "formal_window_start_utc": null,
+      "observed_formal_slots": 0
     }
   },
   "infrastructure": {
@@ -183,18 +189,19 @@
     "old_repository_resumed": false
   },
   "latest_checkpoint": {
-    "phase": "FORMAL_720_SLOT_OBSERVATION_LEDGER_READY",
-    "next_action": "Verify first scheduled run creates observation_ledger.json and starts formal P1 only after a quality-valid snapshot; continue 10 USDT min-notional/cost feasibility research.",
+    "phase": "720_SLOT_LEDGER_READY_NON_SCHEDULED_NOOP_VERIFIED",
+    "next_action": "Verify the first real schedule-triggered snapshot creates observation_ledger.json and starts the 720-slot formal window; separately complete 10 USDT min-notional and cost feasibility audit.",
     "last_successful_market_snapshot": {
-      "run_id": 50230662636,
-      "run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636",
-      "collected_at_utc": "2026-12-18T05:14:25.272537Z",
+      "run_id": 50231723128,
+      "run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128",
+      "collected_at_utc": "2026-12-18T05:22:40.081002Z",
+      "trigger_source": "push",
       "snapshot_status": "DATA_VALID",
       "symbols_valid": 4,
       "closed_1m_candles_per_symbol": 60,
       "snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-18.jsonl",
-      "snapshot_blob_sha": "2a120f04756273ed108c3d4948382727fc6d34c6",
-      "persistence_commit": "7691020ae4d84958e8c7f65007313de1c64d62b4"
+      "snapshot_blob_sha": "5fb8f58fd201cf92d2ec145484e802910f18be62",
+      "persistence_commit": "ba456413d8966c3caa948bc40c68611480d2c18d"
     },
     "last_successful_destination_ci": {
       "run_id": 50226699735,
@@ -219,7 +226,7 @@
     "snapshots_are_not_trade_signals": true
   },
   "market_observation": {
-    "smoke_snapshot_count": 2,
+    "smoke_snapshot_count": 3,
     "formal_observation_window_status": "WAITING_FOR_FIRST_QUALITY_VALID_SCHEDULED_SNAPSHOT",
     "formal_window_start_utc": null,
     "target_days": 30,
@@ -227,7 +234,17 @@
     "observed_formal_slots": 0,
     "missed_slots": 0,
     "partial_slots": 0,
-    "rule": "Only successfully persisted scheduled snapshots count; missed/partial slots remain visible and do not count as success."
+    "rule": "Only successfully persisted scheduled snapshots count; missed/partial slots remain visible and do not count as success.",
+    "smoke_failure_attempts": [
+      {
+        "run_id": 50231540123,
+        "result": "FAILURE",
+        "root_cause": "Python module import path for observation ledger direct script execution",
+        "correction_commit": "ad6d6530b67c9c34779410bfedf67cfe7568bd11",
+        "regression_retry_run_id": 50231723128,
+        "regression_retry_result": "SUCCESS"
+      }
+    ]
   },
   "capital_feasibility": {
     "reference_equity_usdt": 10,
