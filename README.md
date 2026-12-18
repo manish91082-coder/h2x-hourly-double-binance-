@@ -1,48 +1,38 @@
-# H2X: 10 USDT → 2× per completed UTC hour
+# H2X: 10 USDT → 2× within every 60-minute cycle
 
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
-**Current checkpoint:** H2X-CP-0012 | 18 December 2026.
+**Checkpoint:** H2X-CP-0013 | 18 December 2026.
 
 ## Locked objective
+Start with 10 USDT. Within each completed **60-minute cycle**, net realized/reconciled equity after commissions, spread, slippage and exit costs must reach at least 2.00× that cycle's reconciled starting equity. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. The system is not restricted to one scan or one trade per hour: multiple sequential trades may be evaluated during the cycle. This is an objective, not a guaranteed return.
 
-Initial reference capital: **10 USDT**. At every completed UTC hour, the objective is at least **2.00× net realized/reconciled equity** versus that hour's reconciled starting equity. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. Fees, spread, slippage and exit costs count; unrealized P&L does not. This is a research objective, not a guarantee.
+## Continuous intrahour engine
+- Active scheduled workflow: `.github/workflows/h2x-intrahour-engine.yml`, cron `22 * * * *` UTC.
+- Each scheduled session runs for 3600 seconds after market-universe and initial-data warm-up.
+- Best bid/ask sampling target: every 5 seconds. Closed 1-minute feature refresh: every 60 seconds.
+- Dynamic universe: up to 30 eligible USDT Spot pairs; BTCUSDT, ETHUSDT, BNBUSDT and SOLUSDT are mandatory.
+- Additional pairs require >=1,000,000 USDT 24h quote volume and effective minimum order size <=10 USDT. Stablecoin-base, leveraged and tokenized-equity-like assets are excluded.
+- Compressed per-symbol feature logs, a session manifest and a validated four-core-symbol snapshot are persisted.
+- Paper accounting supports multiple sequential trades but never overlapping positions. No paper strategy is active yet.
 
 ## Verified engineering status
-
-- Dedicated-repository CI: **35/35 tests PASS**, Python 3.12 compile PASS, run [50231621863](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863).
-- Three operational push-triggered public-data smoke snapshots are persisted; each passed 4/4 symbol and 60-closed-candle validation.
-- Latest smoke run [50231723128 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128): ledger no-op, JSONL persistence and quality gate all passed.
-- One earlier ledger regression attempt [50231540123 FAILED](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231540123) exposed a direct-script import issue; corrected and verified by run 50231723128.
-- The 720-slot scheduled observation ledger is implemented and tested. The actual ledger file is not yet created; it must be created only on a scheduled event that passes the full snapshot validator.
-- Formal 30-day / 720-slot P1 observation window: **NOT STARTED**; current formal count is 0/720.
-- Each watched pair reported 5 USDT minimum notional in all smoke snapshots, equal to 50% of the 10 USDT reference capital. Trading feasibility remains blocked pending full cost/filter sizing research.
+- CI [50236869206 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236869206): Python compile PASS, 53/53 tests PASS.
+- Hardened 60-second smoke [50236334496 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236334496): 12/12 expected book polls with data, zero missed; 30-symbol universe; 60 feature records; core snapshot DATA_VALID 4/4; post-persistence validator PASS.
+- [Session manifest](H2X_HOURLY_DOUBLE/data/intrahour/2026-12-18/session_50236334496.json).
+- Formal observation: NOT STARTED; push smoke does not count. First valid scheduled 3600-second session starts the 720-cycle / 30-day ledger.
 - Historical backtest NOT STARTED; out-of-sample edge NOT ESTABLISHED; forward paper validation NOT STARTED; live trading DISABLED.
 
-## Core project files
+## Capital feasibility
+Recent core-symbol metadata showed 5 USDT minimum notional, 50% of 10 USDT reference capital. The 0.25% per-trade risk ceiling equals 0.025 USDT at 10 USDT. Fees, spread, slippage, stop distance and quantity-step compatibility must be proven before any strategy activation.
 
-- [Mission continuity](H2X_HOURLY_DOUBLE/CONTINUITY.md)
-- [Machine-readable state](H2X_HOURLY_DOUBLE/MISSION_STATE.json)
-- [Hindi/Hinglish status](H2X_HOURLY_DOUBLE/PROJECT_STATUS_HI.md)
-- [Operating rules](H2X_HOURLY_DOUBLE/OPERATING_RULES.md)
-- [Research plan](H2X_HOURLY_DOUBLE/RESEARCH_PLAN.md)
-- [Public market collector](H2X_HOURLY_DOUBLE/collect_market_snapshot.py)
-- [Snapshot quality validator](H2X_HOURLY_DOUBLE/validate_market_snapshot.py)
-- [720-slot observation ledger updater](H2X_HOURLY_DOUBLE/record_observation.py)
-- [Deterministic target math](H2X_HOURLY_DOUBLE/math_engine.py)
-- [Execution logs](H2X_HOURLY_DOUBLE/execution_logs/)
-
-## Local validation
+## Core files
+- [Continuity](H2X_HOURLY_DOUBLE/CONTINUITY.md) · [Mission state](H2X_HOURLY_DOUBLE/MISSION_STATE.json) · [Hindi status](H2X_HOURLY_DOUBLE/PROJECT_STATUS_HI.md)
+- [Operating rules](H2X_HOURLY_DOUBLE/OPERATING_RULES.md) · [Research plan](H2X_HOURLY_DOUBLE/RESEARCH_PLAN.md)
+- [Intrahour observer](H2X_HOURLY_DOUBLE/intrahour_observer.py) · [Paper cycle](H2X_HOURLY_DOUBLE/intrahour_cycle.py)
+- [Quality validator](H2X_HOURLY_DOUBLE/validate_market_snapshot.py) · [720-cycle ledger](H2X_HOURLY_DOUBLE/record_observation.py)
 
 ```bash
 python -m compileall -q H2X_HOURLY_DOUBLE
 python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
 python H2X_HOURLY_DOUBLE/validate_market_snapshot.py
 ```
-
-## Automation boundaries
-
-Only H2X deterministic CI and the H2X public-data observer are configured. The observer runs at minute 17 UTC, subject to GitHub scheduling delays, and supports manual dispatch plus an audited request-file trigger. Only events with `github.event_name == schedule` enter the formal observation ledger.
-
-The ledger has 720 hourly slots across 30 days. The first scheduled snapshot passing full quality validation starts the window. Gaps become immutable MISSED slots; partial/failed quality results remain visible; duplicate and late arrivals never overwrite earlier slot outcomes. Push/manual smoke runs are excluded.
-
-All data collection uses public Binance Spot endpoints only. No private account keys, account balances, order placement or live trading.
