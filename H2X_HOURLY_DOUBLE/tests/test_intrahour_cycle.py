@@ -65,6 +65,30 @@ class IntrahourMathTests(unittest.TestCase):
         self.assertEqual(len(cycle.trades), 2)
         self.assertAlmostEqual(cycle.current_equity_usdt, 10.06, places=6)
 
+    def test_risk_budget_compounds_with_current_reconciled_equity(self):
+        cycle = IntrahourCycle("cycle-compound-risk", "2026-12-18T06:00:00Z")
+        first = cycle.record_closed_long_trade(
+            trade_id="first", symbol="BTCUSDT",
+            entry_time_utc="2026-12-18T06:01:00Z",
+            exit_time_utc="2026-12-18T06:02:00Z",
+            entry_price=100.0, exit_price=100.8, quantity=0.05,
+            planned_stop_price=99.7,
+            entry_fee_usdt=0.005, exit_fee_usdt=0.00504,
+            minimum_notional_usdt=5.0,
+        )
+        second = cycle.record_closed_long_trade(
+            trade_id="second", symbol="ETHUSDT",
+            entry_time_utc="2026-12-18T06:03:00Z",
+            exit_time_utc="2026-12-18T06:04:00Z",
+            entry_price=100.0, exit_price=100.8, quantity=0.05015,
+            planned_stop_price=99.7,
+            entry_fee_usdt=0.005015, exit_fee_usdt=0.005055,
+            minimum_notional_usdt=5.0,
+        )
+        self.assertGreater(second["risk_cap_limit_usdt"], first["risk_cap_limit_usdt"])
+        self.assertAlmostEqual(first["risk_cap_limit_usdt"],10.0*0.0025,places=8)
+        self.assertAlmostEqual(second["risk_cap_limit_usdt"],cycle.starting_equity_usdt*0.0025+first["net_realized_pnl_usdt"]*0.0025,places=8)
+
     def test_trade_risk_budget_includes_costs(self):
         cycle = IntrahourCycle("cycle-3", "2026-12-18T06:00:00Z")
         with self.assertRaisesRegex(ValueError, "risk budget"):

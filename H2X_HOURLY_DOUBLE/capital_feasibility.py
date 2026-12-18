@@ -68,6 +68,26 @@ def trades_needed_for_target(
     return math.ceil((target_equity_usdt-starting_equity_usdt)/net_profit)
 
 
+def trades_needed_with_compounding(
+    starting_equity_usdt: float,
+    target_equity_usdt: float,
+    risk_fraction_of_current_equity: float,
+    net_r_multiple_per_winning_trade: float,
+) -> int:
+    """Consecutive winning trades when each trade risks a fixed fraction of then-current equity."""
+    values=(starting_equity_usdt,target_equity_usdt,risk_fraction_of_current_equity,net_r_multiple_per_winning_trade)
+    if not all(math.isfinite(float(value)) for value in values):
+        raise ValueError("inputs must be finite")
+    if starting_equity_usdt<=0 or target_equity_usdt<=starting_equity_usdt:
+        raise ValueError("target must exceed positive starting equity")
+    if not 0<risk_fraction_of_current_equity<1 or net_r_multiple_per_winning_trade<=0:
+        raise ValueError("risk fraction must be in (0,1) and net R positive")
+    per_trade_growth=risk_fraction_of_current_equity*net_r_multiple_per_winning_trade
+    if per_trade_growth<=-1:
+        raise ValueError("per-trade growth must exceed -100%")
+    return math.ceil(math.log(target_equity_usdt/starting_equity_usdt)/math.log1p(per_trade_growth))
+
+
 def minimum_gross_price_gain_pct(
     target_profit_usdt: float,
     position_notional_usdt: float,
@@ -104,18 +124,24 @@ def assess_feasibility(config: FeasibilityConfig = FeasibilityConfig()) -> dict[
     requested_r_multiples=(1.0,2.0,3.0,5.0,6.6666666667,10.0,20.0)
     scenarios=[]
     for r in requested_r_multiples:
-        count=trades_needed_for_target(start,target,risk_budget,r)
+        fixed_count=trades_needed_for_target(start,target,risk_budget,r)
+        compounded_count=trades_needed_with_compounding(
+            start,target,config.max_risk_fraction_per_trade,r
+        )
         scenarios.append({
             "net_r_multiple_per_winning_trade":r,
-            "net_profit_per_winning_trade_usdt":round(risk_budget*r,8),
-            "consecutive_winning_trades_required":count,
-            "minimum_seconds_per_trade_to_fit_cycle":round(config.cycle_duration_seconds/count,4),
-            "fits_one_minute_minimum_trade_duration":count<=theoretical_max_trades,
+            "net_profit_on_first_winning_trade_usdt":round(risk_budget*r,8),
+            "fixed_cycle_start_risk_consecutive_wins_required":fixed_count,
+            "fixed_risk_minimum_seconds_per_trade_to_fit_cycle":round(config.cycle_duration_seconds/fixed_count,4),
+            "fixed_risk_fits_one_minute_minimum_trade_duration":fixed_count<=theoretical_max_trades,
+            "current_equity_compounding_consecutive_wins_required":compounded_count,
+            "compounding_minimum_seconds_per_trade_to_fit_cycle":round(config.cycle_duration_seconds/compounded_count,4),
+            "compounding_fits_one_minute_minimum_trade_duration":compounded_count<=theoretical_max_trades,
             "assumes_no_losses":True,
-            "assumes_full_risk_budget_each_trade":True
+            "assumes_every_trade_uses_the_full_risk_fraction":True
         })
 
-    net_r_needed_at_max_trade_count=(target-start)/(risk_budget*theoretical_max_trades) if theoretical_max_trades else None
+    net_r_needed_at_max_trade_count=(config.hourly_target_multiple**(1/theoretical_max_trades)-1)/config.max_risk_fraction_per_trade if theoretical_max_trades else None
     gross_move = minimum_gross_price_gain_pct(
         target-start,
         max_notional,
@@ -130,7 +156,8 @@ def assess_feasibility(config: FeasibilityConfig = FeasibilityConfig()) -> dict[
         "config":asdict(config),
         "target_equity_usdt":round(target,8),
         "profit_gap_usdt":round(target-start,8),
-        "fixed_planned_risk_budget_per_trade_usdt":round(risk_budget,8),
+        "first_trade_risk_budget_usdt":round(risk_budget,8),
+        "risk_budget_mode":"FIXED_PERCENTAGE_OF_CURRENT_RECONCILED_EQUITY_WITHIN_CYCLE",
         "max_position_notional_usdt":round(max_notional,8),
         "exchange_minimum_notional_usdt":min_notional,
         "minimum_notional_fits_max_position_cap":min_order_fits,
@@ -140,7 +167,7 @@ def assess_feasibility(config: FeasibilityConfig = FeasibilityConfig()) -> dict[
             "slippage_bps_per_side":config.slippage_bps_per_side
         },
         "max_theoretical_sequential_trades_per_cycle":theoretical_max_trades,
-        "minimum_average_net_r_multiple_needed_at_that_trade_count":round(net_r_needed_at_max_trade_count,6) if net_r_needed_at_max_trade_count is not None else None,
+        "minimum_average_net_r_multiple_needed_at_max_trade_count_with_compounding":round(net_r_needed_at_max_trade_count,6) if net_r_needed_at_max_trade_count is not None else None,
         "gross_underlying_price_gain_pct_needed_if_max_position_were_held_for_whole_target":round(gross_move,6) if gross_move is not None else None,
         "trade_count_scenarios":scenarios,
         "interpretation":"Upper-bound arithmetic only. Assumes consecutive winners, full risk budget use on every trade, no market gaps, no failed fills and minimum holding time only. Real outcomes will be worse. It does not prove impossibility in every possible market regime, nor establish a tradable strategy.",

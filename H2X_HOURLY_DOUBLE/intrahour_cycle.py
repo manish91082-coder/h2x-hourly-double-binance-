@@ -177,7 +177,9 @@ class IntrahourCycle:
             (entry_price - planned_stop_price) * quantity
             + entry_fee_usdt + exit_fee_usdt + slippage_usdt
         )
-        risk_cap = self.starting_equity_usdt * self.max_risk_fraction
+        # Keep the risk percentage fixed, but compound the USDT budget with
+        # currently reconciled equity inside this 60-minute cycle.
+        risk_cap = self.current_equity_usdt * self.max_risk_fraction
         if planned_risk > risk_cap + 1e-10:
             raise ValueError("planned trade loss including costs exceeds the cycle risk budget")
         if self.current_equity_usdt >= self.target_equity_usdt:
@@ -203,6 +205,7 @@ class IntrahourCycle:
             "total_costs_usdt": total_costs,
             "net_realized_pnl_usdt": net_pnl,
             "planned_risk_usdt": planned_risk,
+            "risk_cap_limit_usdt": risk_cap,
             "net_r_multiple": net_pnl / planned_risk if planned_risk else None,
             "equity_after_trade_usdt": self.current_equity_usdt + net_pnl,
         }

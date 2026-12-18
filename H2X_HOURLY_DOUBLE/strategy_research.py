@@ -280,7 +280,7 @@ def simulate_cycle(
             rejected_entries.append({"symbol":symbol,"reason":"Invalid cost-adjusted unit risk"})
             return None
 
-        base_risk_budget = starting_equity_usdt * config.risk_fraction_per_trade
+        base_risk_budget = equity * config.risk_fraction_per_trade
         risk_headroom = (
             math.inf if max_loss_floor_usdt is None
             else max(0.0, equity - max_loss_floor_usdt)
@@ -331,6 +331,7 @@ def simulate_cycle(
             "stop_trigger":stop_trigger,
             "target_trigger":target_trigger,
             "planned_risk_usdt":planned_risk,
+            "risk_cap_limit_usdt":base_risk_budget,
             "risk_budget_applied_usdt":risk_budget,
             "risk_headroom_before_entry_usdt":risk_headroom if math.isfinite(risk_headroom) else None,
             "spread_bps":spread,

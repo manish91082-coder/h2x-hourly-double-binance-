@@ -5,6 +5,7 @@ from H2X_HOURLY_DOUBLE.capital_feasibility import (
     assess_feasibility,
     minimum_gross_price_gain_pct,
     trades_needed_for_target,
+    trades_needed_with_compounding,
 )
 
 
@@ -22,6 +23,19 @@ class CapitalFeasibilityTests(unittest.TestCase):
         result=assess_feasibility()
         self.assertEqual(result["max_theoretical_sequential_trades_per_cycle"],60)
         self.assertAlmostEqual(result["minimum_average_net_r_multiple_needed_at_that_trade_count"],6.666667,places=5)
+
+    def test_compounded_two_r_wins_need_about_139_trades(self):
+        self.assertEqual(trades_needed_with_compounding(10,20,0.0025,2),139)
+
+    def test_compounded_five_r_wins_need_56_trades(self):
+        self.assertEqual(trades_needed_with_compounding(10,20,0.0025,5),56)
+
+    def test_compounded_ten_r_wins_need_28_trades(self):
+        self.assertEqual(trades_needed_with_compounding(10,20,0.0025,10),28)
+
+    def test_compounded_one_minute_trade_cap_requires_about_4_65_net_r(self):
+        result=assess_feasibility()
+        self.assertAlmostEqual(result["minimum_average_net_r_multiple_needed_at_max_trade_count_with_compounding"],4.647,places=2)
 
     def test_five_usdt_position_requires_about_200_percent_gross_gain(self):
         result=minimum_gross_price_gain_pct(
