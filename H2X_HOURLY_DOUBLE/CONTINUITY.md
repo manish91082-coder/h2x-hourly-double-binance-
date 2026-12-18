@@ -104,3 +104,13 @@ User authorizes routine zero-cost H2X repository development, research, testing 
 - Historical selector ae63d9c3e7491f57143f1cc82021e0049f0df125; CI 50362511785 SUCCESS.
 - Comparative matrix run 50362625887: all three jobs downloaded both artifacts and evaluating at last check. Six scenarios, 4320 planned evaluations of the same 720 hours, not independent market hours.
 - Next: audit all matrix outputs, persist metrics, investigate execution realism including intra-cycle drawdown and retrospective universe bias, then freeze candidate parameters before fresh chronological holdout. No live trading, no paid resources, no other projects.
+
+## CP-0029 — comparative development results verified
+Run 50362625887: all three jobs successful. Same 720-hour development window, six scenarios, 4320 evaluations, zero doubling hits. Columns: strategy, spread bps, trades, wins, risk-stopped cycles, profit factor, ending USDT.
+- momentum, 2, 24, 3, 47, 0.0586736343, 9.70299
+- momentum, 5, 23, 3, 47, 0.0500446132, 9.70299
+- mean reversion, 2, 30, 3, 411, 0.0097450779, 9.7
+- mean reversion, 5, 25, 1, 53, 0.0034129595, 9.70299
+- volatility expansion, 2, 24, 2, 669, 0.0846561980, 9.7
+- volatility expansion, 5, 22, 2, 38, 0.0788625014, 9.70243938
+Artifacts respectively momentum 17256267932, mean reversion 17254714861, volatility 17257145063. All fail profitability and target gates; no live deployment. CP-0028 audit identified 50% allocation/minimum-notional interaction, missing quantity rounding and intrahour mark-to-market drawdown. Next prioritize execution feasibility and diagnostic opportunity bounds before adaptive selection. Do not relax risk constraints or tune on holdout. No paid resources or other project changes.
