@@ -36,14 +36,22 @@ jobs:
         run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
 
       - name: Collect Binance public Spot data
-        run: python H2X_HOURLY_DOUBLE/collect_market_snapshot.py
+        env:
+          H2X_TRIGGER_SOURCE: ${{ github.event_name }}
+        run: python H2X_HOURLY_DOUBLE/collect_market_snapshot.py --trigger-source "$H2X_TRIGGER_SOURCE"
+
+      - name: Record formal hourly observation slot (scheduled runs only)
+        env:
+          H2X_TRIGGER_SOURCE: ${{ github.event_name }}
+          H2X_WORKFLOW_RUN_ID: ${{ github.run_id }}
+        run: python H2X_HOURLY_DOUBLE/record_observation.py --trigger-source "$H2X_TRIGGER_SOURCE" --run-id "$H2X_WORKFLOW_RUN_ID"
 
       - name: Persist compact daily JSONL snapshot
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- H2X_HOURLY_DOUBLE/data/snapshots/
+          git add -- H2X_HOURLY_DOUBLE/data/snapshots/ H2X_HOURLY_DOUBLE/data/observation_ledger.json
           if git diff --cached --quiet; then
             echo "No snapshot changes to commit."
             exit 0

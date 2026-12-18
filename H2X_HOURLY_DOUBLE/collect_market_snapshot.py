@@ -161,7 +161,7 @@ def collect_symbol(symbol: str, server_time_ms: int) -> dict[str, object]:
     }
 
 
-def build_snapshot() -> dict[str, object]:
+def build_snapshot(trigger_source: str = "local") -> dict[str, object]:
     server = request_json("/api/v3/time")
     server_time_ms = int(server["serverTime"])
     results: list[dict[str, object]] = []
@@ -183,6 +183,7 @@ def build_snapshot() -> dict[str, object]:
         "schema_version": "1.0",
         "project": "H2X_HOURLY_DOUBLE",
         "mode": "PUBLIC_MARKET_DATA_ONLY",
+        "trigger_source": trigger_source,
         "orders_placed": 0,
         "private_account_access": False,
         "collected_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -199,8 +200,9 @@ def build_snapshot() -> dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default=None, help="Optional JSONL output path")
+    parser.add_argument("--trigger-source", choices=("schedule", "workflow_dispatch", "push", "local"), default="local")
     args = parser.parse_args()
-    snapshot = build_snapshot()
+    snapshot = build_snapshot(trigger_source=args.trigger_source)
     if args.output:
         output = Path(args.output)
     else:
