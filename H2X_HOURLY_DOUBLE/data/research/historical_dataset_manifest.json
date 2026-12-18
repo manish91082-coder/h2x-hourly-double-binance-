@@ -1,0 +1,95 @@
+{
+  "binance_server_time_ms": 1797577286670,
+  "dataset_id": "binance-spot-1m-1d-20261217T0622Z",
+  "end_time_ms_exclusive": 1797574920000,
+  "evaluation_cycle_count": 24,
+  "evaluation_start_time_ms": 1797488520000,
+  "expected_candles_per_symbol": 1500,
+  "fetch_start_time_ms": 1797484920000,
+  "generated_at_utc": "2026-12-18T07:01:32.988797+00:00",
+  "lookback_days": 1,
+  "mode": "PUBLIC_HISTORICAL_MARKET_DATA_ONLY",
+  "note": "Historical OHLCV only. Historical bid/ask spread is not present in this dataset and must be modelled as a sensitivity assumption in the backtest.",
+  "orders_placed": 0,
+  "private_account_access": false,
+  "project": "H2X_HOURLY_DOUBLE",
+  "quality_gate": "PASS",
+  "results": {
+    "BNBUSDT": {
+      "candles_expected": 1500,
+      "candles_received": 1500,
+      "coverage_fraction": 1.0,
+      "error": null,
+      "file": "H2X_HOURLY_DOUBLE/data/historical/raw/BNBUSDT.jsonl.gz",
+      "file_size_bytes": 61039,
+      "minimum_notional_usdt": 5.0,
+      "quote_volume_24h_usdt": 58582358.57894,
+      "sha256": "27e7cde5b9b8ca7a15257d1c2289dfe28a4e4f940f93cce62fa6e058d53f3a05",
+      "status": "DATA_VALID",
+      "symbol": "BNBUSDT"
+    },
+    "BTCUSDT": {
+      "candles_expected": 1500,
+      "candles_received": 1500,
+      "coverage_fraction": 1.0,
+      "error": null,
+      "file": "H2X_HOURLY_DOUBLE/data/historical/raw/BTCUSDT.jsonl.gz",
+      "file_size_bytes": 88045,
+      "minimum_notional_usdt": 5.0,
+      "quote_volume_24h_usdt": 1297103794.1737733,
+      "sha256": "1bc675d0792db4d2c87cd14412feb1df25967e08224bf8377a2105574e934689",
+      "status": "DATA_VALID",
+      "symbol": "BTCUSDT"
+    },
+    "ETHUSDT": {
+      "candles_expected": 1500,
+      "candles_received": 1500,
+      "coverage_fraction": 1.0,
+      "error": null,
+      "file": "H2X_HOURLY_DOUBLE/data/historical/raw/ETHUSDT.jsonl.gz",
+      "file_size_bytes": 80919,
+      "minimum_notional_usdt": 5.0,
+      "quote_volume_24h_usdt": 720294502.863784,
+      "sha256": "602b5d587edae60b1320d82dbb6163fcff4ced4cca24d17baf20ee52527a1fdc",
+      "status": "DATA_VALID",
+      "symbol": "ETHUSDT"
+    },
+    "SOLUSDT": {
+      "candles_expected": 1500,
+      "candles_received": 1500,
+      "coverage_fraction": 1.0,
+      "error": null,
+      "file": "H2X_HOURLY_DOUBLE/data/historical/raw/SOLUSDT.jsonl.gz",
+      "file_size_bytes": 67993,
+      "minimum_notional_usdt": 5.0,
+      "quote_volume_24h_usdt": 161619807.31566,
+      "sha256": "883a83b3855f7c09da9f7e704926acb56efbf132f2614152ba8f64de527d18e9",
+      "status": "DATA_VALID",
+      "symbol": "SOLUSDT"
+    }
+  },
+  "schema_version": "1.0",
+  "source": "Binance public Spot /api/v3/klines",
+  "source_endpoints": [
+    "/api/v3/time",
+    "/api/v3/exchangeInfo",
+    "/api/v3/ticker/24hr",
+    "/api/v3/klines"
+  ],
+  "symbols_partial_or_rejected": [],
+  "symbols_requested": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+  ],
+  "symbols_valid": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+  ],
+  "symbols_valid_count": 4,
+  "universe_size": 4,
+  "warmup_minutes": 60
+}

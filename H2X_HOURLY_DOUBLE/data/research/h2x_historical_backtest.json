@@ -1,0 +1,2897 @@
+{
+  "backtest_is_out_of_sample_validation": false,
+  "conclusion": "RESEARCH_RESULT_ONLY_NOT_A_LIVE_SIGNAL_OR_PROFITABILITY_GUARANTEE",
+  "daily_loss_limit_fraction": 0.01,
+  "dataset_id": "binance-spot-1m-1d-20261217T0622Z",
+  "forward_paper_validation_started": false,
+  "historical_data_source": "Binance public Spot one-minute OHLCV klines",
+  "historical_spread_warning": "Order-book spread is not stored in public klines; fixed 2bps and 5bps sensitivity assumptions are not observed historical spread data.",
+  "hourly_cycle_count": 24,
+  "hourly_target_multiple": 2.0,
+  "initial_capital_usdt": 10.0,
+  "live_trading_enabled": false,
+  "max_peak_to_trough_drawdown_limit_fraction": 0.03,
+  "orders_placed": 0,
+  "private_account_access": false,
+  "profitable_edge_established": false,
+  "project": "H2X_HOURLY_DOUBLE",
+  "research_mode": "HISTORICAL_PAPER_BACKTEST_ONLY",
+  "scenarios": {
+    "spread_2bps": {
+      "cycle_results": [
+        {
+          "cycle_end_utc": "2026-12-17T07:22:00Z",
+          "cycle_id": "historical-0001",
+          "cycle_start_utc": "2026-12-17T06:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 1,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": -0.00604638,
+          "net_return_pct": -0.060464,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.025,
+              "risk_sized_notional_usdt": 4.996976810419667,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.025,
+              "risk_sized_notional_usdt": 4.996976810419667,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.025,
+              "risk_sized_notional_usdt": 4.996976810419667,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 10.0,
+          "status": "MISSED",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 20.0,
+          "target_multiple_achieved": 0.99939536,
+          "trades": [
+            {
+              "bars_held": 5,
+              "entry_exec_price": 45151.681442,
+              "entry_fee_usdt": 0.005,
+              "entry_notional_usdt": 5.0,
+              "entry_time_ms": 1797489360000,
+              "exit_exec_price": 45187.41970600001,
+              "exit_fee_usdt": 0.005003957578417751,
+              "exit_reason": "TIME_EXIT",
+              "exit_time_ms": 1797489659999,
+              "gross_pnl_usdt": 0.003957578417751153,
+              "net_r_multiple": -0.33212317050300305,
+              "net_realized_pnl_usdt": -0.006046379160666598,
+              "planned_risk_usdt": 0.01820523136494606,
+              "quantity": 0.00011073784719230877,
+              "raw_exit_trigger_price": 45200.98,
+              "side": "LONG",
+              "signal_close_time_ms": 1797489359999,
+              "strategy_id": "momentum_breakout_v1",
+              "symbol": "BTCUSDT",
+              "total_fees_usdt": 0.010003957578417752,
+              "trade_id": "historical-0001-001"
+            }
+          ],
+          "trades_closed": 1,
+          "unfilled_or_rejected_candidates": 3,
+          "unrealized_pnl_included": false,
+          "win_rate": 0.0,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T08:22:00Z",
+          "cycle_id": "historical-0002",
+          "cycle_start_utc": "2026-12-17T07:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 6,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T09:22:00Z",
+          "cycle_id": "historical-0003",
+          "cycle_start_utc": "2026-12-17T08:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 1,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T10:22:00Z",
+          "cycle_id": "historical-0004",
+          "cycle_start_utc": "2026-12-17T09:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 6,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T11:22:00Z",
+          "cycle_id": "historical-0005",
+          "cycle_start_utc": "2026-12-17T10:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.796465491295958,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 18,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T12:22:00Z",
+          "cycle_id": "historical-0006",
+          "cycle_start_utc": "2026-12-17T11:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 3,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T13:22:00Z",
+          "cycle_id": "historical-0007",
+          "cycle_start_utc": "2026-12-17T12:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 5,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T14:22:00Z",
+          "cycle_id": "historical-0008",
+          "cycle_start_utc": "2026-12-17T13:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 2,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T15:22:00Z",
+          "cycle_id": "historical-0009",
+          "cycle_start_utc": "2026-12-17T14:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.903890123923247,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 3.9719879299350387,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.250288794785549,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 3.0452173465491756,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 5,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T16:22:00Z",
+          "cycle_id": "historical-0010",
+          "cycle_start_utc": "2026-12-17T15:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T17:22:00Z",
+          "cycle_id": "historical-0011",
+          "cycle_start_utc": "2026-12-17T16:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.827964900379761,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.73416650040306,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.607422793818596,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 3.9368378672030597,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.855522168105234,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.676704271635787,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.7812228745171765,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.468663570047943,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 18,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T18:22:00Z",
+          "cycle_id": "historical-0012",
+          "cycle_start_utc": "2026-12-17T17:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 4,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T19:22:00Z",
+          "cycle_id": "historical-0013",
+          "cycle_start_utc": "2026-12-17T18:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T20:22:00Z",
+          "cycle_id": "historical-0014",
+          "cycle_start_utc": "2026-12-17T19:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 7,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T21:22:00Z",
+          "cycle_id": "historical-0015",
+          "cycle_start_utc": "2026-12-17T20:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 5,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T22:22:00Z",
+          "cycle_id": "historical-0016",
+          "cycle_start_utc": "2026-12-17T21:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T23:22:00Z",
+          "cycle_id": "historical-0017",
+          "cycle_start_utc": "2026-12-17T22:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T00:22:00Z",
+          "cycle_id": "historical-0018",
+          "cycle_start_utc": "2026-12-17T23:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 1,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T01:22:00Z",
+          "cycle_id": "historical-0019",
+          "cycle_start_utc": "2026-12-18T00:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 4,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T02:22:00Z",
+          "cycle_id": "historical-0020",
+          "cycle_start_utc": "2026-12-18T01:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 1,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T03:22:00Z",
+          "cycle_id": "historical-0021",
+          "cycle_start_utc": "2026-12-18T02:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T04:22:00Z",
+          "cycle_id": "historical-0022",
+          "cycle_start_utc": "2026-12-18T03:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 2,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T05:22:00Z",
+          "cycle_id": "historical-0023",
+          "cycle_start_utc": "2026-12-18T04:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T06:22:00Z",
+          "cycle_id": "historical-0024",
+          "cycle_start_utc": "2026-12-18T05:22:00Z",
+          "ending_realized_equity_usdt": 9.99395362,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.02498488405,
+              "risk_sized_notional_usdt": 4.99697681,
+              "symbol": "BTCUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99395362,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98790724,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 8,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        }
+      ],
+      "fee_rate_per_side": 0.001,
+      "metrics": {
+        "cycle_hit_rate": 0.0,
+        "cycles_hit": 0,
+        "cycles_missed": 24,
+        "cycles_risk_stopped": 0,
+        "cycles_total": 24,
+        "ending_equity_usdt": 9.99395362,
+        "gross_loss_usdt": 0.00604638,
+        "gross_profit_usdt": 0,
+        "losing_trades": 1,
+        "max_consecutive_cycle_hits": 0,
+        "max_consecutive_non_hit_cycles": 24,
+        "max_drawdown_fraction": 0.00060464,
+        "max_hourly_miss_streak": 0,
+        "profit_factor": 0.0,
+        "starting_equity_usdt": 10.0,
+        "total_net_return_pct": -0.060464,
+        "total_trades": 1,
+        "trade_win_rate": 0.0,
+        "winning_trades": 0
+      },
+      "risk_limits": {
+        "daily_period_cycles": 24,
+        "max_daily_loss_fraction": 0.01,
+        "max_peak_to_trough_drawdown_fraction": 0.03,
+        "risk_floor_applied_inside_each_cycle": true
+      },
+      "slippage_bps_per_side": 2.0,
+      "spread_assumption_bps": 2.0,
+      "spread_source": "FIXED_SENSITIVITY_PROXY_NOT_HISTORICAL_ORDER_BOOK_DATA",
+      "strategy_config": {
+        "atr_stop_multiple": 1.5,
+        "breakout_buffer_bps": 2.0,
+        "fee_rate_per_side": 0.001,
+        "initial_minimum_notional_usdt": 5.0,
+        "max_holding_bars": 5,
+        "max_position_fraction": 0.5,
+        "max_spread_bps": 5.0,
+        "min_return_15m_pct": 0.15,
+        "min_return_5m_pct": 0.1,
+        "min_taker_buy_share": 0.53,
+        "min_volume_ratio": 1.3,
+        "reward_multiple": 2.0,
+        "risk_fraction_per_trade": 0.0025,
+        "slippage_bps_per_side": 2.0,
+        "strategy_id": "momentum_breakout_v1"
+      }
+    },
+    "spread_5bps": {
+      "cycle_results": [
+        {
+          "cycle_end_utc": "2026-12-17T07:22:00Z",
+          "cycle_id": "historical-0001",
+          "cycle_start_utc": "2026-12-17T06:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 1,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": -0.00754584,
+          "net_return_pct": -0.075458,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.025,
+              "risk_sized_notional_usdt": 4.99622707973493,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.025,
+              "risk_sized_notional_usdt": 4.99622707973493,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.025,
+              "risk_sized_notional_usdt": 4.99622707973493,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 10.0,
+          "status": "MISSED",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 20.0,
+          "target_multiple_achieved": 0.99924542,
+          "trades": [
+            {
+              "bars_held": 5,
+              "entry_exec_price": 45158.452163,
+              "entry_fee_usdt": 0.005,
+              "entry_notional_usdt": 5.0,
+              "entry_time_ms": 1797489360000,
+              "exit_exec_price": 45180.639559,
+              "exit_fee_usdt": 0.005002456616085945,
+              "exit_reason": "TIME_EXIT",
+              "exit_time_ms": 1797489659999,
+              "gross_pnl_usdt": 0.00245661608594505,
+              "net_r_multiple": -0.39814550138725613,
+              "net_realized_pnl_usdt": -0.0075458405301408946,
+              "planned_risk_usdt": 0.018952469647023424,
+              "quantity": 0.00011072124398667246,
+              "raw_exit_trigger_price": 45200.98,
+              "side": "LONG",
+              "signal_close_time_ms": 1797489359999,
+              "strategy_id": "momentum_breakout_v1",
+              "symbol": "BTCUSDT",
+              "total_fees_usdt": 0.010002456616085946,
+              "trade_id": "historical-0001-001"
+            }
+          ],
+          "trades_closed": 1,
+          "unfilled_or_rejected_candidates": 3,
+          "unrealized_pnl_included": false,
+          "win_rate": 0.0,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T08:22:00Z",
+          "cycle_id": "historical-0002",
+          "cycle_start_utc": "2026-12-17T07:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 6,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T09:22:00Z",
+          "cycle_id": "historical-0003",
+          "cycle_start_utc": "2026-12-17T08:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 1,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T10:22:00Z",
+          "cycle_id": "historical-0004",
+          "cycle_start_utc": "2026-12-17T09:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 6,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T11:22:00Z",
+          "cycle_id": "historical-0005",
+          "cycle_start_utc": "2026-12-17T10:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.896732905733735,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.662401723064588,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 18,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T12:22:00Z",
+          "cycle_id": "historical-0006",
+          "cycle_start_utc": "2026-12-17T11:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 3,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T13:22:00Z",
+          "cycle_id": "historical-0007",
+          "cycle_start_utc": "2026-12-17T12:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 5,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T14:22:00Z",
+          "cycle_id": "historical-0008",
+          "cycle_start_utc": "2026-12-17T13:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 2,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T15:22:00Z",
+          "cycle_id": "historical-0009",
+          "cycle_start_utc": "2026-12-17T14:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.886449417260959,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.763826085762243,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 3.8797059711287973,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.14475143522131,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 2.990782227810569,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 5,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T16:22:00Z",
+          "cycle_id": "historical-0010",
+          "cycle_start_utc": "2026-12-17T15:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T17:22:00Z",
+          "cycle_id": "historical-0011",
+          "cycle_start_utc": "2026-12-17T16:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.692154937335684,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.603523982295489,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.48360782197874,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.934924483706556,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 3.846168320882007,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.718175544510988,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.5491792607817105,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.648000150440211,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.352118836054666,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 18,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T18:22:00Z",
+          "cycle_id": "historical-0012",
+          "cycle_start_utc": "2026-12-17T17:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 4,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T19:22:00Z",
+          "cycle_id": "historical-0013",
+          "cycle_start_utc": "2026-12-17T18:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T20:22:00Z",
+          "cycle_id": "historical-0014",
+          "cycle_start_utc": "2026-12-17T19:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 7,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T21:22:00Z",
+          "cycle_id": "historical-0015",
+          "cycle_start_utc": "2026-12-17T20:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BNBUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 5,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T22:22:00Z",
+          "cycle_id": "historical-0016",
+          "cycle_start_utc": "2026-12-17T21:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-17T23:22:00Z",
+          "cycle_id": "historical-0017",
+          "cycle_start_utc": "2026-12-17T22:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T00:22:00Z",
+          "cycle_id": "historical-0018",
+          "cycle_start_utc": "2026-12-17T23:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 1,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T01:22:00Z",
+          "cycle_id": "historical-0019",
+          "cycle_start_utc": "2026-12-18T00:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 4,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T02:22:00Z",
+          "cycle_id": "historical-0020",
+          "cycle_start_utc": "2026-12-18T01:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 1,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T03:22:00Z",
+          "cycle_id": "historical-0021",
+          "cycle_start_utc": "2026-12-18T02:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T04:22:00Z",
+          "cycle_id": "historical-0022",
+          "cycle_start_utc": "2026-12-18T03:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 2,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T05:22:00Z",
+          "cycle_id": "historical-0023",
+          "cycle_start_utc": "2026-12-18T04:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 0,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        },
+        {
+          "cycle_end_utc": "2026-12-18T06:22:00Z",
+          "cycle_id": "historical-0024",
+          "cycle_start_utc": "2026-12-18T05:22:00Z",
+          "ending_realized_equity_usdt": 9.99245416,
+          "entry_fee_rate_per_side": 0.001,
+          "live_orders_placed": 0,
+          "losing_or_breakeven_trades": 0,
+          "max_loss_floor_usdt": 9.9,
+          "net_realized_pnl_usdt": 0.0,
+          "net_return_pct": 0.0,
+          "paper_orders_are_simulated": true,
+          "rejected_candidates": [
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "SOLUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "ETHUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            },
+            {
+              "minimum_notional_usdt": 5.0,
+              "reason": "Risk-sized position falls below exchange minimum notional",
+              "risk_budget_usdt": 0.0249811354,
+              "risk_sized_notional_usdt": 4.99622708,
+              "symbol": "BTCUSDT"
+            }
+          ],
+          "risk_stop_triggered": false,
+          "slippage_bps_per_side": 2.0,
+          "starting_equity_usdt": 9.99245416,
+          "status": "MISSED_NO_QUALIFIED_TRADE",
+          "strategy_id": "momentum_breakout_v1",
+          "target_equity_usdt": 19.98490832,
+          "target_multiple_achieved": 1.0,
+          "trades": [],
+          "trades_closed": 0,
+          "unfilled_or_rejected_candidates": 8,
+          "unrealized_pnl_included": false,
+          "win_rate": null,
+          "winning_trades": 0
+        }
+      ],
+      "fee_rate_per_side": 0.001,
+      "metrics": {
+        "cycle_hit_rate": 0.0,
+        "cycles_hit": 0,
+        "cycles_missed": 24,
+        "cycles_risk_stopped": 0,
+        "cycles_total": 24,
+        "ending_equity_usdt": 9.99245416,
+        "gross_loss_usdt": 0.00754584,
+        "gross_profit_usdt": 0,
+        "losing_trades": 1,
+        "max_consecutive_cycle_hits": 0,
+        "max_consecutive_non_hit_cycles": 24,
+        "max_drawdown_fraction": 0.00075458,
+        "max_hourly_miss_streak": 0,
+        "profit_factor": 0.0,
+        "starting_equity_usdt": 10.0,
+        "total_net_return_pct": -0.075458,
+        "total_trades": 1,
+        "trade_win_rate": 0.0,
+        "winning_trades": 0
+      },
+      "risk_limits": {
+        "daily_period_cycles": 24,
+        "max_daily_loss_fraction": 0.01,
+        "max_peak_to_trough_drawdown_fraction": 0.03,
+        "risk_floor_applied_inside_each_cycle": true
+      },
+      "slippage_bps_per_side": 2.0,
+      "spread_assumption_bps": 5.0,
+      "spread_source": "FIXED_SENSITIVITY_PROXY_NOT_HISTORICAL_ORDER_BOOK_DATA",
+      "strategy_config": {
+        "atr_stop_multiple": 1.5,
+        "breakout_buffer_bps": 2.0,
+        "fee_rate_per_side": 0.001,
+        "initial_minimum_notional_usdt": 5.0,
+        "max_holding_bars": 5,
+        "max_position_fraction": 0.5,
+        "max_spread_bps": 5.0,
+        "min_return_15m_pct": 0.15,
+        "min_return_5m_pct": 0.1,
+        "min_taker_buy_share": 0.53,
+        "min_volume_ratio": 1.3,
+        "reward_multiple": 2.0,
+        "risk_fraction_per_trade": 0.0025,
+        "slippage_bps_per_side": 2.0,
+        "strategy_id": "momentum_breakout_v1"
+      }
+    }
+  },
+  "symbols_used": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+  ]
+}
