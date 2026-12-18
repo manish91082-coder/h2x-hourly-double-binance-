@@ -1,0 +1,135 @@
+name: H2X 30-day historical paper research (public Spot OHLCV only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "H2X_HOURLY_DOUBLE/control/historical_backtest_request.json"
+  workflow_dispatch:
+    inputs:
+      lookback_days:
+        description: "Historical evaluation window in days (1-90)"
+        required: false
+        default: "30"
+        type: string
+      max_symbols:
+        description: "Maximum screened USDT Spot symbols (4-30)"
+        required: false
+        default: "30"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: h2x-historical-paper-research
+  cancel-in-progress: false
+
+jobs:
+  historical-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout canonical main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run deterministic H2X test suite
+        run: |
+          set -euo pipefail
+          python -m compileall -q H2X_HOURLY_DOUBLE
+          python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
+
+      - name: Resolve research request
+        id: request
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_LOOKBACK: ${{ inputs.lookback_days }}
+          DISPATCH_SYMBOLS: ${{ inputs.max_symbols }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            lookback="$(python -c 'import json; x=json.load(open("H2X_HOURLY_DOUBLE/control/historical_backtest_request.json")); print(int(x.get("lookback_days",30)))')"
+            symbols="$(python -c 'import json; x=json.load(open("H2X_HOURLY_DOUBLE/control/historical_backtest_request.json")); print(int(x.get("max_symbols",30)))')"
+          else
+            lookback="${DISPATCH_LOOKBACK:-30}"
+            symbols="${DISPATCH_SYMBOLS:-30}"
+          fi
+          if (( lookback < 1 || lookback > 90 )); then echo "lookback_days out of range" >&2; exit 2; fi
+          if (( symbols < 4 || symbols > 30 )); then echo "max_symbols out of range" >&2; exit 2; fi
+          echo "lookback_days=$lookback" >> "$GITHUB_OUTPUT"
+          echo "max_symbols=$symbols" >> "$GITHUB_OUTPUT"
+
+      - name: Download and validate historical Spot 1-minute OHLCV
+        env:
+          LOOKBACK_DAYS: ${{ steps.request.outputs.lookback_days }}
+          MAX_SYMBOLS: ${{ steps.request.outputs.max_symbols }}
+        run: |
+          set -euo pipefail
+          python H2X_HOURLY_DOUBLE/historical_data.py \
+            --lookback-days "$LOOKBACK_DAYS" \
+            --max-symbols "$MAX_SYMBOLS" \
+            --workers 4 \
+            --request-interval-seconds 0.15 \
+            --output-dir H2X_HOURLY_DOUBLE/data/historical/raw \
+            --manifest H2X_HOURLY_DOUBLE/data/research/historical_dataset_manifest.json
+
+      - name: Run chronological 60-minute multi-trade paper backtest
+        run: |
+          set -euo pipefail
+          python H2X_HOURLY_DOUBLE/historical_backtest.py \
+            --manifest H2X_HOURLY_DOUBLE/data/research/historical_dataset_manifest.json \
+            --data-dir H2X_HOURLY_DOUBLE/data/historical/raw \
+            --output H2X_HOURLY_DOUBLE/data/research/h2x_historical_backtest.json \
+            --spreads-bps 2 5 \
+            --slippage-bps-per-side 2 \
+            --fee-rate-per-side 0.001
+
+      - name: Upload reproducible dataset and research outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h2x-historical-1m-dataset-and-backtest-${{ github.run_id }}
+          path: |
+            H2X_HOURLY_DOUBLE/data/historical/raw/
+            H2X_HOURLY_DOUBLE/data/research/historical_dataset_manifest.json
+            H2X_HOURLY_DOUBLE/data/research/h2x_historical_backtest.json
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6
+
+      - name: Persist research manifest and backtest report only
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- H2X_HOURLY_DOUBLE/data/research/historical_dataset_manifest.json
+          git add -- H2X_HOURLY_DOUBLE/data/research/h2x_historical_backtest.json
+          git commit -m "research(h2x): persist historical OHLCV manifest and hourly backtest report"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Emit final research summary
+        if: success()
+        run: |
+          python - <<'PY'
+          import json
+          p = "H2X_HOURLY_DOUBLE/data/research/h2x_historical_backtest.json"
+          x = json.load(open(p, encoding="utf-8"))
+          print(json.dumps({
+              "dataset_id": x["dataset_id"],
+              "hourly_cycles": x["hourly_cycle_count"],
+              "symbols_used": x["symbols_used"],
+              "scenarios": {k:v["metrics"] for k,v in x["scenarios"].items()},
+              "edge_established": x["profitable_edge_established"],
+              "live_trading_enabled": x["live_trading_enabled"]
+          }, indent=2))
+          PY
