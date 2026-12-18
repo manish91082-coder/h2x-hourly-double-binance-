@@ -1,6 +1,10 @@
 name: H2X hourly public market watch (research only)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "H2X_HOURLY_DOUBLE/control/market_snapshot_request.json"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
