@@ -61,9 +61,48 @@ def _utc_timestamp_ms(value: str) -> int:
 
 def candidate_signal(row: dict[str, Any], config: StrategyConfig = StrategyConfig()) -> dict[str, Any] | None:
     """Dispatch a registered research hypothesis; unknown identifiers fail closed."""
-    if config.strategy_id != "momentum_breakout_v1":
-        raise ValueError(f"Unregistered research strategy: {config.strategy_id}")
-    return momentum_breakout_signal(row, config)
+    if config.strategy_id == "momentum_breakout_v1":
+        return momentum_breakout_signal(row, config)
+    if config.strategy_id in ("mean_reversion_v1", "volatility_expansion_v1"):
+        return comparative_signal(row, config)
+    raise ValueError(f"Unregistered research strategy: {config.strategy_id}")
+
+
+def comparative_signal(row: dict[str, Any], config: StrategyConfig) -> dict[str, Any] | None:
+    """Fixed development hypotheses; not validated trading strategies."""
+    symbol = row.get("symbol")
+    if row.get("status") != "DATA_VALID" or not isinstance(symbol, str) or not symbol.endswith("USDT"):
+        return None
+    spread, close, atr, ret5 = (_num(row, k) for k in (
+        "spread_mean_bps", "last_candle_close", "atr14_usdt", "return_5m_pct"))
+    if any(v is None for v in (spread, close, atr, ret5)):
+        return None
+    if not (0 <= spread <= config.max_spread_bps and close > 0 and atr > 0):
+        return None
+    if config.strategy_id == "mean_reversion_v1":
+        ret15, ema9, ema21 = (_num(row, k) for k in ("return_15m_pct", "ema9", "ema21"))
+        if any(v is None for v in (ret15, ema9, ema21)):
+            return None
+        if not (ret15 <= -0.20 and ret5 >= 0.10 and 0 < ema9 < close < ema21):
+            return None
+        score = ret5
+    elif config.strategy_id == "volatility_expansion_v1":
+        high, volume = (_num(row, k) for k in ("previous_20m_high", "last_minute_volume_ratio_vs_prior_20"))
+        if high is None or volume is None:
+            return None
+        if not (high > 0 and close > high * 1.0002 and volume >= 1.5 and ret5 >= 0.10):
+            return None
+        score = ret5 + min(volume, 5.0) * 0.2
+    else:
+        raise ValueError("Unregistered comparative strategy")
+    return {
+        "strategy_id": config.strategy_id, "symbol": symbol, "side": "LONG",
+        "signal_score": score, "signal_close_time_ms": int(row["last_candle_close_time_ms"]),
+        "signal_close": close, "atr14_usdt": atr, "spread_mean_bps": spread,
+        "minimum_notional_usdt": _num(row, "minimum_notional_usdt", config.initial_minimum_notional_usdt),
+        "entry_rule": "next_closed-candle open after signal candle close",
+        "exit_rule": f"stop={config.atr_stop_multiple:.2f}x ATR14; target={config.reward_multiple:.2f}R; time stop={config.max_holding_bars} bars",
+    }
 
 
 def momentum_breakout_signal(row: dict[str, Any], config: StrategyConfig) -> dict[str, Any] | None:
