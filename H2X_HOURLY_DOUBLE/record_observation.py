@@ -141,6 +141,11 @@ def record_scheduled_observation(
 
     existing = next((x for x in current["slots"] if x["slot_utc"] == attempt["slot_utc"]), None)
     if existing is not None:
+        if existing.get("status") == "MISSED":
+            late = dict(attempt)
+            late["reason"] = "A previously recorded MISSED slot is immutable; late evidence is retained separately."
+            current["late_or_out_of_order_attempts"].append(late)
+            return current, "LATE_ATTEMPT_FOR_MISSED_SLOT_NOT_BACKFILLED"
         current["duplicate_slot_attempts"].append(attempt)
         return current, "DUPLICATE_SLOT_RECORDED_WITHOUT_OVERWRITE"
 

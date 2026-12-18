@@ -97,7 +97,7 @@ class ObservationLedgerTests(unittest.TestCase):
         ledger, _ = record_scheduled_observation(snapshot("2026-12-18T06:17:00Z"), empty_ledger(), "run-1")
         ledger, _ = record_scheduled_observation(snapshot("2026-12-18T08:17:00Z"), ledger, "run-3")
         ledger, outcome = record_scheduled_observation(snapshot("2026-12-18T07:45:00Z"), ledger, "late-run")
-        self.assertEqual(outcome, "OUT_OF_ORDER_RECORDED")
+        self.assertEqual(outcome, "LATE_ATTEMPT_FOR_MISSED_SLOT_NOT_BACKFILLED")
         self.assertEqual(ledger["slots"][1]["status"], "MISSED")
         self.assertEqual(len(ledger["late_or_out_of_order_attempts"]), 1)
 

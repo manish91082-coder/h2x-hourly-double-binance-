@@ -51,7 +51,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- H2X_HOURLY_DOUBLE/data/snapshots/ H2X_HOURLY_DOUBLE/data/observation_ledger.json
+          git add -- H2X_HOURLY_DOUBLE/data/snapshots/
+          if [ -f H2X_HOURLY_DOUBLE/data/observation_ledger.json ]; then
+            git add -- H2X_HOURLY_DOUBLE/data/observation_ledger.json
+          fi
           if git diff --cached --quiet; then
             echo "No snapshot changes to commit."
             exit 0
