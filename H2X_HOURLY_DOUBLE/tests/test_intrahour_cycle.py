@@ -72,7 +72,7 @@ class IntrahourMathTests(unittest.TestCase):
             entry_time_utc="2026-12-18T06:01:00Z",
             exit_time_utc="2026-12-18T06:02:00Z",
             entry_price=100.0, exit_price=100.8, quantity=0.05,
-            planned_stop_price=99.7,
+            planned_stop_price=99.7008,
             entry_fee_usdt=0.005, exit_fee_usdt=0.00504,
             minimum_notional_usdt=5.0,
         )
@@ -80,9 +80,9 @@ class IntrahourMathTests(unittest.TestCase):
             trade_id="second", symbol="ETHUSDT",
             entry_time_utc="2026-12-18T06:03:00Z",
             exit_time_utc="2026-12-18T06:04:00Z",
-            entry_price=100.0, exit_price=100.8, quantity=0.05015,
-            planned_stop_price=99.7,
-            entry_fee_usdt=0.005015, exit_fee_usdt=0.005055,
+            entry_price=100.0, exit_price=100.8, quantity=0.05014,
+            planned_stop_price=99.7008,
+            entry_fee_usdt=0.005014, exit_fee_usdt=0.005054,
             minimum_notional_usdt=5.0,
         )
         self.assertGreater(second["risk_cap_limit_usdt"], first["risk_cap_limit_usdt"])
