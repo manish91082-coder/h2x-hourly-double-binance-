@@ -19,10 +19,10 @@ class CapitalFeasibilityTests(unittest.TestCase):
     def test_ten_r_wins_need_forty_trades(self):
         self.assertEqual(trades_needed_for_target(10,20,0.025,10),40)
 
-    def test_60_one_minute_trades_need_approximately_six_point_seven_net_r(self):
+    def test_60_one_minute_trades_need_compounded_net_r(self):
         result=assess_feasibility()
         self.assertEqual(result["max_theoretical_sequential_trades_per_cycle"],60)
-        self.assertAlmostEqual(result["minimum_average_net_r_multiple_needed_at_max_trade_count_with_compounding"],4.647,places=5)
+        self.assertAlmostEqual(result["minimum_average_net_r_multiple_needed_at_max_trade_count_with_compounding"],4.647776,places=6)
 
     def test_compounded_two_r_wins_need_about_139_trades(self):
         self.assertEqual(trades_needed_with_compounding(10,20,0.0025,2),139)
@@ -30,7 +30,7 @@ class CapitalFeasibilityTests(unittest.TestCase):
     def test_compounded_five_r_wins_need_56_trades(self):
         self.assertEqual(trades_needed_with_compounding(10,20,0.0025,5),56)
 
-    def test_compounded_ten_r_wins_need_28_trades(self):
+    def test_compounded_ten_r_wins_need_29_trades(self):
         self.assertEqual(trades_needed_with_compounding(10,20,0.0025,10),29)
 
     def test_compounded_one_minute_trade_cap_requires_about_4_65_net_r(self):
