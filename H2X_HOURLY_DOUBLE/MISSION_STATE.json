@@ -108,12 +108,12 @@
       "quality_gate_live_run_id": 50230662636
     },
     "dedicated_repository_ci_latest": {
-      "run_id": 50231621863,
+      "run_id": 50231975197,
       "result": "SUCCESS",
-      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863",
+      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231975197",
       "python_compile": "PASS",
       "tests": "35/35 PASS",
-      "commit_sha": "ad6d6530b67c9c34779410bfedf67cfe7568bd11"
+      "commit_sha": "43739a692f74fa9b8cbdb8be7f3a84636d95e8b2"
     },
     "post_persistence_snapshot_quality_gate": {
       "status": "LIVE_PASS",
@@ -163,7 +163,9 @@
       "non_scheduled_regression_run_id": 50231723128,
       "non_scheduled_regression_result": "SUCCESS_NO_OP_VERIFIED",
       "formal_window_start_utc": null,
-      "observed_formal_slots": 0
+      "observed_formal_slots": 0,
+      "last_non_scheduled_noop_run_id": 50231723128,
+      "last_non_scheduled_noop_result": "NO_OP_VERIFIED"
     }
   },
   "infrastructure": {
@@ -189,8 +191,8 @@
     "old_repository_resumed": false
   },
   "latest_checkpoint": {
-    "phase": "720_SLOT_LEDGER_READY_NON_SCHEDULED_NOOP_VERIFIED",
-    "next_action": "Verify the first real schedule-triggered snapshot creates observation_ledger.json and starts the 720-slot formal window; separately complete 10 USDT min-notional and cost feasibility audit.",
+    "phase": "CP0012_LEDGER_NON_SCHEDULED_NOOP_AND_DOCS_CI_PASS",
+    "next_action": "Verify first schedule-triggered run creates observation_ledger.json and starts formal 720-slot P1; keep 10 USDT minimum-notional and cost feasibility research as a separate gate.",
     "last_successful_market_snapshot": {
       "run_id": 50231723128,
       "run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128",
