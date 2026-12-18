@@ -8,15 +8,38 @@ from H2X_HOURLY_DOUBLE.record_observation import (
 
 
 def snapshot(collected_at, status="DATA_VALID", symbols_valid=4, source="schedule"):
+    collected = datetime.fromisoformat(collected_at.replace("Z", "+00:00"))
+    collected_ms = int(collected.timestamp() * 1000)
+    server_time = collected_ms - 5_000
+    last_close = (server_time // 60_000) * 60_000 - 1
+    first_open = last_close - (60 * 60_000 - 1)
+    symbols = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT")
+    results = []
+    for index, symbol in enumerate(symbols):
+        results.append({
+            "symbol": symbol,
+            "status": "DATA_VALID" if index < symbols_valid else "DATA_REJECTED",
+            "spot_trading_allowed": True,
+            "closed_1m_candles_used": 60,
+            "first_candle_open_time_ms": first_open,
+            "last_candle_close_time_ms": last_close,
+            "spread_bps": 1.25,
+            "minimum_notional_usdt": 5.0,
+        })
     return {
         "schema_version": "1.0",
         "project": "H2X_HOURLY_DOUBLE",
+        "mode": "PUBLIC_MARKET_DATA_ONLY",
         "trigger_source": source,
-        "collected_at_utc": collected_at,
-        "snapshot_status": status,
+        "collected_at_utc": collected.isoformat(),
+        "binance_server_time_ms": server_time,
+        "symbols_requested": list(symbols),
         "symbols_valid": symbols_valid,
+        "snapshot_status": status,
+        "orders_placed": 0,
+        "private_account_access": False,
+        "results": results,
     }
-
 
 class ObservationLedgerTests(unittest.TestCase):
     def test_non_scheduled_snapshot_is_ignored(self):
@@ -38,6 +61,23 @@ class ObservationLedgerTests(unittest.TestCase):
         self.assertEqual(ledger["formal_window_start_utc"], "2026-12-18T06:00:00Z")
         self.assertEqual(ledger["formal_window_end_exclusive_utc"], "2027-01-17T06:00:00Z")
         self.assertEqual(ledger["summary"]["success_slots"], 1)
+
+    def test_data_valid_label_with_failed_quality_is_not_success(self):
+        bad = snapshot("2026-12-18T06:17:00Z")
+        bad["symbols_valid"] = 3
+        bad["results"][-1]["status"] = "DATA_REJECTED"
+        ledger, outcome = record_scheduled_observation(bad, empty_ledger(), "run-bad")
+        self.assertEqual(outcome, "PRESTART_FAILED_RECORDED")
+        self.assertIsNone(ledger["formal_window_start_utc"])
+        self.assertEqual(ledger["prestart_attempts"][0]["status"], "FAILED")
+
+    def test_quality_failed_slot_inside_window_is_counted_failed(self):
+        ledger, _ = record_scheduled_observation(snapshot("2026-12-18T06:17:00Z"), empty_ledger(), "run-1")
+        bad = snapshot("2026-12-18T07:17:00Z")
+        bad["results"][0]["last_candle_close_time_ms"] -= 60_000
+        ledger, outcome = record_scheduled_observation(bad, ledger, "run-2")
+        self.assertEqual(outcome, "FAILED")
+        self.assertEqual(ledger["summary"]["failed_slots"], 1)
 
     def test_partial_before_start_is_preserved_but_does_not_start_window(self):
         ledger, outcome = record_scheduled_observation(

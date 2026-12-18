@@ -10,6 +10,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from H2X_HOURLY_DOUBLE.validate_market_snapshot import validate_snapshot
+
 TARGET_SLOTS = 720
 EXPECTED_SYMBOLS = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT")
 
@@ -48,9 +50,13 @@ def empty_ledger() -> dict[str, Any]:
 
 
 def classify_snapshot(snapshot: dict[str, Any]) -> str:
-    if snapshot.get("snapshot_status") == "DATA_VALID" and snapshot.get("symbols_valid") == len(EXPECTED_SYMBOLS):
-        return "SUCCESS"
-    return "PARTIAL"
+    if snapshot.get("snapshot_status") != "DATA_VALID":
+        return "PARTIAL"
+    try:
+        validate_snapshot(snapshot)
+    except (TypeError, ValueError, KeyError):
+        return "FAILED"
+    return "SUCCESS"
 
 
 def _attempt_record(snapshot: dict[str, Any], run_id: str | None) -> dict[str, Any]:
@@ -107,6 +113,8 @@ def record_scheduled_observation(
     if start_text is None:
         if attempt["status"] != "SUCCESS":
             current["prestart_attempts"].append(attempt)
+            if attempt["status"] == "FAILED":
+                return current, "PRESTART_FAILED_RECORDED"
             return current, "PRESTART_PARTIAL_RECORDED"
         start = incoming
         end = start + timedelta(hours=TARGET_SLOTS)
