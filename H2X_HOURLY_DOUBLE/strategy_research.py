@@ -150,6 +150,8 @@ def _close_trade(position: dict[str, Any], raw_exit_price: float, exit_time_ms: 
         "total_fees_usdt": total_costs,
         "net_realized_pnl_usdt": net,
         "planned_risk_usdt": position["planned_risk_usdt"],
+        "risk_budget_applied_usdt": position["risk_budget_applied_usdt"],
+        "risk_headroom_before_entry_usdt": position["risk_headroom_before_entry_usdt"],
         "net_r_multiple": net / position["planned_risk_usdt"] if position["planned_risk_usdt"] > 0 else None,
         "bars_held": position["bars_held"],
         "exit_reason": reason,
@@ -329,6 +331,8 @@ def simulate_cycle(
             "stop_trigger":stop_trigger,
             "target_trigger":target_trigger,
             "planned_risk_usdt":planned_risk,
+            "risk_budget_applied_usdt":risk_budget,
+            "risk_headroom_before_entry_usdt":risk_headroom if math.isfinite(risk_headroom) else None,
             "spread_bps":spread,
             "bars_held":0,
         }
