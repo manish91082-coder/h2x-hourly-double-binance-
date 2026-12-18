@@ -1,47 +1,44 @@
 # H2X Project Status — Hindi/Hinglish
 
-**Checkpoint:** H2X-CP-0012 | **Date:** 18 December 2026  
-**Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
-**State:** Dedicated migration complete; 35/35 CI tests pass; latest push regression and data-quality gate pass; formal observation ledger ready, window pending.
+**Checkpoint:** H2X-CP-0013 | **Date:** 18 December 2026  
+**Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`
 
-## Mission lock
-10 USDT se start karke har completed UTC hour mein us hour ke start ki reconciled equity ka **2.00× net realized target**. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. Yeh objective hai, guaranteed market return nahi.
+## हमारा वास्तविक लक्ष्य
+10 USDT से शुरुआत। हर 60 मिनट के पूरे cycle के भीतर, सभी fees/spread/slippage घटाने के बाद realized equity उस cycle की शुरुआत की equity की कम-से-कम **2 गुना** होनी चाहिए। एक घंटे में सिर्फ एक trade करना आवश्यक नहीं है; कई sequential trades evaluate किए जा सकते हैं। एक समय में एक ही position allowed है। कोई forced entry नहीं।
 
-## Destination engineering verification
-- Dedicated repo created and exact slug API se verify.
-- H2X-only docs, state, collector, math engine, tests aur execution logs migrated.
-- CI run [50226699735](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226699735): **SUCCESS**.
-- Python 3.12 compilation: PASS.
-- Latest CI run [50230593776](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230593776): **24/24 tests PASS**, Python 3.12 compile PASS.
-- CI snapshot data commits par trigger nahi hota; code/docs/workflow changes par trigger hota hai.
+उदाहरण: पहला cycle 10 → 20 USDT; अगला cycle वास्तविक reconciled equity से शुरू होगा। लक्ष्य guaranteed नहीं है।
 
-## Market observation
-- H2X hourly public-data workflow configured: cron `17 * * * *` UTC plus manual dispatch.
-- Workflow sirf public Spot data collect karega: BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT.
-- Three push-triggered smoke snapshots: **DATA_VALID**, four symbols valid, 60 closed candles each; JSONL has 3 records.
-- Latest regression retry [50231723128](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128): collector, ledger NO_OP, persistence aur live quality validator all **PASS**.
-- Earlier regression failure [50231540123](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231540123) direct-script import issue ke kaaran hui; fixed import ka CI [50231621863](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863) **35/35 PASS**.
-- 720-slot scheduled-only observation ledger implemented and tested. Actual ledger file abhi absent hai. Formal 30-day window: NOT STARTED; smoke snapshots count as 0/720.
-- All four pairs report 5 USDT minimum notional, 50% of 10 USDT reference capital. Trading remains blocked pending fee/spread/slippage/step-size feasibility audit.
-- Snapshot data trade signal nahi hai; private account/order APIs use nahi honge.
+## Continuous intrahour engine
+- Scheduled GitHub workflow: `.github/workflows/h2x-intrahour-engine.yml`.
+- Workflow API status: ACTIVE; cron `22 * * * *` UTC.
+- हर scheduled run warm-up के बाद पूरे 3600 सेकंड market observe करेगा।
+- Best bid/ask polling: हर 5 सेकंड।
+- Closed 1-minute features: हर 60 सेकंड।
+- Universe: अधिकतम 30 eligible USDT Spot pairs; BTC/ETH/BNB/SOL mandatory core.
+- Stablecoins, leveraged tokens और tokenized-stock जैसे symbols exclude; effective minimum order size 10 USDT से बड़ा हो तो symbol reject.
+- Compressed per-symbol records, session manifest और validated core snapshot persist होते हैं।
 
-## Old repository freeze
-- Old repo: `manish91082-coder/aists-btcusdt-research-runner`.
-- **14/14** workflow trigger blocks paused.
-- Schedule, manual dispatch, pull-request aur normal-main-push triggers removed.
-- Verification ke waqt **0 queued/in-progress Actions runs**.
-- Old source, project data aur history untouched/preserved. Old H2X folder archive only.
+## Verified result
+- Latest CI [50236869206 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236869206): Python compile PASS, **53/53 tests PASS**.
+- Hardened smoke [50236334496 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236334496):
+  - 60-second monitoring request; actual 62.017 seconds after warm-up.
+  - 30-symbol eligible universe.
+  - Expected book polls 12; actual 12; data received 12; missed 0.
+  - 2 feature refreshes; 60 compressed records.
+  - Core data 4/4 valid; persisted validator PASS.
+- [Session manifest](https://github.com/manish91082-coder/h2x-hourly-double-binance-/blob/main/H2X_HOURLY_DOUBLE/data/intrahour/2026-12-18/session_50236334496.json).
 
-## Strategy evidence and safety
-- Historical strategy backtest: NOT STARTED.
-- Out-of-sample edge: NOT ESTABLISHED.
-- Forward paper validation: NOT STARTED.
-- Live trading / order placement: DISABLED.
-- Private Binance API credentials: NOT configured.
-- No forced entry, Martingale, averaging down, borrowing, margin or leverage.
+## अभी क्या पूरा नहीं हुआ
+- Smoke session एक मिनट का था, पूर्ण 60-मिनट cycle नहीं।
+- Paper strategy active नहीं; closed paper trades 0; cycle status NOT_EVALUATED.
+- Formal 30-day / 720-cycle observation अभी 0/720; पहला full scheduled session इसे शुरू करेगा।
+- Historical backtest NOT STARTED; out-of-sample edge NOT ESTABLISHED; forward paper validation NOT STARTED.
+- 10 USDT के मुकाबले core pairs का observed minimum notional 5 USDT; fees और 0.25% risk budget के साथ feasibility audit बाकी।
+- Live trading, order placement और private Binance account access DISABLED.
 
-## Next gates
-1. First actual schedule event se ledger creation aur formal P1 start verify karo, sirf quality-valid snapshot par.
-2. SUCCESS, PARTIAL, FAILED aur MISSED hourly slots ka permanent ledger maintain karo; duplicate/late results se history rewrite nahi honi chahiye.
-3. 10 USDT capital ke against exchange min-notional, fees, spread, tick/step aur risk-budget feasibility audit karo.
-4. Data aur sizing gates pass hone ke baad pre-registered cost-aware backtests aur out-of-sample evaluation.
+## अगले gates
+1. पहला scheduled 3600-second session और उसका cycle-start ledger anchor verify करना।
+2. Multi-trade cost-aware paper strategy बनाकर historical backtest चलाना।
+3. Out-of-sample/walk-forward robustness gate pass करना।
+4. फिर कम-से-कम 30 दिन forward paper test और हर 60-minute cycle का net reconciliation।
+5. Independent review और अलग अनुमति से पहले live trading नहीं।
