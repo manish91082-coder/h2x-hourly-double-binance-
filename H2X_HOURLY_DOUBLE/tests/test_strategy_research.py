@@ -56,15 +56,15 @@ class CandidateSignalTests(unittest.TestCase):
         self.assertIsNone(candidate_signal(row))
 
     def test_downtrend_does_not_signal(self):
-        row = feature_row("BTCUSDT",1_800_000_000_000,trend_context="DOWN_TREND")
+        row = feature_row("BTCUSDT",1_800_000_000_000,trend_context="DOWN_TREND",ema9=99.0,ema21=99.5,ema50=100.0)
         self.assertIsNone(candidate_signal(row))
 
 
 class CandidateBacktestTests(unittest.TestCase):
     def test_candidate_entry_uses_next_candle_open(self):
         t0 = 1_800_000_000_000
-        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0)
-        next_bar = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=101.2,last_candle_low=100.1,last_candle_close=101.0)
+        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0,minimum_notional_usdt=1.0)
+        next_bar = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=101.2,last_candle_low=100.1,last_candle_close=101.0,minimum_notional_usdt=1.0)
         result = simulate_cycle([signal,next_bar],cycle_id="test-next-open",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
         self.assertEqual(result["trades_closed"],1)
         self.assertEqual(result["trades"][0]["entry_time_ms"],t0+60_000)
@@ -72,8 +72,8 @@ class CandidateBacktestTests(unittest.TestCase):
 
     def test_stop_wins_when_stop_and_target_touch_same_candle(self):
         t0 = 1_800_000_000_000
-        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0)
-        both_hit = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=101.5,last_candle_low=99.0,last_candle_close=100.5)
+        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0,minimum_notional_usdt=1.0)
+        both_hit = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=101.5,last_candle_low=99.0,last_candle_close=100.5,minimum_notional_usdt=1.0)
         result = simulate_cycle([signal,both_hit],cycle_id="test-stop-first",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
         self.assertEqual(result["trades_closed"],1)
         self.assertEqual(result["trades"][0]["exit_reason"],"STOP")

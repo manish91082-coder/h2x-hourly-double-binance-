@@ -73,6 +73,8 @@ def candidate_signal(row: dict[str, Any], config: StrategyConfig = StrategyConfi
         return None
     if spread < 0 or spread > config.max_spread_bps:
         return None
+    if row.get("trend_context") != "UP_TREND":
+        return None
     if not (close > ema9 > ema21 > ema50):
         return None
     if ret5 < config.min_return_5m_pct or ret15 < config.min_return_15m_pct:
