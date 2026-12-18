@@ -114,3 +114,6 @@ Run 50362625887: all three jobs successful. Same 720-hour development window, si
 - volatility expansion, 2, 24, 2, 669, 0.0846561980, 9.7
 - volatility expansion, 5, 22, 2, 38, 0.0788625014, 9.70243938
 Artifacts respectively momentum 17256267932, mean reversion 17254714861, volatility 17257145063. All fail profitability and target gates; no live deployment. CP-0028 audit identified 50% allocation/minimum-notional interaction, missing quantity rounding and intrahour mark-to-market drawdown. Next prioritize execution feasibility and diagnostic opportunity bounds before adaptive selection. Do not relax risk constraints or tune on holdout. No paid resources or other project changes.
+
+## CP-0030 — opportunity diagnostic implementation
+Recovered opportunity_bound.py after interrupted creation; source blob ac41c8f19d365e6b783a93e7953c79f834ea32d4 verified. Tests f5b4331e250f04d3e9302b6529f9c93fe1f76293 and workflow ab94b2fb9a8898a9f63a9c23a932ba9dc1443f49 committed. Diagnostic is noncausal, deliberately relaxed intrabar ordering, full allocation, no liquidity or quantity constraints. Costed case 3bps execution friction per side and 0.1% fee per side. Not executable or predictive; not a universal upper bound. Next verify workflow and audit diagnostic outputs. No live orders or other project changes.
