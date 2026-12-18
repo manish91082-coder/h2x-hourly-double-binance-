@@ -120,3 +120,6 @@ Recovered opportunity_bound.py after interrupted creation; source blob ac41c8f19
 
 ## CP-0031 — opportunity diagnostic verified
 Run 50365513846 job 155378449062 SUCCESS; four regression tests passed. Artifact 17256654692 (17824 bytes). 28 symbols, 720 hours, frictionless relaxed hits 273 (37.9167%), costed relaxed hits 215 (29.8611%), zero live orders. These are noncausal relaxed diagnostic hits, not achievable trades or predicted opportunities. Existing causal strategies have zero hits. Next implement a stricter hindsight benchmark using at most one open-to-close round trip per minute or holding across minutes, without same-minute exit/reentry, and compare distributions before causal feature research. Preserve original diagnostic and risk constraints. No live deployment.
+
+## CP-0032 — chronological oracle V2
+Source 9db97662db169171c693eafa2645ba067b308821; tests 0cd72311283dbe3df308cb82ed40a3ece59cbd18; workflow trigger 6226fab5f651f6c838cd3669955ecbdd7476c9d8. V2 uses prior cash/holdings states, open entry and open/close exit, no same-minute exit/reentry, full allocation and perfect hindsight. Four scenarios preserve V1 comparison. Test and numerical execution verification pending. No live deployment, no risk policy changes. Next audit all four scenarios and only then design causal opportunity features.
