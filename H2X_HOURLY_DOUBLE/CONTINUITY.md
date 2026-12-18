@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0008  
+**Checkpoint:** H2X-CP-0009  
 **Date:** 18 December 2026  
 **Mission boundary:** UTC  
 **Response language:** Normal Hindi / Hinglish
