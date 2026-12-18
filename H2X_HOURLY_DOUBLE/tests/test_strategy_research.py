@@ -158,5 +158,38 @@ class CandidateBacktestTests(unittest.TestCase):
         self.assertEqual(result["status"],"PARTIAL")
 
 
+    def test_entry_spread_does_not_use_future_candle_aggregate(self):
+        t0 = 1_800_000_000_000
+        signal = feature_row("BTCUSDT", t0, last_candle_close=100.2,
+                             previous_20m_high=100.0, atr14_usdt=0.03,
+                             spread_mean_bps=1.0)
+        bar = feature_row("BTCUSDT", t0+60_000, last_candle_open=100.2,
+                          last_candle_high=101.2, last_candle_low=100.1,
+                          last_candle_close=101.0, spread_mean_bps=100.0)
+        result = simulate_cycle([signal, bar], cycle_id="causal-spread",
+                                cycle_start_utc="2027-01-15T08:00:00Z")
+        self.assertEqual(result["trades_closed"], 1)
+        self.assertAlmostEqual(result["trades"][0]["entry_exec_price"],
+                               100.2 * (1 + 1/20000 + 2/10000), places=8)
+
+    def test_gap_below_stop_exits_at_open_not_stop(self):
+        t0 = 1_800_000_000_000
+        signal = feature_row("BTCUSDT", t0, last_candle_close=100.2,
+                             previous_20m_high=100.0, atr14_usdt=0.03)
+        entry = feature_row("BTCUSDT", t0+60_000, last_candle_open=100.2,
+                            last_candle_high=100.25, last_candle_low=100.19,
+                            last_candle_close=100.21)
+        gap = feature_row("BTCUSDT", t0+120_000, last_candle_open=98.0,
+                          last_candle_high=98.5, last_candle_low=97.5,
+                          last_candle_close=98.1)
+        result = simulate_cycle([signal, entry, gap], cycle_id="gap-stop",
+                                cycle_start_utc="2027-01-15T08:00:00Z")
+        self.assertEqual(result["trades_closed"], 1)
+        trade = result["trades"][0]
+        self.assertEqual(trade["exit_reason"], "STOP")
+        self.assertEqual(trade["raw_exit_trigger_price"], 98.0)
+        self.assertLess(trade["net_realized_pnl_usdt"], -trade["planned_risk_usdt"])
+
+
 if __name__ == "__main__":
     unittest.main()
