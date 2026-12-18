@@ -1,10 +1,12 @@
 # H2X Research and Execution Plan
 
-## Current execution checkpoint — H2X-CP-0010 (18 December 2026)
+## Current execution checkpoint — H2X-CP-0011 (18 December 2026)
 - Dedicated-repository CI: PASS, Python 3.12 compile and 24/24 deterministic tests.
 - Two operational public-data smoke snapshots: PASS, 4/4 symbols and 60 closed 1m candles per symbol, persisted to GitHub.
 - New post-persistence validator: PASS in live hosted workflow run 50230662636; partial/stale/malformed snapshots fail the data-quality step after persistence.
-- Formal P1 observation window: NOT STARTED; it begins with the first successful scheduled hourly run. Manual smoke runs do not count.
+- Scheduled-only 720-slot ledger: implemented in `record_observation.py`; tests cover prestart attempts, first-success window start, gap/MISSED creation, partial/failed slots, duplicate protection, late-arrival non-backfill and 720-slot completion.
+- Latest dedicated CI: [50231354865 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231354865), 35/35 tests PASS.
+- Formal P1 observation window: NOT STARTED; first quality-valid scheduled hourly snapshot starts it. Manual/push smoke runs do not count.
 - Formal target: 30 days / 720 expected hourly slots. Reconcile each slot as SUCCESS, PARTIAL, FAILED or MISSED; never omit missed runs or convert partial data into success.
 - Micro-capital feasibility warning: all four watched pairs reported 5 USDT minimum notional in the first snapshot, equal to 50% of the 10 USDT reference equity. The proposed 0.25% risk ceiling equals 0.025 USDT. Trading remains blocked until fees, spread, slippage, tick/step-size and minimum-notional compatibility are proven together.
 - Both smoke snapshots are operational tests and do not count as any of the formal 720 scheduled observations.
@@ -21,6 +23,9 @@ Status at CP-0001: bootstrap prepared; first workflow run not yet verified.
 - Record collection time, endpoint, per-symbol errors and schema validation.
 - Observe for at least 30 days; 720 hourly observations is an intended sample count, not a guarantee that every scheduled run occurs.
 - GitHub scheduled workflow is approximate, not an exchange clock. Schedule at minute 17 UTC rather than minute 00 because GitHub documents potential schedule delays/dropped runs under high load.
+- `record_observation.py` updates the formal ledger only for `schedule` events; workflow_dispatch and push-triggered smoke snapshots do not count.
+- First quality-valid scheduled snapshot anchors the 720-slot window. Missing hours discovered at the next observation are recorded as MISSED; duplicate and late arrivals are kept separately and never overwrite an earlier slot.
+- PARTIAL snapshots are persisted before the post-persistence validator fails the clean-data gate; the ledger retains the PARTIAL status. A DATA_VALID-labelled record that fails the full quality validator is recorded FAILED, not SUCCESS.
 
 ## P2 — Historical data acquisition
 - Use Binance's official public-data repository/archive for personal, non-production historical research only.
