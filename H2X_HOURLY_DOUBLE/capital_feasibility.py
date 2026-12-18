@@ -187,9 +187,9 @@ def main()->int:
     target.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps({k:result[k] for k in (
         "target_equity_usdt",
-        "fixed_planned_risk_budget_per_trade_usdt",
+        "first_trade_risk_budget_usdt",
         "max_theoretical_sequential_trades_per_cycle",
-        "minimum_average_net_r_multiple_needed_at_that_trade_count",
+        "minimum_average_net_r_multiple_needed_at_max_trade_count_with_compounding",
         "gross_underlying_price_gain_pct_needed_if_max_position_were_held_for_whole_target",
         "minimum_notional_fits_max_position_cap",
         "trade_count_scenarios",
