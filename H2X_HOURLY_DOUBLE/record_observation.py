@@ -70,6 +70,7 @@ def _attempt_record(snapshot: dict[str, Any], run_id: str | None) -> dict[str, A
     return {
         "slot_utc": slot.isoformat().replace("+00:00", "Z"),
         "cycle_start_utc": cycle_start,
+        "status": classify_snapshot(snapshot),
         "collected_at_utc": snapshot["collected_at_utc"],
         "workflow_run_id": run_id,
         "snapshot_status": snapshot.get("snapshot_status"),
