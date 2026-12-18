@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0011  
+**Checkpoint:** H2X-CP-0012  
 **Date:** 18 December 2026  
 **Mission boundary:** UTC  
 **Response language:** Normal Hindi / Hinglish
@@ -28,7 +28,7 @@ Only H2X mission/state/risk documentation, public-data collector, target math, t
 - Commit tested: `de5153004bcf56638d337efaf8d6eee4e0b957b0`.
 - Python 3.12 compile check: PASS.
 - Initial H2X deterministic tests: 15/15 PASS.
-- Latest quality/observation-ledger CI: [50231354865 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231354865), Python 3.12 compile PASS, **35/35 tests PASS**.
+- Latest quality/observation-ledger CI: [50231621863 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863), Python 3.12 compile PASS, **35/35 tests PASS**.
 - New validator tests cover partial/missing/duplicate symbols, 60-candle continuity, timestamp grid, private-account flags and nonzero orders.
 - CI verifies software checks only; it does not establish trading profitability.
 
@@ -39,13 +39,13 @@ Only H2X mission/state/risk documentation, public-data collector, target math, t
 - Data scope: public Binance Spot endpoints for BTCUSDT, ETHUSDT, BNBUSDT and SOLUSDT.
 - Expected output: append-only daily JSONL under `H2X_HOURLY_DOUBLE/data/snapshots/`.
 - No private API, account balance, order placement or live trading.
-- Two manual smoke snapshots were successfully collected and persisted.
-- First: [run 50230261517 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230261517).
-- Second with live post-persistence validator: [run 50230662636 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636).
-- JSONL contains 2 records. Latest snapshot DATA_VALID, 4/4 symbols, 60 closed candles each; validator reported PASS and 6,717 ms collection/server-time drift.
+- Three push-triggered smoke snapshots are now persisted; first: [50230261517](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230261517), second: [50230662636](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636), latest regression retry: [50231723128](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128).
+- An earlier ledger regression run [50231540123](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231540123) failed on direct-script import path; the correction was covered by CI 50231621863 and end-to-end retry 50231723128.
+- JSONL contains 3 records. Latest is DATA_VALID, 4/4 symbols, 60 closed candles each; the live validator reported PASS.
 - Validator: `H2X_HOURLY_DOUBLE/validate_market_snapshot.py`; test module: `tests/test_snapshot_quality.py`.
-- Formal 30-day / 720-slot P1 observation: NOT STARTED; both manual smoke runs are excluded from formal count.
-- Scheduled-only ledger: `H2X_HOURLY_DOUBLE/record_observation.py`; persisted target: `H2X_HOURLY_DOUBLE/data/observation_ledger.json`.
+- Formal 30-day / 720-slot P1 observation: NOT STARTED; all three push-triggered smoke runs are excluded from formal count.
+- Scheduled-only ledger: `H2X_HOURLY_DOUBLE/record_observation.py`; expected file: `H2X_HOURLY_DOUBLE/data/observation_ledger.json`. The actual ledger file is currently absent, as required before a real scheduled start.
+- Latest push regression showed exact `NO_OP` output and verified that the absent ledger file does not break snapshot persistence.
 - First successful scheduled snapshot starts the window. Gaps become immutable MISSED slots. PARTIAL/FAILED, duplicate and late arrivals are preserved without rewriting earlier outcomes. Push/manual smoke events are ignored.
 - Both snapshots reported 5 USDT minimum notional per pair, 50% of 10 USDT initial reference capital.
 
@@ -58,7 +58,7 @@ Only H2X mission/state/risk documentation, public-data collector, target math, t
 - Private account access/order placement/live trading: DISABLED.
 
 ## 8. Next gates
-1. Verify the first scheduled observer run updates `observation_ledger.json` and starts P1 only after a quality-valid snapshot.
+1. Verify the first actual schedule-triggered observer run creates `observation_ledger.json` and starts P1 only after a quality-valid snapshot.
 2. Reconcile every expected slot as SUCCESS, PARTIAL, FAILED or MISSED; gaps, duplicates and late arrivals must not rewrite history.
 3. Complete 10 USDT capital feasibility research: minimum notional, fees, spread, slippage, tick/step-size and 0.25% risk-budget compatibility.
 4. Only after data and sizing feasibility gates, begin pre-registered cost-aware backtests.

@@ -1,12 +1,14 @@
 # H2X Research and Execution Plan
 
-## Current execution checkpoint — H2X-CP-0011 (18 December 2026)
+## Current execution checkpoint — H2X-CP-0012 (18 December 2026)
 - Dedicated-repository CI: PASS, Python 3.12 compile and 24/24 deterministic tests.
 - Two operational public-data smoke snapshots: PASS, 4/4 symbols and 60 closed 1m candles per symbol, persisted to GitHub.
 - New post-persistence validator: PASS in live hosted workflow run 50230662636; partial/stale/malformed snapshots fail the data-quality step after persistence.
 - Scheduled-only 720-slot ledger: implemented in `record_observation.py`; tests cover prestart attempts, first-success window start, gap/MISSED creation, partial/failed slots, duplicate protection, late-arrival non-backfill and 720-slot completion.
-- Latest dedicated CI: [50231354865 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231354865), 35/35 tests PASS.
-- Formal P1 observation window: NOT STARTED; first quality-valid scheduled hourly snapshot starts it. Manual/push smoke runs do not count.
+- Latest dedicated CI: [50231621863 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863), 35/35 tests PASS.
+- Non-scheduled push regression run [50231723128 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128): ledger returns NO_OP, absent ledger path does not break persistence, post-persistence validator passes.
+- Previous regression failure [50231540123](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231540123) caught a direct-execution import issue, fixed and verified.
+- Formal P1 observation window: NOT STARTED; three push-triggered smoke snapshots do not count. The observation ledger file remains absent until the first successful scheduled event.
 - Formal target: 30 days / 720 expected hourly slots. Reconcile each slot as SUCCESS, PARTIAL, FAILED or MISSED; never omit missed runs or convert partial data into success.
 - Micro-capital feasibility warning: all four watched pairs reported 5 USDT minimum notional in the first snapshot, equal to 50% of the 10 USDT reference equity. The proposed 0.25% risk ceiling equals 0.025 USDT. Trading remains blocked until fees, spread, slippage, tick/step-size and minimum-notional compatibility are proven together.
 - Both smoke snapshots are operational tests and do not count as any of the formal 720 scheduled observations.

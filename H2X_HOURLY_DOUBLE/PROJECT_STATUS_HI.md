@@ -1,8 +1,8 @@
 # H2X Project Status — Hindi/Hinglish
 
-**Checkpoint:** H2X-CP-0011 | **Date:** 18 December 2026  
+**Checkpoint:** H2X-CP-0012 | **Date:** 18 December 2026  
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
-**State:** Dedicated migration complete; 35/35 CI tests pass; live snapshot quality gate pass; formal observation ledger ready, window pending.
+**State:** Dedicated migration complete; 35/35 CI tests pass; latest push regression and data-quality gate pass; formal observation ledger ready, window pending.
 
 ## Mission lock
 10 USDT se start karke har completed UTC hour mein us hour ke start ki reconciled equity ka **2.00× net realized target**. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. Yeh objective hai, guaranteed market return nahi.
@@ -18,10 +18,10 @@
 ## Market observation
 - H2X hourly public-data workflow configured: cron `17 * * * *` UTC plus manual dispatch.
 - Workflow sirf public Spot data collect karega: BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT.
-- Two operational smoke snapshots: both **DATA_VALID**, four symbols valid and 60 closed candles each; JSONL has 2 records.
-- Live post-persistence validator run [50230662636](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636): **PASS**. Snapshot-quality validator is part of the observer workflow.
-- 720-slot scheduled-only observation ledger implemented; CI [50231354865](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231354865): **35/35 PASS**.
-- Formal 30-day observation window: NOT STARTED; manual smoke snapshots count as 0/720 formal slots. First quality-valid scheduled snapshot starts the window.
+- Three push-triggered smoke snapshots: **DATA_VALID**, four symbols valid, 60 closed candles each; JSONL has 3 records.
+- Latest regression retry [50231723128](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128): collector, ledger NO_OP, persistence aur live quality validator all **PASS**.
+- Earlier regression failure [50231540123](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231540123) direct-script import issue ke kaaran hui; fixed import ka CI [50231621863](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863) **35/35 PASS**.
+- 720-slot scheduled-only observation ledger implemented and tested. Actual ledger file abhi absent hai. Formal 30-day window: NOT STARTED; smoke snapshots count as 0/720.
 - All four pairs report 5 USDT minimum notional, 50% of 10 USDT reference capital. Trading remains blocked pending fee/spread/slippage/step-size feasibility audit.
 - Snapshot data trade signal nahi hai; private account/order APIs use nahi honge.
 
@@ -41,7 +41,7 @@
 - No forced entry, Martingale, averaging down, borrowing, margin or leverage.
 
 ## Next gates
-1. First quality-valid scheduled run se formal P1 observation start aur `observation_ledger.json` verify karo.
-2. SUCCESS, PARTIAL, FAILED aur MISSED hourly slots ka permanent ledger maintain karo; duplicates/late results se history rewrite nahi honi chahiye.
+1. First actual schedule event se ledger creation aur formal P1 start verify karo, sirf quality-valid snapshot par.
+2. SUCCESS, PARTIAL, FAILED aur MISSED hourly slots ka permanent ledger maintain karo; duplicate/late results se history rewrite nahi honi chahiye.
 3. 10 USDT capital ke against exchange min-notional, fees, spread, tick/step aur risk-budget feasibility audit karo.
 4. Data aur sizing gates pass hone ke baad pre-registered cost-aware backtests aur out-of-sample evaluation.

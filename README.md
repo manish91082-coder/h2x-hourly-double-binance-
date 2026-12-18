@@ -1,7 +1,7 @@
 # H2X: 10 USDT → 2× per completed UTC hour
 
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
-**Current checkpoint:** H2X-CP-0011 | 18 December 2026.
+**Current checkpoint:** H2X-CP-0012 | 18 December 2026.
 
 ## Locked objective
 
@@ -9,12 +9,13 @@ Initial reference capital: **10 USDT**. At every completed UTC hour, the objecti
 
 ## Verified engineering status
 
-- Dedicated-repository CI: **35/35 tests PASS**, Python 3.12 compile PASS, run [50231354865](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231354865).
-- Two operational public-data smoke snapshots persisted successfully, 4/4 watchlist symbols valid and 60 closed one-minute candles each.
-- Post-persistence quality gate verified live: [run 50230662636 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636).
-- The 720-slot scheduled observation ledger is implemented and its rules are covered by deterministic tests. It starts only on the first successful scheduled snapshot; manual/push smoke snapshots are excluded.
-- Formal 30-day / 720-slot P1 observation window: **NOT STARTED**.
-- Each watched pair reported 5 USDT minimum notional in both smoke snapshots, equal to 50% of the 10 USDT reference capital. Trading feasibility remains blocked pending full cost/filter sizing research.
+- Dedicated-repository CI: **35/35 tests PASS**, Python 3.12 compile PASS, run [50231621863](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863).
+- Three operational push-triggered public-data smoke snapshots are persisted; each passed 4/4 symbol and 60-closed-candle validation.
+- Latest smoke run [50231723128 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128): ledger no-op, JSONL persistence and quality gate all passed.
+- One earlier ledger regression attempt [50231540123 FAILED](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231540123) exposed a direct-script import issue; corrected and verified by run 50231723128.
+- The 720-slot scheduled observation ledger is implemented and tested. The actual ledger file is not yet created; it must be created only on a scheduled event that passes the full snapshot validator.
+- Formal 30-day / 720-slot P1 observation window: **NOT STARTED**; current formal count is 0/720.
+- Each watched pair reported 5 USDT minimum notional in all smoke snapshots, equal to 50% of the 10 USDT reference capital. Trading feasibility remains blocked pending full cost/filter sizing research.
 - Historical backtest NOT STARTED; out-of-sample edge NOT ESTABLISHED; forward paper validation NOT STARTED; live trading DISABLED.
 
 ## Core project files
@@ -42,6 +43,6 @@ python H2X_HOURLY_DOUBLE/validate_market_snapshot.py
 
 Only H2X deterministic CI and the H2X public-data observer are configured. The observer runs at minute 17 UTC, subject to GitHub scheduling delays, and supports manual dispatch plus an audited request-file trigger. Only events with `github.event_name == schedule` enter the formal observation ledger.
 
-The ledger has 720 hourly slots across 30 days. The first successful scheduled snapshot starts the window. Gaps become immutable MISSED slots; partial/failed quality results remain visible; duplicate and late arrivals never overwrite earlier slot outcomes. Manual and push-triggered smoke snapshots are excluded.
+The ledger has 720 hourly slots across 30 days. The first scheduled snapshot passing full quality validation starts the window. Gaps become immutable MISSED slots; partial/failed quality results remain visible; duplicate and late arrivals never overwrite earlier slot outcomes. Push/manual smoke runs are excluded.
 
-Partial snapshot records are preserved for audit, but the post-persistence validator prevents them from being labelled clean passes. All data collection uses public Binance Spot endpoints only. No private account keys, account balances, order placement or live trading.
+All data collection uses public Binance Spot endpoints only. No private account keys, account balances, order placement or live trading.

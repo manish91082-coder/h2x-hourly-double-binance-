@@ -1,7 +1,7 @@
 # H2X Research Mission — 10 USDT → 2× per completed UTC hour
 
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
-**Checkpoint:** H2X-CP-0011.
+**Checkpoint:** H2X-CP-0012.
 
 ## Objective and boundaries
 
@@ -11,11 +11,12 @@ Public Binance Spot market-data research only. No private account credentials, o
 
 ## Current evidence
 
-- Dedicated CI run [50231354865 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231354865): 35/35 tests PASS, compile PASS.
-- Two operational smoke snapshots collected and persisted to `data/snapshots/2026-12-18.jsonl`.
-- Live post-persistence snapshot validator passed in run [50230662636](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636).
-- The formal 720-slot observation ledger is implemented. The formal 30-day window has not started; the first successful scheduled run will start it. Manual smoke snapshots do not count.
-- Four watched pairs reported 5 USDT minimum notional, 50% of 10 USDT initial reference equity. Trading is blocked pending complete fees/spread/slippage/quantity-filter compatibility analysis.
+- Dedicated CI run [50231621863 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863): 35/35 tests PASS, compile PASS.
+- Three operational push-triggered smoke snapshots collected and persisted to `data/snapshots/2026-12-18.jsonl`.
+- Latest non-scheduled ledger no-op regression [50231723128 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128): snapshot collection, no-op ledger decision, JSONL persistence and post-persistence quality gate all pass.
+- An earlier attempt [50231540123 FAILED](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231540123) exposed a Python import-path defect. It was fixed and the retry passed.
+- Formal 720-slot observation ledger is implemented. Formal 30-day window has not started; the ledger file remains absent until the first quality-valid scheduled event. Push/manual smoke snapshots do not count.
+- Four watched pairs report 5 USDT minimum notional, 50% of 10 USDT initial reference equity. Trading is blocked pending complete fees/spread/slippage/quantity-filter compatibility analysis.
 - Backtest NOT STARTED; out-of-sample edge NOT ESTABLISHED; paper validation NOT STARTED.
 
 ## Files
