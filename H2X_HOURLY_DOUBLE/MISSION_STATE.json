@@ -1,7 +1,7 @@
 {
   "project_id": "H2X_HOURLY_DOUBLE",
   "project_name": "Binance 10 USDT Hourly Double Capital Research Mission",
-  "checkpoint_id": "H2X-CP-0009",
+  "checkpoint_id": "H2X-CP-0010",
   "checkpoint_date": "2026-12-18",
   "canonical_repository": "manish91082-coder/h2x-hourly-double-binance-",
   "canonical_repository_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-",
@@ -104,7 +104,44 @@
         "BNBUSDT": 5,
         "SOLUSDT": 5
       },
-      "quality_audit": "PASS"
+      "quality_audit": "PASS",
+      "quality_gate_live_run_id": 50230662636
+    },
+    "dedicated_repository_ci_latest": {
+      "run_id": 50230593776,
+      "result": "SUCCESS",
+      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230593776",
+      "python_compile": "PASS",
+      "tests": "24/24 PASS",
+      "commit_sha": "1972fa312fac9a9a7864e6c125b6d752db5db8f2"
+    },
+    "post_persistence_snapshot_quality_gate": {
+      "status": "LIVE_PASS",
+      "validator_path": "H2X_HOURLY_DOUBLE/validate_market_snapshot.py",
+      "test_path": "H2X_HOURLY_DOUBLE/tests/test_snapshot_quality.py",
+      "unit_tests_added": 9,
+      "unit_tests_total": 24,
+      "live_run_id": 50230662636,
+      "live_run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636",
+      "live_validator_result": "PASS",
+      "snapshot_status": "DATA_VALID",
+      "symbols_valid": 4,
+      "closed_1m_candles_per_symbol": 60,
+      "collection_server_drift_ms": 6717,
+      "records_in_file": 2,
+      "no_private_account_access": true,
+      "no_orders": true
+    },
+    "latest_public_snapshot": {
+      "run_id": 50230662636,
+      "run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636",
+      "collected_at_utc": "2026-12-18T05:14:25.272537Z",
+      "snapshot_status": "DATA_VALID",
+      "symbols_valid": 4,
+      "closed_1m_candles_per_symbol": 60,
+      "snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-18.jsonl",
+      "snapshot_blob_sha": "2a120f04756273ed108c3d4948382727fc6d34c6",
+      "persistence_commit": "7691020ae4d84958e8c7f65007313de1c64d62b4"
     }
   },
   "infrastructure": {
@@ -130,14 +167,18 @@
     "old_repository_resumed": false
   },
   "latest_checkpoint": {
-    "phase": "FIRST_PUBLIC_DATA_SMOKE_PASS_FORMAL_OBSERVATION_PENDING",
-    "next_action": "Harden automated snapshot quality gate, then begin the formal scheduled 30-day observation window and reconcile every expected hourly slot.",
+    "phase": "SNAPSHOT_QUALITY_GATE_LIVE_PASS_FORMAL_30_DAY_OBSERVATION_PENDING",
+    "next_action": "Begin formal P1 observation at first successful scheduled hourly run, maintain the 720-slot ledger, and complete 10 USDT fee/min-notional/quantity-step feasibility analysis.",
     "last_successful_market_snapshot": {
-      "workflow_run_id": 50230261517,
-      "collected_at_utc": "2026-12-18T05:11:29.986110Z",
+      "run_id": 50230662636,
+      "run_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636",
+      "collected_at_utc": "2026-12-18T05:14:25.272537Z",
       "snapshot_status": "DATA_VALID",
+      "symbols_valid": 4,
+      "closed_1m_candles_per_symbol": 60,
       "snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-18.jsonl",
-      "persistence_commit": "10c186465418058aec2b9c1c054f3efbade9f696"
+      "snapshot_blob_sha": "2a120f04756273ed108c3d4948382727fc6d34c6",
+      "persistence_commit": "7691020ae4d84958e8c7f65007313de1c64d62b4"
     },
     "last_successful_destination_ci": {
       "run_id": 50226699735,
@@ -162,8 +203,8 @@
     "snapshots_are_not_trade_signals": true
   },
   "market_observation": {
-    "smoke_snapshot_count": 1,
-    "formal_observation_window_status": "WAITING_FOR_FIRST_SCHEDULED_OBSERVATION",
+    "smoke_snapshot_count": 2,
+    "formal_observation_window_status": "WAITING_FOR_FIRST_SUCCESSFUL_SCHEDULED_RUN",
     "formal_window_start_utc": null,
     "target_days": 30,
     "target_hourly_slots": 720,
@@ -179,6 +220,6 @@
     "proposed_max_risk_fraction": 0.0025,
     "proposed_risk_budget_usdt": 0.025,
     "maximum_gross_adverse_move_fraction_at_minimum_notional_before_costs": 0.005,
-    "trading_status": "BLOCKED_FROM_ACTIVATION_PENDING_COST_AND_FILTER_SIZING_RESEARCH"
+    "trading_status": "BLOCKED_PENDING_FEES_SPREAD_SLIPPAGE_AND_FILTER_SIZING_RESEARCH"
   }
 }
