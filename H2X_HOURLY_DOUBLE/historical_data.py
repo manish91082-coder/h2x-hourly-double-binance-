@@ -11,7 +11,7 @@ import math
 import sys
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -178,6 +178,18 @@ def fetch_symbol_history(
     )
 
 
+
+def aligned_cycle_end_ms(server_time_ms: int, cycle_start_minute_utc: int = 22) -> int:
+    """Return the most recent scheduled cycle boundary at minute 22 UTC."""
+    if not 0 <= cycle_start_minute_utc <= 59:
+        raise ValueError("cycle_start_minute_utc must be in [0,59]")
+    now = datetime.fromtimestamp(server_time_ms / 1000, timezone.utc)
+    boundary = now.replace(minute=cycle_start_minute_utc, second=0, microsecond=0)
+    if int(boundary.timestamp() * 1000) > server_time_ms:
+        boundary -= timedelta(hours=1)
+    return int(boundary.timestamp() * 1000)
+
+
 def collect_dataset(
     *,
     lookback_days: int = DEFAULT_LOOKBACK_DAYS,
@@ -196,8 +208,7 @@ def collect_dataset(
 
     server_time = request_json("/api/v3/time")
     server_ms = int(server_time["serverTime"])
-    end_time_ms = (server_ms // INTERVAL_MS) * INTERVAL_MS
-    warmup_ms = WARMUP_MINUTES * INTERVAL_MS
+    # Use the most recent H2X scheduled cycle boundary, not an arbitrary wall-clock minute.\n    end_time_ms = aligned_cycle_end_ms(server_ms, cycle_start_minute_utc=22)\n    warmup_ms = WARMUP_MINUTES * INTERVAL_MS
     test_start_ms = end_time_ms - lookback_days * 24 * 60 * INTERVAL_MS
     fetch_start_ms = test_start_ms - warmup_ms
 
