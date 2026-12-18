@@ -83,7 +83,7 @@ Read this file and `MISSION_STATE.json` first. The objective is 2× within the e
 - Do not call this a profitable edge or out-of-sample validation.
 
 ## CP-0015 verified recovery (supersedes older CI/status entries)
-- CI run 50352926872: 90/90 tests passed; compile passed. Fix commits 1fcfee9515148b5b83c9101ad4c9c662e82410f4 and 330971204cba58d2f0ddf5083569f6a2d500c3 corrected precision and CLI schema.
+- CI run 50352926872: 90/90 tests passed; compile passed. Fix commits 1fcfee9515148b5b83c9101ad4c9c662e82410f4 and 330971204cba58d2f0ddf5083569f6a6f2d500c3 corrected precision and CLI schema.
 - Post-CI public observer smoke requested in commit 5333cde4ca3e788c8896a0851b1bd633f2ddc07d; result pending verification. No scheduled session success inferred.
 - Prior reported 720-hour corrected replay: zero target hits, ending equity approximately 9.703 USDT; independently reverify artifact before using as final evidence.
 - Next: verify smoke and scheduled ledger, replay updated compounding model, compare preregistered strategy hypotheses using chronological holdout and realistic costs. Keep live trading disabled. No guaranteed returns; do not weaken risk controls to manufacture target hits.
@@ -97,3 +97,10 @@ Read this file and `MISSION_STATE.json` first. The objective is 2× within the e
 
 ## Standing authorization — CP-0021
 User authorizes routine zero-cost H2X repository development, research, testing and automation without repeated conversational approval. Platform approval controls remain applicable. Preserve project isolation and simulation-only operation. No paid services or live orders. Existing 720-hour dataset is development evidence only.
+
+## CP-0027 — verified corrected baseline and comparative execution
+- Corrected replay run 50360295293 SUCCESS, artifact 17255547851. Job 155360297181 logs verified: both spread scenarios 720 cycles, 0 hits, 9.70299 ending USDT, -2.9701% net return, 2.9701% reported cycle-equity drawdown, 47 risk-stopped cycles. 2bps: 24 trades, 3 wins, 21 losses, PF 0.0586736343. 5bps: 23 trades, 3 wins, 20 losses, PF 0.0500446132. No profitable edge.
+- Comparative hypotheses registered bfbab412241739065920e9ba3e3d22b1ade21f32; implementations 62e5bc57dc5d4479e6378c7c8e904728f7131f34; regression CI 50360878887 SUCCESS.
+- Historical selector ae63d9c3e7491f57143f1cc82021e0049f0df125; CI 50362511785 SUCCESS.
+- Comparative matrix run 50362625887: all three jobs downloaded both artifacts and evaluating at last check. Six scenarios, 4320 planned evaluations of the same 720 hours, not independent market hours.
+- Next: audit all matrix outputs, persist metrics, investigate execution realism including intra-cycle drawdown and retrospective universe bias, then freeze candidate parameters before fresh chronological holdout. No live trading, no paid resources, no other projects.
