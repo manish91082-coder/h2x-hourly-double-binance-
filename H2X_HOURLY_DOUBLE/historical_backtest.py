@@ -150,17 +150,23 @@ def _metrics(cycles:list[dict[str,Any]],starting_equity:float)->dict[str,Any]:
             max_dd=max(max_dd,(peak-equity)/peak)
     hit_streak=0
     max_hit_streak=0
+    miss_streak=0
+    max_miss_streak=0
     for cycle in cycles:
         if cycle.get("status")=="HIT":
             hit_streak+=1
             max_hit_streak=max(max_hit_streak,hit_streak)
+            miss_streak=0
         else:
             hit_streak=0
+            miss_streak+=1
+            max_miss_streak=max(max_miss_streak,miss_streak)
     ending=equity_curve[-1]
     return {
         "cycles_total":len(cycles),
         "cycles_hit":hits,
-        "cycles_missed":sum(1 for x in cycles if x.get("status","").startswith("MISSED")),
+        "cycles_missed":sum(1 for x in cycles if x.get("status")!="HIT"),
+        "cycles_risk_stopped":sum(1 for x in cycles if x.get("status") in ("RISK_STOP","RISK_STOP_ALREADY_ACTIVE")),
         "cycle_hit_rate":hits/len(cycles) if cycles else 0.0,
         "total_trades":total_trades,
         "winning_trades":len(wins),
@@ -171,6 +177,7 @@ def _metrics(cycles:list[dict[str,Any]],starting_equity:float)->dict[str,Any]:
         "gross_loss_usdt":round(gross_loss,8),
         "max_drawdown_fraction":round(max_dd,8),
         "max_consecutive_cycle_hits":max_hit_streak,
+        "max_consecutive_non_hit_cycles":max_miss_streak,
         "starting_equity_usdt":starting_equity,
         "ending_equity_usdt":round(ending,8),
         "total_net_return_pct":round((ending/starting_equity-1)*100.0,6),
@@ -231,8 +238,17 @@ def run_historical_backtest(
         )
         cycles=[]
         equity=10.0
+        running_peak_equity=equity
+        daily_start_equity=equity
+        previous_day_bucket=-1
+        max_daily_loss_fraction=0.01
+        max_drawdown_fraction=0.03
         warmup_index=warmup_minutes
         for cycle_index in range(expected_cycles):
+            day_bucket=cycle_index//24
+            if day_bucket != previous_day_bucket:
+                daily_start_equity=equity
+                previous_day_bucket=day_bucket
             start_index=warmup_index+cycle_index*cycle_minutes
             start_ms=evaluation_start+cycle_index*cycle_ms
             cycle_records=[]
@@ -247,21 +263,48 @@ def run_historical_backtest(
                     )
                     cycle_records.append(row)
             cycle_start_utc=datetime.fromtimestamp(start_ms/1000,timezone.utc).isoformat().replace("+00:00","Z")
-            result=simulate_cycle(
-                cycle_records,
-                cycle_id=f"historical-{cycle_index+1:04d}",
-                cycle_start_utc=cycle_start_utc,
-                starting_equity_usdt=equity,
-                config=config,
-            )
+            daily_loss_floor=daily_start_equity*(1.0-max_daily_loss_fraction)
+            drawdown_floor=running_peak_equity*(1.0-max_drawdown_fraction)
+            max_loss_floor=max(daily_loss_floor,drawdown_floor)
+            if equity <= max_loss_floor:
+                result={
+                    "cycle_id":f"historical-{cycle_index+1:04d}",
+                    "strategy_id":config.strategy_id,
+                    "status":"RISK_STOP_ALREADY_ACTIVE",
+                    "cycle_start_utc":cycle_start_utc,
+                    "cycle_end_utc":datetime.fromtimestamp((start_ms+cycle_ms)/1000,timezone.utc).isoformat().replace("+00:00","Z"),
+                    "starting_equity_usdt":round(equity,8),
+                    "target_equity_usdt":round(equity*2.0,8),
+                    "max_loss_floor_usdt":round(max_loss_floor,8),
+                    "risk_stop_triggered":True,
+                    "ending_realized_equity_usdt":round(equity,8),
+                    "trades_closed":0,
+                    "trades":[],
+                }
+            else:
+                result=simulate_cycle(
+                    cycle_records,
+                    cycle_id=f"historical-{cycle_index+1:04d}",
+                    cycle_start_utc=cycle_start_utc,
+                    starting_equity_usdt=equity,
+                    config=config,
+                    max_loss_floor_usdt=max_loss_floor,
+                )
             cycles.append(result)
             equity=float(result["ending_realized_equity_usdt"])
+            running_peak_equity=max(running_peak_equity,equity)
         scenario_reports[f"spread_{spread:g}bps"]={
             "spread_assumption_bps":spread,
             "spread_source":"FIXED_SENSITIVITY_PROXY_NOT_HISTORICAL_ORDER_BOOK_DATA",
             "fee_rate_per_side":fee_rate_per_side,
             "slippage_bps_per_side":slippage_bps_per_side,
             "strategy_config":asdict(config),
+            "risk_limits":{
+                "max_daily_loss_fraction":max_daily_loss_fraction,
+                "max_peak_to_trough_drawdown_fraction":max_drawdown_fraction,
+                "daily_period_cycles":24,
+                "risk_floor_applied_inside_each_cycle":True
+            },
             "metrics":_metrics(cycles,10.0),
             "cycle_results":cycles,
         }
@@ -276,6 +319,8 @@ def run_historical_backtest(
         "symbols_used":list(candle_map),
         "historical_data_source":"Binance public Spot one-minute OHLCV klines",
         "historical_spread_warning":"Order-book spread is not stored in public klines; fixed 2bps and 5bps sensitivity assumptions are not observed historical spread data.",
+        "daily_loss_limit_fraction":0.01,
+        "max_peak_to_trough_drawdown_limit_fraction":0.03,
         "scenarios":scenario_reports,
         "backtest_is_out_of_sample_validation":False,
         "profitable_edge_established":False,

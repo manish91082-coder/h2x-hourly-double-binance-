@@ -1,6 +1,6 @@
 import unittest
 
-from H2X_HOURLY_DOUBLE.historical_data import normalize_klines
+from H2X_HOURLY_DOUBLE.historical_data import aligned_cycle_end_ms, normalize_klines
 from H2X_HOURLY_DOUBLE.historical_backtest import build_feature_row
 
 
@@ -8,6 +8,19 @@ class HistoricalDataTests(unittest.TestCase):
     def make_kline(self, open_ms, price=100.0):
         return [open_ms,str(price),str(price+0.2),str(price-0.2),str(price+0.1),
                 "10",open_ms+59999,"1000","100","6","600","0"]
+
+    def test_historical_dataset_end_aligns_to_last_schedule_slot(self):
+        # 07:10 UTC -> most recent 22-minute boundary is 06:22 UTC.
+        server_ms = 1_800_000_000_000
+        result = aligned_cycle_end_ms(server_ms,22)
+        from datetime import datetime,timezone
+        self.assertEqual(datetime.fromtimestamp(result/1000,timezone.utc).isoformat(),"2027-01-15T06:22:00+00:00")
+
+    def test_historical_dataset_boundary_moves_back_before_minute_22(self):
+        from datetime import datetime,timezone
+        server_ms = 1_800_000_000_000 - (8*60*60*1000) + (10*60*1000)
+        result = aligned_cycle_end_ms(server_ms,22)
+        self.assertEqual(datetime.fromtimestamp(result/1000,timezone.utc).isoformat(),"2027-01-15T00:22:00+00:00")
 
     def test_normalize_exact_full_minute_grid(self):
         start=1_800_000_000_000
