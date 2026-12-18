@@ -163,10 +163,15 @@ def simulate_cycle(
     cycle_start_utc: str,
     starting_equity_usdt: float = 10.0,
     config: StrategyConfig = StrategyConfig(),
+    max_loss_floor_usdt: float | None = None,
 ) -> dict[str, Any]:
-    """Simulate a single 60-minute cycle using next-candle fills and conservative costs."""
+    """Simulate one 60-minute cycle using next-candle fills, costs and an optional hard equity floor."""
     if not math.isfinite(starting_equity_usdt) or starting_equity_usdt <= 0:
         raise ValueError("starting equity must be positive and finite")
+    if max_loss_floor_usdt is not None and (
+        not math.isfinite(max_loss_floor_usdt) or max_loss_floor_usdt < 0
+    ):
+        raise ValueError("max_loss_floor_usdt must be finite and non-negative")
     if config.fee_rate_per_side < 0 or config.risk_fraction_per_trade <= 0:
         raise ValueError("invalid fee or risk settings")
     if config.atr_stop_multiple <= 0 or config.reward_multiple <= 0 or config.max_holding_bars <= 0:
@@ -349,10 +354,14 @@ def simulate_cycle(
                     equity += trade["net_realized_pnl_usdt"]
                     position = None
                     exited_this_bar = True
-                    if equity >= target:
+                    if equity >= target or (
+                        max_loss_floor_usdt is not None and equity <= max_loss_floor_usdt
+                    ):
                         break
 
-        if position is None and not exited_this_bar and equity < target:
+        if position is None and not exited_this_bar and equity < target and (
+            max_loss_floor_usdt is None or equity > max_loss_floor_usdt
+        ):
             candidates = pending.get(bar_time, [])
             candidates = sorted(candidates,key=lambda item:(-item["signal"]["signal_score"],item["signal"]["symbol"]))
             for candidate in candidates:
@@ -368,7 +377,9 @@ def simulate_cycle(
                         trades.append(trade)
                         equity += trade["net_realized_pnl_usdt"]
                         position = None
-                        if equity >= target:
+                        if equity >= target or (
+                            max_loss_floor_usdt is not None and equity <= max_loss_floor_usdt
+                        ):
                             break
                     break
 
@@ -385,7 +396,10 @@ def simulate_cycle(
                 equity += trade["net_realized_pnl_usdt"]
 
     net_pnl = equity - starting_equity_usdt
-    if equity >= target:
+    risk_stop_triggered = max_loss_floor_usdt is not None and equity <= max_loss_floor_usdt
+    if risk_stop_triggered:
+        status = "RISK_STOP"
+    elif equity >= target:
         status = "HIT"
     elif trades:
         status = "MISSED"
@@ -402,6 +416,8 @@ def simulate_cycle(
         "cycle_end_utc":datetime.fromtimestamp(cycle_end_ms / 1000, timezone.utc).isoformat().replace("+00:00","Z"),
         "starting_equity_usdt":round(starting_equity_usdt,8),
         "target_equity_usdt":round(target,8),
+        "max_loss_floor_usdt":round(max_loss_floor_usdt,8) if max_loss_floor_usdt is not None else None,
+        "risk_stop_triggered":risk_stop_triggered,
         "ending_realized_equity_usdt":round(equity,8),
         "net_realized_pnl_usdt":round(net_pnl,8),
         "net_return_pct":round((net_pnl/starting_equity_usdt)*100.0,6),
