@@ -1,0 +1,47 @@
+name: H2X opportunity diagnostic
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-opportunity-bound.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_opportunity_bound.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-historical-1m-dataset-and-backtest-50245022114
+          run-id: 50245022114
+          github-token: ${{ github.token }}
+          path: replay-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-corrected-baseline-50360295293
+          run-id: 50360295293
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Compute noncausal diagnostic
+        run: |
+          set -euo pipefail
+          mapfile -t manifests < <(find replay-input -path '*/research/historical_dataset_manifest.json')
+          test "${#manifests[@]}" -eq 1
+          root="$(dirname "$(dirname "${manifests[0]}")")"
+          mapfile -t filtered < <(find baseline -name historical_dataset_manifest_crypto_scope.json)
+          test "${#filtered[@]}" -eq 1
+          python -m H2X_HOURLY_DOUBLE.opportunity_bound --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --output diagnostic/results.json
+          git rev-parse HEAD > diagnostic/source-commit.txt
+          sha256sum "${filtered[0]}" > diagnostic/manifest-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-opportunity-diagnostic-${{ github.run_id }}
+          path: diagnostic/
+          if-no-files-found: error
