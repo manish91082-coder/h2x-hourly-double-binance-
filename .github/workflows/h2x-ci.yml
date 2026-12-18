@@ -1,0 +1,40 @@
+name: H2X deterministic CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "H2X_HOURLY_DOUBLE/**"
+      - ".github/workflows/h2x-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "H2X_HOURLY_DOUBLE/**"
+      - ".github/workflows/h2x-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: h2x-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile H2X modules
+        run: python -m compileall -q H2X_HOURLY_DOUBLE
+
+      - name: Run H2X deterministic tests
+        run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
