@@ -1,7 +1,7 @@
 {
-  "request_id": "H2X-OHLCV-BACKTEST-FEATURE-SMOKE-20261218-01",
-  "requested_at_utc": "2026-12-18T06:18:00Z",
-  "purpose": "Verify newly persisted latest-candle OHLCV, ATR14 and prior-20m breakout levels on a bounded 60-second public-data smoke session.",
+  "request_id": "H2X-CP-0015-POST-CI-SMOKE",
+  "requested_at_utc": "2026-12-18T17:46:05Z",
+  "purpose": "Post-fix bounded public-data observer smoke after verified CI run 50352926872; not formal scheduled observation.",
   "trigger_source": "push",
   "duration_seconds": 60,
   "poll_interval_seconds": 5,
