@@ -14,6 +14,7 @@ import math
 import sys
 from collections import defaultdict
 from dataclasses import dataclass, asdict
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -46,6 +47,16 @@ def _num(row: dict[str, Any], key: str, default: float | None = None) -> float |
     except (TypeError, ValueError):
         return None
     return result if math.isfinite(result) else None
+
+
+def _utc_timestamp_ms(value: str) -> int:
+    """Parse an explicit ISO-8601 timestamp and return UTC epoch milliseconds."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("cycle_start_utc must be a non-empty ISO-8601 timestamp")
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("cycle_start_utc must include an explicit timezone")
+    return int(parsed.astimezone(timezone.utc).timestamp() * 1000)
 
 
 def candidate_signal(row: dict[str, Any], config: StrategyConfig = StrategyConfig()) -> dict[str, Any] | None:
@@ -161,7 +172,32 @@ def simulate_cycle(
     if config.atr_stop_multiple <= 0 or config.reward_multiple <= 0 or config.max_holding_bars <= 0:
         raise ValueError("stop, reward and holding settings must be positive")
 
-    rows = [dict(row) for row in records if row.get("status") == "DATA_VALID"]
+    cycle_start_ms = _utc_timestamp_ms(cycle_start_utc)
+    cycle_end_ms = cycle_start_ms + 60 * 60_000
+
+    # Deduplicate repeated feature refreshes for the same symbol/candle.
+    # Keep the latest sampled snapshot; one closed candle can create at most one signal.
+    unique_rows: dict[tuple[str, int], dict[str, Any]] = {}
+    for raw_row in records:
+        if raw_row.get("status") != "DATA_VALID":
+            continue
+        row = dict(raw_row)
+        symbol = row.get("symbol")
+        open_value = row.get("last_candle_open_time_ms")
+        if not isinstance(symbol, str) or open_value is None:
+            continue
+        try:
+            candle_open_ms = int(open_value)
+        except (TypeError, ValueError):
+            continue
+        key = (symbol, candle_open_ms)
+        existing = unique_rows.get(key)
+        sampled_at = str(row.get("sampled_at_utc", ""))
+        existing_sampled_at = str(existing.get("sampled_at_utc", "")) if existing else ""
+        if existing is None or sampled_at >= existing_sampled_at:
+            unique_rows[key] = row
+
+    rows = list(unique_rows.values())
     rows.sort(key=lambda row: (int(row["last_candle_open_time_ms"]), str(row["symbol"])))
     if not rows:
         return {
@@ -187,11 +223,17 @@ def simulate_cycle(
     pending: dict[int, list[dict[str, Any]]] = defaultdict(list)
     for symbol, symbol_rows in by_symbol.items():
         for index in range(len(symbol_rows) - 1):
-            signal = candidate_signal(symbol_rows[index], config)
+            signal_row = symbol_rows[index]
+            next_row = symbol_rows[index + 1]
+            signal_open_ms = int(signal_row["last_candle_open_time_ms"])
+            next_open_ms = int(next_row["last_candle_open_time_ms"])
+            # Do not bridge missing minutes or delayed/stale observations with a fictional fill.
+            if next_open_ms != signal_open_ms + 60_000:
+                continue
+            signal = candidate_signal(signal_row, config)
             if signal is None:
                 continue
-            next_row = symbol_rows[index + 1]
-            entry_time = int(next_row["last_candle_open_time_ms"])
+            entry_time = next_open_ms
             pending[entry_time].append({"signal": signal, "entry_row": next_row})
 
     equity = starting_equity_usdt
@@ -200,9 +242,6 @@ def simulate_cycle(
     rejected_entries: list[dict[str, Any]] = []
     position: dict[str, Any] | None = None
     next_trade_id = 1
-    cycle_start_ms = min(by_time)
-    cycle_end_ms = cycle_start_ms + 60 * 60_000
-
     def attempt_open(candidate: dict[str, Any], bar_time: int) -> dict[str, Any] | None:
         nonlocal next_trade_id
         signal = candidate["signal"]
@@ -360,6 +399,7 @@ def simulate_cycle(
         "strategy_id":config.strategy_id,
         "status":status,
         "cycle_start_utc":cycle_start_utc,
+        "cycle_end_utc":datetime.fromtimestamp(cycle_end_ms / 1000, timezone.utc).isoformat().replace("+00:00","Z"),
         "starting_equity_usdt":round(starting_equity_usdt,8),
         "target_equity_usdt":round(target,8),
         "ending_realized_equity_usdt":round(equity,8),

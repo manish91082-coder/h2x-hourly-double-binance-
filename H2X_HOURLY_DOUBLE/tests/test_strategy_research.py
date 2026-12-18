@@ -65,7 +65,7 @@ class CandidateBacktestTests(unittest.TestCase):
         t0 = 1_800_000_000_000
         signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0,atr14_usdt=0.03)
         next_bar = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=101.2,last_candle_low=100.1,last_candle_close=101.0,atr14_usdt=0.03)
-        result = simulate_cycle([signal,next_bar],cycle_id="test-next-open",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        result = simulate_cycle([signal,next_bar],cycle_id="test-next-open",cycle_start_utc="2027-01-15T08:00:00Z",starting_equity_usdt=10.0)
         self.assertEqual(result["trades_closed"],1)
         self.assertEqual(result["trades"][0]["entry_time_ms"],t0+60_000)
         self.assertGreater(result["trades"][0]["entry_exec_price"],100.2)
@@ -74,24 +74,51 @@ class CandidateBacktestTests(unittest.TestCase):
         t0 = 1_800_000_000_000
         signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0,atr14_usdt=0.03)
         both_hit = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=101.5,last_candle_low=99.0,last_candle_close=100.5,atr14_usdt=0.03)
-        result = simulate_cycle([signal,both_hit],cycle_id="test-stop-first",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        result = simulate_cycle([signal,both_hit],cycle_id="test-stop-first",cycle_start_utc="2027-01-15T08:00:00Z",starting_equity_usdt=10.0)
         self.assertEqual(result["trades_closed"],1)
         self.assertEqual(result["trades"][0]["exit_reason"],"STOP")
 
+    def test_requested_cycle_bounds_override_first_record_time(self):
+        t0 = 1_800_000_000_000
+        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0)
+        next_bar = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,last_candle_high=101.2,last_candle_low=100.1,last_candle_close=101.0)
+        result = simulate_cycle([signal,next_bar],cycle_id="outside-cycle",cycle_start_utc="2027-01-15T09:00:00Z",starting_equity_usdt=10.0)
+        self.assertEqual(result["trades_closed"],0)
+        self.assertEqual(result["status"],"MISSED_NO_QUALIFIED_TRADE")
+        self.assertEqual(result["cycle_end_utc"],"2027-01-15T10:00:00Z")
+
+    def test_missing_minute_does_not_create_fictional_next_candle_fill(self):
+        t0 = 1_800_000_000_000
+        signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0,atr14_usdt=0.03)
+        delayed_bar = feature_row("BTCUSDT",t0+120_000,last_candle_open=100.2,last_candle_high=101.2,last_candle_low=100.1,last_candle_close=101.0,atr14_usdt=0.03)
+        result = simulate_cycle([signal,delayed_bar],cycle_id="gap-no-fill",cycle_start_utc="2027-01-15T08:00:00Z",starting_equity_usdt=10.0)
+        self.assertEqual(result["trades_closed"],0)
+        self.assertEqual(result["status"],"MISSED_NO_QUALIFIED_TRADE")
+
+    def test_duplicate_symbol_candle_is_deduplicated(self):
+        t0 = 1_800_000_000_000
+        signal = feature_row("BTCUSDT",t0,last_candle_close=99.8,last_candle_high=99.8,previous_20m_high=100.0)
+        duplicate = dict(signal)
+        duplicate["sampled_at_utc"] = "2027-01-15T08:00:59Z"
+        signal["sampled_at_utc"] = "2027-01-15T08:00:10Z"
+        next_bar = feature_row("BTCUSDT",t0+60_000,last_candle_open=99.8,last_candle_high=100.0,last_candle_low=99.7,last_candle_close=99.9)
+        result = simulate_cycle([signal,duplicate,next_bar],cycle_id="deduplicate",cycle_start_utc="2027-01-15T08:00:00Z",starting_equity_usdt=10.0)
+        self.assertEqual(result["trades_closed"],0)
+
     def test_no_signal_is_reported_as_missed_cycle(self):
         rows = [feature_row("BTCUSDT",1_800_000_000_000,spread_mean_bps=50.0)]
-        result = simulate_cycle(rows,cycle_id="test-no-signal",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        result = simulate_cycle(rows,cycle_id="test-no-signal",cycle_start_utc="2027-01-15T08:00:00Z",starting_equity_usdt=10.0)
         self.assertEqual(result["status"],"MISSED_NO_QUALIFIED_TRADE")
 
     def test_risk_sized_position_below_minimum_is_rejected(self):
         t0 = 1_800_000_000_000
         signal = feature_row("BTCUSDT",t0,last_candle_close=100.2,last_candle_high=100.2,previous_20m_high=100.0)
         next_bar = feature_row("BTCUSDT",t0+60_000,last_candle_open=100.2,atr14_usdt=2.0)
-        result = simulate_cycle([signal,next_bar],cycle_id="test-min-notional",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        result = simulate_cycle([signal,next_bar],cycle_id="test-min-notional",cycle_start_utc="2027-01-15T08:00:00Z",starting_equity_usdt=10.0)
         self.assertGreaterEqual(result["unfilled_or_rejected_candidates"],1)
 
     def test_simulator_never_claims_live_orders(self):
-        result = simulate_cycle([],cycle_id="test-safe",cycle_start_utc="2027-01-15T00:00:00Z",starting_equity_usdt=10.0)
+        result = simulate_cycle([],cycle_id="test-safe",cycle_start_utc="2027-01-15T08:00:00Z",starting_equity_usdt=10.0)
         self.assertEqual(result["status"],"PARTIAL")
 
 
