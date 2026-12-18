@@ -1,68 +1,74 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0012  
+**Checkpoint:** H2X-CP-0013  
 **Date:** 18 December 2026  
-**Mission boundary:** UTC  
-**Response language:** Normal Hindi / Hinglish
+**Cycle duration:** 60 minutes  
+**Response language:** Normal Hindi/Hinglish
 
-## 1. Immutable mission
-Initial reference capital is 10 USDT. At each completed UTC hour, the objective is net realized/reconciled equity >= 2.00× the reconciled equity at that hour's start. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. Fees, spread, slippage and estimated exit costs count; unrealized P&L does not. Missed hours remain MISSED. This is an objective, not a guarantee.
+## 1. Immutable objective
+Initial reference capital: 10 USDT. Within every completed 60-minute cycle, net realized/reconciled equity after fees, spread, slippage and exit costs must reach >=2.00× the reconciled starting equity. The next cycle begins from actual reconciled ending equity. Multiple sequential trades may be evaluated inside the cycle; this is not a one-trade-per-hour system. One open position maximum. No forced entries. A missed cycle remains MISSED. This is an objective, not a guarantee.
 
 ## 2. Canonical repository
-- Exact slug: `manish91082-coder/h2x-hourly-double-binance-` (trailing hyphen is part of the verified GitHub name).
+- Repository: `manish91082-coder/h2x-hourly-double-binance-`.
 - URL: https://github.com/manish91082-coder/h2x-hourly-double-binance-
-- Default branch: `main`.
-- Canonical project directory: `H2X_HOURLY_DOUBLE/`.
-- Created by the project owner on 18 December 2026.
-- This is the only active H2X development home.
+- Branch: `main`; project directory: `H2X_HOURLY_DOUBLE/`.
+- Sole active H2X development home.
 
 ## 3. Old repository freeze
-On 18 December 2026, all 14 old-repository workflow trigger blocks were paused. Schedule, manual dispatch, pull-request and normal-main-push triggers were removed; the old H2X market-watch workflow was included. The Actions run-list check returned zero queued/in-progress runs at verification. Old source, data, workflow definitions and Git history were preserved. Do not resume work in `manish91082-coder/aists-btcusdt-research-runner`.
+The old multi-project repository `manish91082-coder/aists-btcusdt-research-runner` remains a frozen archive. All 14 old workflow trigger blocks were paused; source/history remains preserved. Do not resume old H2X code or workflows.
 
-## 4. Migration scope
-Only H2X mission/state/risk documentation, public-data collector, target math, tests, execution logs, and H2X-specific workflows are present. No unrelated revenue mission, Dual AI Studio, HD-03/HD-04, Supabase research or other project assets were imported.
+## 4. Latest CI
+- Run [50236869206 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236869206).
+- Python 3.12 compile PASS; **53/53 deterministic tests PASS**.
+- Test coverage includes multi-trade cycle math, risk/position controls, universe screening, book sampling count and cycle-start slot anchoring.
 
-## 5. Dedicated-repository CI evidence
-- Workflow: `.github/workflows/h2x-ci.yml`.
-- Run: [50226699735 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226699735).
-- Commit tested: `de5153004bcf56638d337efaf8d6eee4e0b957b0`.
-- Python 3.12 compile check: PASS.
-- Initial H2X deterministic tests: 15/15 PASS.
-- Latest quality/observation-ledger CI: [50231621863 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231621863), Python 3.12 compile PASS, **35/35 tests PASS**.
-- New validator tests cover partial/missing/duplicate symbols, 60-candle continuity, timestamp grid, private-account flags and nonzero orders.
-- CI verifies software checks only; it does not establish trading profitability.
+## 5. Scheduled intrahour engine
+- Workflow: `.github/workflows/h2x-intrahour-engine.yml`, ID 458853649, state ACTIVE.
+- Cron: `22 * * * *` UTC.
+- Each scheduled job runs 3600 seconds of continuous observation after market-universe and initial-data warm-up; hosted timeout is 70 minutes.
+- Order-book target sampling: every 5 seconds.
+- Closed 1m feature refresh: every 60 seconds.
+- Dynamic universe: up to 30 liquid USDT Spot symbols, including mandatory BTCUSDT, ETHUSDT, BNBUSDT and SOLUSDT.
+- Additional universe requires 24h quote volume >=1,000,000 USDT and effective minimum order size <=10 USDT, including LOT_SIZE/MARKET_LOT_SIZE quantity floors.
+- Exclude stablecoin-base assets, leveraged products and tokenized-equity-like base assets. BNB remains core.
+- Session artifacts: compressed JSONL per-symbol feature records, manifest JSON and validated 4-core-symbol quality snapshot.
+- Old `h2x-hourly-market-watch.yml` is active but on-demand smoke-only, no hourly schedule.
 
-## 6. Public market observation workflow
-- Workflow: `.github/workflows/h2x-hourly-market-watch.yml`.
-- Schedule: `17 * * * *` UTC, subject to GitHub Actions scheduling delays.
-- Manual dispatch: available.
-- Data scope: public Binance Spot endpoints for BTCUSDT, ETHUSDT, BNBUSDT and SOLUSDT.
-- Expected output: append-only daily JSONL under `H2X_HOURLY_DOUBLE/data/snapshots/`.
-- No private API, account balance, order placement or live trading.
-- Three push-triggered smoke snapshots are now persisted; first: [50230261517](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230261517), second: [50230662636](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636), latest regression retry: [50231723128](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231723128).
-- An earlier ledger regression run [50231540123](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50231540123) failed on direct-script import path; the correction was covered by CI 50231621863 and end-to-end retry 50231723128.
-- JSONL contains 3 records. Latest is DATA_VALID, 4/4 symbols, 60 closed candles each; the live validator reported PASS.
-- Validator: `H2X_HOURLY_DOUBLE/validate_market_snapshot.py`; test module: `tests/test_snapshot_quality.py`.
-- Formal 30-day / 720-slot P1 observation: NOT STARTED; all three push-triggered smoke runs are excluded from formal count.
-- Scheduled-only ledger: `H2X_HOURLY_DOUBLE/record_observation.py`; expected file: `H2X_HOURLY_DOUBLE/data/observation_ledger.json`. The actual ledger file is currently absent, as required before a real scheduled start.
-- Latest push regression showed exact `NO_OP` output and verified that the absent ledger file does not break snapshot persistence.
-- First successful scheduled snapshot starts the window. Gaps become immutable MISSED slots. PARTIAL/FAILED, duplicate and late arrivals are preserved without rewriting earlier outcomes. Push/manual smoke events are ignored.
-- Both snapshots reported 5 USDT minimum notional per pair, 50% of 10 USDT initial reference capital.
+## 6. Hardened smoke evidence
+- First smoke [50235776422 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50235776422) identified warm-up-clock and universe-screening improvements.
+- Second hardened smoke [50236334496 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50236334496).
+- Requested monitoring: 60 seconds; actual monitoring duration: 62.017 seconds.
+- Session: `2026-12-18T05:59:29.110374Z` to `2026-12-18T06:00:31.127197Z`.
+- 30-symbol universe; stablecoin/tokenized-equity-like bases excluded.
+- Book polling: expected 12, actual 12, with data 12, missed 0, coverage 100%.
+- Feature refreshes: 2; compressed records: 60.
+- Core snapshot: DATA_VALID 4/4; post-persistence validator PASS (1,664 ms collection/server-time drift).
+- Manifest: [session_50236334496.json](https://github.com/manish91082-coder/h2x-hourly-double-binance-/blob/main/H2X_HOURLY_DOUBLE/data/intrahour/2026-12-18/session_50236334496.json).
+- Compressed evidence: [session_50236334496.jsonl.gz](https://github.com/manish91082-coder/h2x-hourly-double-binance-/blob/main/H2X_HOURLY_DOUBLE/data/intrahour/2026-12-18/session_50236334496.jsonl.gz).
+- Paper cycle: NOT_EVALUATED; no strategy active; 0 paper trades; 0 live orders.
+- The smoke was a push event and is excluded from formal observation.
 
-## 7. Research truth
-- Historical strategy backtest: NOT STARTED.
-- Out-of-sample validation: NOT STARTED.
-- Forward paper validation: NOT STARTED.
-- Repeatable strategy edge: NOT ESTABLISHED.
-- Live pilot: NOT AUTHORIZED.
-- Private account access/order placement/live trading: DISABLED.
+## 7. Formal 30-day / 720-cycle ledger
+- Status: IMPLEMENTED_TESTED_NOT_STARTED; 0/720 slots.
+- Only a valid scheduled 3600-second run starts/updates the ledger.
+- Slot anchor: `intrahour_session.session_start_utc`; snapshot collection-end time is not used when cycle metadata exists.
+- The new unit test covers a session beginning 06:22 and ending 07:22 being labelled to its 06:00 start hour.
+- Gaps become immutable MISSED; PARTIAL/FAILED remain visible; duplicate and late arrivals do not rewrite history.
+- Ledger file is currently absent; formal count remains 0/720.
 
-## 8. Next gates
-1. Verify the first actual schedule-triggered observer run creates `observation_ledger.json` and starts P1 only after a quality-valid snapshot.
-2. Reconcile every expected slot as SUCCESS, PARTIAL, FAILED or MISSED; gaps, duplicates and late arrivals must not rewrite history.
-3. Complete 10 USDT capital feasibility research: minimum notional, fees, spread, slippage, tick/step-size and 0.25% risk-budget compatibility.
-4. Only after data and sizing feasibility gates, begin pre-registered cost-aware backtests.
-5. No paper/live trading until evidence and authorization gates in `RESEARCH_PLAN.md` and `OPERATING_RULES.md` pass.
+## 8. Strategy / capital feasibility
+- Paper cycle allows multiple sequential trades and enforces one open position at a time.
+- Risk ceilings: 0.25% cycle-start equity planned loss per trade; max position fraction 50%; daily loss 1%; drawdown 3%.
+- No strategy is active. Current smoke cycle placeholder = NOT_EVALUATED.
+- Core pairs recently reported 5 USDT minimum notional, 50% of 10 USDT equity. Fee/spread/slippage/step-size compatibility remains unresolved; trade activation is blocked.
+- Historical backtest NOT STARTED; out-of-sample edge NOT ESTABLISHED; forward paper validation NOT STARTED; live trading DISABLED; no private account access or order placement.
 
-## 9. No-drift handoff
-Every new session must read this file and `MISSION_STATE.json` first. Never infer completion from a workflow being active, a green badge or a market snapshot. Record each gate with evidence. Safety overrides the target; if controls make trading impossible, record NO TRADE / MISSED rather than relaxing controls.
+## 9. Next gates
+1. First scheduled full 3600-second session: verify persistence, cycle-start ledger anchor and formal 720-cycle start.
+2. Build cost-aware multi-trade paper strategy and historical backtest over screened universe.
+3. Perform chronological walk-forward/out-of-sample tests with untouched holdout.
+4. Run at least 30 days forward paper validation and reconcile each complete 60-minute cycle.
+5. Separate independent review and explicit authorization are required before any live pilot.
+
+## 10. No-drift handoff
+Read this file and `MISSION_STATE.json` first. The objective is 2× within the entire 60-minute cycle, not one trade per hour. Never call a monitoring smoke test a strategy HIT. Safety and evidence take precedence over the target.
