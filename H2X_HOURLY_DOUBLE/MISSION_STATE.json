@@ -1,0 +1,106 @@
+{
+  "project_id": "H2X_HOURLY_DOUBLE",
+  "project_name": "Binance 10 USDT Hourly Double Capital Research Mission",
+  "checkpoint_id": "H2X-CP-0007",
+  "checkpoint_date": "2026-12-18",
+  "canonical_repository": "manish91082-coder/h2x-hourly-double-binance-",
+  "canonical_repository_url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-",
+  "canonical_branch": "main",
+  "canonical_path": "H2X_HOURLY_DOUBLE/",
+  "response_language": "normal Hindi/Hinglish",
+  "objective": {
+    "initial_capital_usdt": 10,
+    "hourly_multiplier": 2,
+    "required_hourly_net_return_pct": 100,
+    "hour_boundary_timezone": "UTC",
+    "target_definition": "At each completed UTC hour, net realized/reconciled equity must be at least 2.0 times reconciled equity at that hour's start.",
+    "strict_reference_ladder": "initial_capital_usdt * hourly_multiplier ** completed_hours",
+    "miss_policy": "Record MISSED; reset consecutive-hit streak; never rewrite historical results.",
+    "profit_measurement": "After commissions, spread, slippage and estimated liquidation/exit costs; unrealized PnL excluded.",
+    "status": "OBJECTIVE_LOCKED_NOT_VERIFIED"
+  },
+  "operating_mode": "RESEARCH_ONLY_PUBLIC_MARKET_DATA",
+  "live_trading_enabled": false,
+  "order_placement_enabled": false,
+  "private_api_credentials_configured": false,
+  "leverage": 1,
+  "product_scope": "Binance Spot public-data research only",
+  "symbols_initial_watchlist": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+  ],
+  "risk_controls_for_future_paper_and_review": {
+    "max_risk_per_trade_fraction": 0.0025,
+    "max_daily_loss_fraction": 0.01,
+    "max_peak_to_trough_drawdown_fraction": 0.03,
+    "max_concurrent_positions": 1,
+    "max_position_fraction_of_equity": 0.5,
+    "martingale": false,
+    "averaging_down": false,
+    "forced_hourly_entry": false,
+    "stop_on_stale_or_invalid_data": true,
+    "stop_on_equity_reconciliation_mismatch": true
+  },
+  "verification": {
+    "historical_backtest": "NOT_STARTED",
+    "out_of_sample_validation": "NOT_STARTED",
+    "forward_paper_validation": "NOT_STARTED",
+    "strategy_edge": "NOT_ESTABLISHED",
+    "live_pilot": "NOT_AUTHORIZED",
+    "source_repository_h2x_unit_tests": "PASS_15_OF_15",
+    "dedicated_repository_ci": "PENDING",
+    "market_snapshot_collector_validation": "PENDING_DEDICATED_REPOSITORY_CI",
+    "scheduled_market_snapshot": "NOT_STARTED",
+    "repository_isolation": "PASS_DESTINATION_CREATED_AND_MIGRATED",
+    "old_repository_workflows": "14_OF_14_TRIGGER_BLOCKS_PAUSED",
+    "active_old_repository_runs": "ZERO_AT_VERIFICATION"
+  },
+  "infrastructure": {
+    "preferred_resources": [
+      "GitHub public repository",
+      "GitHub Actions hosted runner",
+      "Binance public Spot REST API",
+      "Python standard library"
+    ],
+    "paid_services_allowed": false,
+    "local_laptop_dependency": false,
+    "snapshot_storage": "H2X_HOURLY_DOUBLE/data/snapshots/YYYY-MM-DD.jsonl",
+    "public_market_data_primary_host": "https://data-api.binance.vision"
+  },
+  "migration": {
+    "source_repository": "manish91082-coder/aists-btcusdt-research-runner",
+    "destination_repository": "manish91082-coder/h2x-hourly-double-binance-",
+    "created_by_project_owner": true,
+    "destination_verified_via_github_api": true,
+    "unrelated_projects_migrated": false,
+    "old_repository_resumed": false
+  },
+  "latest_checkpoint": {
+    "phase": "DEDICATED_REPOSITORY_MIGRATION",
+    "next_action": "Verify destination tree and H2X-only CI; only after CI passes activate the hourly public-data collector.",
+    "last_successful_market_snapshot": null,
+    "last_successful_destination_ci": null,
+    "last_successful_source_ci": {
+      "run_id": 50207147238,
+      "url": "https://github.com/manish91082-coder/aists-btcusdt-research-runner/actions/runs/50207147238",
+      "result": "success",
+      "h2x_unit_tests": "15/15 passed",
+      "parent_tests": "48/48 passed"
+    }
+  },
+  "data_governance": {
+    "collector_integrity_rules": {
+      "candle_interval_ms": 60000,
+      "minimum_closed_candles": 60,
+      "require_minute_grid_alignment": true,
+      "require_exact_close_time": true,
+      "reject_duplicate_timestamps": true,
+      "reject_gaps_or_out_of_order": true
+    },
+    "no_private_account_data": true,
+    "no_orders": true,
+    "snapshots_are_not_trade_signals": true
+  }
+}
