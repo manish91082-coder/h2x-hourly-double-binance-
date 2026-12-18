@@ -1,0 +1,54 @@
+name: H2X comparative historical research
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-comparative-research.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        hypothesis: [momentum_breakout_v1, mean_reversion_v1, volatility_expansion_v1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-historical-1m-dataset-and-backtest-50245022114
+          run-id: 50245022114
+          github-token: ${{ github.token }}
+          path: replay-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-corrected-baseline-50360295293
+          run-id: 50360295293
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Evaluate fixed hypothesis
+        env:
+          HYPOTHESIS: ${{ matrix.hypothesis }}
+        run: |
+          set -euo pipefail
+          mapfile -t manifests < <(find replay-input -path '*/research/historical_dataset_manifest.json')
+          test "${#manifests[@]}" -eq 1
+          root="$(dirname "$(dirname "${manifests[0]}")")"
+          mapfile -t filtered < <(find baseline -name historical_dataset_manifest_crypto_scope.json)
+          test "${#filtered[@]}" -eq 1
+          mkdir -p comparative
+          python -m H2X_HOURLY_DOUBLE.historical_backtest --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --strategy-id "$HYPOTHESIS" --output "comparative/$HYPOTHESIS.json"
+          git rev-parse HEAD > comparative/source-commit.txt
+          sha256sum "${filtered[0]}" > comparative/manifest-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-comparative-${{ matrix.hypothesis }}-${{ github.run_id }}
+          path: comparative/
+          if-no-files-found: error
+          retention-days: 30
