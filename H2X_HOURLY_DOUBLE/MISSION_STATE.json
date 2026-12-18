@@ -58,11 +58,23 @@
       "tests": "15/15 PASS"
     },
     "market_snapshot_collector_validation": "UNIT_TESTS_PASS; LIVE_SNAPSHOT_PENDING",
-    "hourly_market_watch_workflow": "CONFIGURED; ACTIVE_STATE_VERIFICATION_PENDING",
+    "hourly_market_watch_workflow": {
+      "status": "ACTIVE_VERIFIED",
+      "workflow_id": 458807623,
+      "workflow_path": ".github/workflows/h2x-hourly-market-watch.yml",
+      "schedule_utc": "17 * * * *",
+      "manual_dispatch": true,
+      "first_snapshot": "PENDING"
+    },
     "first_dedicated_repository_snapshot": "NOT_STARTED",
     "repository_isolation": "PASS",
     "old_repository_workflows": "14_OF_14_TRIGGER_BLOCKS_PAUSED",
-    "active_old_repository_runs": "ZERO_AT_VERIFICATION"
+    "active_old_repository_runs": "ZERO_AT_VERIFICATION",
+    "dedicated_repository_ci_followup": {
+      "run_id": 50226848826,
+      "result": "SUCCESS",
+      "url": "https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226848826"
+    }
   },
   "infrastructure": {
     "preferred_resources": [
@@ -87,8 +99,8 @@
     "old_repository_resumed": false
   },
   "latest_checkpoint": {
-    "phase": "DEDICATED_CI_PASS_MARKET_OBSERVER_CONFIGURATION",
-    "next_action": "Verify market-watch workflow is active and check first snapshot after schedule/dispatch.",
+    "phase": "H2X_CI_PASS_AND_PUBLIC_MARKET_OBSERVER_ACTIVE",
+    "next_action": "Verify first hourly public snapshot schema, timestamps, symbol coverage and JSONL persistence; then build the 30-day observation series.",
     "last_successful_market_snapshot": null,
     "last_successful_destination_ci": {
       "run_id": 50226699735,
