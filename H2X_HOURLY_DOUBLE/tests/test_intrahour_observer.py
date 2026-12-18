@@ -2,6 +2,7 @@ import unittest
 
 from H2X_HOURLY_DOUBLE.intrahour_observer import (
     calculate_features,
+    expected_book_poll_cycles,
     select_universe,
 )
 
@@ -71,6 +72,10 @@ class IntrahourObserverTests(unittest.TestCase):
                          "NVDABUSDT", "SOXLBUSDT", "SNDKBUSDT", "FAKEUSDT",
                          "HIGHMINUSDT", "STEPFLOORUSDT"):
             self.assertNotIn(excluded, names)
+
+    def test_expected_book_poll_cycles_excludes_end_boundary(self):
+        self.assertEqual(expected_book_poll_cycles(60, 5), 12)
+        self.assertEqual(expected_book_poll_cycles(3600, 5), 720)
 
     def test_universe_fails_if_core_pair_not_eligible(self):
         with self.assertRaisesRegex(ValueError, "Core watchlist"):

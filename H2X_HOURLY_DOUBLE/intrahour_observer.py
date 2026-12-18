@@ -318,6 +318,13 @@ def _reset_book_accumulators(symbols: list[str]) -> dict[str, dict[str, Any]]:
     return {symbol: _empty_book_accumulator() for symbol in symbols}
 
 
+def expected_book_poll_cycles(duration_seconds: int, poll_interval_seconds: float) -> int:
+    """Count scheduled samples at t=0 and each interval strictly before the end boundary."""
+    if duration_seconds <= 0 or poll_interval_seconds <= 0:
+        raise ValueError("duration and poll interval must be positive")
+    return math.ceil(duration_seconds / poll_interval_seconds)
+
+
 def _book_summary(acc: dict[str, Any]) -> dict[str, Any]:
     count = int(acc["samples"])
     return {
@@ -495,7 +502,7 @@ def run_session(
     session_end = datetime.now(timezone.utc)
     actual_duration = time.monotonic() - start_monotonic
 
-    expected_book_cycles = math.floor(duration_seconds / poll_interval_seconds) + 1
+    expected_book_cycles = expected_book_poll_cycles(duration_seconds, poll_interval_seconds)
     missed_book_cycles = max(0, expected_book_cycles - total_book_poll_cycles)
     paper_cycle = IntrahourCycle(
         cycle_id=session_id,
