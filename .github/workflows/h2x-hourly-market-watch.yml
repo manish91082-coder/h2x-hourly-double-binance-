@@ -51,3 +51,10 @@ jobs:
           git commit -m "chore(h2x): hourly public market snapshot"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Validate persisted snapshot quality
+        run: |
+          set -euo pipefail
+          snapshot_file="$(find H2X_HOURLY_DOUBLE/data/snapshots -maxdepth 1 -type f -name '*.jsonl' | sort | tail -n1)"
+          test -n "$snapshot_file"
+          python H2X_HOURLY_DOUBLE/validate_market_snapshot.py --path "$snapshot_file"
