@@ -1,0 +1,42 @@
+name: H2X corrected historical replay
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-corrected-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: h2x-corrected-replay
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-historical-1m-dataset-and-backtest-50245022114
+          run-id: 50245022114
+          github-token: ${{ github.token }}
+          path: replay-input
+      - name: Locate dataset and replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t manifests < <(find replay-input -path '*/research/historical_dataset_manifest.json')
+          test "${#manifests[@]}" -eq 1
+          root="$(dirname "$(dirname "${manifests[0]}")")"
+          python -m H2X_HOURLY_DOUBLE.replay_historical_artifact --artifact-root "$root" --source-run-id 50245022114 --output-dir corrected-replay
+          git rev-parse HEAD > corrected-replay/source-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-corrected-baseline-${{ github.run_id }}
+          path: corrected-replay/
+          if-no-files-found: error
+          retention-days: 30
