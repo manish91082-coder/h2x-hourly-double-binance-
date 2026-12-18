@@ -34,6 +34,30 @@ def hourly_bound(bars_by_symbol, friction=0.0, fee=0.0):
     return cash
 
 
+def chronological_oracle(bars_by_symbol, friction=0.0, fee=0.0):
+    """Noncausal open/close benchmark, one position, no same-minute reentry."""
+    if not bars_by_symbol or not (0 <= friction < 1 and 0 <= fee < 1):
+        raise ValueError("invalid inputs")
+    if any(len(bars) != 60 for bars in bars_by_symbol.values()):
+        raise ValueError("expected 60 bars per symbol")
+    cash = 1.0
+    holdings = {s: 0.0 for s in bars_by_symbol}
+    buy = (1+friction)*(1+fee)
+    sell = (1-friction)*(1-fee)
+    for i in range(60):
+        next_cash = cash
+        next_holdings = {}
+        for s, bars in bars_by_symbol.items():
+            o, c = float(bars[i]["open"]), float(bars[i]["close"])
+            if not (math.isfinite(o) and math.isfinite(c) and o > 0 and c > 0):
+                raise ValueError("invalid execution price")
+            units = max(holdings[s], cash/(o*buy))
+            next_holdings[s] = units
+            next_cash = max(next_cash, units*c*sell, holdings[s]*o*sell)
+        cash, holdings = next_cash, next_holdings
+    return cash
+
+
 def run(manifest_path, data_dir):
     m = json.loads(Path(manifest_path).read_text())
     if m["quality_gate"] != "PASS":
@@ -53,10 +77,14 @@ def run(manifest_path, data_dir):
         bars = {s: rows[i:i+60] for s, rows in data.items()}
         cycles.append({"start_ms":start+i*INTERVAL_MS,
                        "frictionless_relaxed_multiple":hourly_bound(bars),
-                       "costed_relaxed_multiple":hourly_bound(bars, 0.0003, 0.001)})
+                       "costed_relaxed_multiple":hourly_bound(bars, 0.0003, 0.001),
+                       "chronological_multiple":chronological_oracle(bars),
+                       "chronological_costed_multiple":chronological_oracle(bars, 0.0003, 0.001)})
     return {"mode":"NONCAUSAL_RELAXED_DIAGNOSTIC_ONLY", "symbols":len(data),
             "hours":len(cycles), "frictionless_hits":sum(x["frictionless_relaxed_multiple"]>=2 for x in cycles),
             "costed_hits":sum(x["costed_relaxed_multiple"]>=2 for x in cycles),
+            "chronological_hits":sum(x["chronological_multiple"]>=2 for x in cycles),
+            "chronological_costed_hits":sum(x["chronological_costed_multiple"]>=2 for x in cycles),
             "cycles":cycles, "live_orders":0}
 
 
