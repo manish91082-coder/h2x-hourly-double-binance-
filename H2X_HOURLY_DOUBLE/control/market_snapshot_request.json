@@ -1,7 +1,7 @@
 {
-  "request_id": "H2X-QUALITY-GATE-SMOKE-20261218-02",
-  "requested_at_utc": "2026-12-18T05:14:00Z",
-  "purpose": "Exercise the post-persistence fail-closed validator against a fresh public Binance snapshot",
+  "request_id": "H2X-LEDGER-NON-SCHEDULE-REGRESSION-20261218-03",
+  "requested_at_utc": "2026-12-18T05:20:00Z",
+  "purpose": "Verify updated collector, non-scheduled ledger no-op, optional ledger git-add, snapshot persistence and post-persistence validator",
   "allowed_scope": [
     "Binance public Spot market-data endpoints",
     "BTCUSDT",
@@ -18,6 +18,6 @@
     "Trade execution"
   ],
   "expected_output": "H2X_HOURLY_DOUBLE/data/snapshots/YYYY-MM-DD.jsonl",
-  "acceptance": "Persist a new JSONL line; validator must verify all four requested symbols DATA_VALID with 60 contiguous closed 1m candles, safe timestamp freshness, orders_placed=0 and private_account_access=false.",
+  "acceptance": "Push-triggered smoke run must collect and persist a new four-symbol DATA_VALID snapshot; observation ledger must remain absent/unchanged because trigger source is push; all workflow steps pass.",
   "requested_by": "project owner through assistant execution"
 }
