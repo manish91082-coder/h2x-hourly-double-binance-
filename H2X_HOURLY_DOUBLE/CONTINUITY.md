@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0015  
+**Checkpoint:** H2X-CP-0020  
 **Date:** 18 December 2026  
 **Cycle duration:** 60 minutes  
 **Response language:** Normal Hindi/Hinglish
@@ -87,3 +87,10 @@ Read this file and `MISSION_STATE.json` first. The objective is 2× within the e
 - Post-CI public observer smoke requested in commit 5333cde4ca3e788c8896a0851b1bd633f2ddc07d; result pending verification. No scheduled session success inferred.
 - Prior reported 720-hour corrected replay: zero target hits, ending equity approximately 9.703 USDT; independently reverify artifact before using as final evidence.
 - Next: verify smoke and scheduled ledger, replay updated compounding model, compare preregistered strategy hypotheses using chronological holdout and realistic costs. Keep live trading disabled. No guaranteed returns; do not weaken risk controls to manufacture target hits.
+
+## CP-0020 research checkpoint (supersedes older status)
+- Observer smoke 50353494231 passed; formal scheduled ledger not yet verified.
+- Audited historical replay: 28 crypto pairs, 720 cycles, zero hits in both spread scenarios, ending equity 9.70299 USDT. This is the old baseline, not a fresh corrected replay.
+- Causal spread and gap-stop fixes 54f2b6686ade082c67d99b712c2dcf272f5038a4; regression CI 50354916645 passed. Gaps may exceed planned risk; floors are not guaranteed.
+- Fail-closed strategy interface cf8eefeb0a34738bf9f95c3e488894c103fb1209 verified by CI 50355094542. Unknown-ID regression committed 88e26a0ebcba56ae5431fb9c1afe4760adf3e476; CI pending verification.
+- Next research gate: verify new test, audit corrected replay and preregister comparison hypotheses before evaluating on fresh chronological holdout. Existing 30-day dataset is development evidence, not untouched holdout. No live trading, no paid services, no changes to other projects.
