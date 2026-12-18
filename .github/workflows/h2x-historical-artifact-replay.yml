@@ -1,0 +1,125 @@
+name: H2X historical artifact replay with corrected risk headroom
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "H2X_HOURLY_DOUBLE/control/historical_replay_request.json"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed historical acquisition workflow run ID"
+        required: true
+        default: "50245022114"
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: h2x-historical-artifact-replay
+  cancel-in-progress: false
+
+jobs:
+  artifact-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout current canonical main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile and run current deterministic test suite
+        run: |
+          set -euo pipefail
+          python -m compileall -q H2X_HOURLY_DOUBLE
+          python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
+
+      - name: Resolve source artifact request
+        id: request
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            source_run_id="$(python -c 'import json; x=json.load(open("H2X_HOURLY_DOUBLE/control/historical_replay_request.json")); print(int(x["source_run_id"]))')"
+            artifact_name="$(python -c 'import json; x=json.load(open("H2X_HOURLY_DOUBLE/control/historical_replay_request.json")); print(x["artifact_name"])')"
+          else
+            source_run_id="${DISPATCH_SOURCE_RUN_ID}"
+            artifact_name="h2x-historical-1m-dataset-and-backtest-$source_run_id"
+          fi
+          if ! [[ "$source_run_id" =~ ^[0-9]+$ ]]; then echo "Invalid source run id" >&2; exit 2; fi
+          echo "source_run_id=$source_run_id" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=$artifact_name" >> "$GITHUB_OUTPUT"
+
+      - name: Download the already validated historical raw dataset
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.request.outputs.artifact_name }}
+          path: H2X_HOURLY_DOUBLE/data/replay/source_${{ steps.request.outputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.request.outputs.source_run_id }}
+
+      - name: Replay with corrected hard risk-headroom sizing and crypto-only scope
+        env:
+          SOURCE_RUN_ID: ${{ steps.request.outputs.source_run_id }}
+        run: |
+          set -euo pipefail
+          python H2X_HOURLY_DOUBLE/replay_historical_artifact.py \
+            --artifact-root "H2X_HOURLY_DOUBLE/data/replay/source_$SOURCE_RUN_ID" \
+            --source-run-id "$SOURCE_RUN_ID" \
+            --exclude-symbols XAUTUSDT PAXGUSDT \
+            --output-dir H2X_HOURLY_DOUBLE/data/research/replays \
+            --spread-scenarios 2 5
+
+      - name: Upload corrected replay report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h2x-risk-headroom-replay-${{ github.run_id }}
+          path: |
+            H2X_HOURLY_DOUBLE/data/research/replays/historical_dataset_manifest_crypto_scope.json
+            H2X_HOURLY_DOUBLE/data/research/replays/h2x_historical_backtest_risk_headroom_replay.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Persist filtered manifest and replay report
+        if: success()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- H2X_HOURLY_DOUBLE/data/research/replays/historical_dataset_manifest_crypto_scope.json
+          git add -- H2X_HOURLY_DOUBLE/data/research/replays/h2x_historical_backtest_risk_headroom_replay.json
+          git commit -m "research(h2x): persist risk-headroom replay of validated 30-day dataset"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Emit replay result summary
+        if: success()
+        run: |
+          python - <<'PY'
+          import json
+          p = "H2X_HOURLY_DOUBLE/data/research/replays/h2x_historical_backtest_risk_headroom_replay.json"
+          x = json.load(open(p, encoding="utf-8"))
+          print(json.dumps({
+              "dataset_id": x["dataset_id"],
+              "source_artifact_run_id": x["source_artifact_run_id"],
+              "cycles": x["hourly_cycle_count"],
+              "symbols_used": x["symbols_used"],
+              "scenarios": {k:v["metrics"] for k,v in x["scenarios"].items()},
+              "risk_headroom_replay": x["risk_headroom_replay"],
+              "research_limitations": x["research_limitations"],
+              "live_trading_enabled": x["live_trading_enabled"]
+          }, indent=2))
+          PY

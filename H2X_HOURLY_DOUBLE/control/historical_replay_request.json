@@ -1,0 +1,38 @@
+{
+  "request_id": "H2X-RISK-HEADROOM-REPLAY-20261218-01",
+  "requested_at_utc": "2026-12-18T07:22:00Z",
+  "source_run_id": 50245022114,
+  "artifact_name": "h2x-historical-1m-dataset-and-backtest-50245022114",
+  "artifact_id": 17203398834,
+  "exclude_symbols": [
+    "XAUTUSDT",
+    "PAXGUSDT"
+  ],
+  "reason": {
+    "XAUTUSDT": "Tokenized-gold exposure; separate from crypto-only Spot universe.",
+    "PAXGUSDT": "Tokenized-gold exposure; separate from crypto-only Spot universe."
+  },
+  "retain_symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "FRAXUSDT"
+  ],
+  "replay_with_current_main_code": true,
+  "risk_headroom": {
+    "daily_loss_limit_fraction": 0.01,
+    "peak_to_trough_drawdown_limit_fraction": 0.03,
+    "per_trade_risk_fraction": 0.0025,
+    "size_trade_by_remaining_risk_headroom": true
+  },
+  "cost_sensitivity_bps": [
+    2,
+    5
+  ],
+  "fee_rate_per_side": 0.001,
+  "slippage_bps_per_side": 2,
+  "expected_cycles": 720,
+  "live_trading_enabled": false,
+  "orders_placed": 0
+}
