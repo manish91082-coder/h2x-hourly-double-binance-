@@ -10,7 +10,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from H2X_HOURLY_DOUBLE.validate_market_snapshot import validate_snapshot
+try:
+    from .validate_market_snapshot import validate_snapshot
+except ImportError:  # Also support direct script execution from this directory.
+    from validate_market_snapshot import validate_snapshot
 
 TARGET_SLOTS = 720
 EXPECTED_SYMBOLS = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT")
