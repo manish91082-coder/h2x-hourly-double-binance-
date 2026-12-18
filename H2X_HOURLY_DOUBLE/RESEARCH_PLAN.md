@@ -1,5 +1,14 @@
 # H2X Research and Execution Plan
 
+## Current execution checkpoint — H2X-CP-0009 (18 December 2026)
+- Dedicated-repository CI: PASS, 15/15 deterministic tests.
+- Operational public-data smoke snapshot: PASS, 4/4 symbols, 60 closed 1m candles per symbol, persisted to GitHub.
+- Formal P1 observation window: NOT STARTED; it begins with the first successful scheduled hourly snapshot after this smoke run.
+- Formal target: 30 days / 720 expected hourly slots. Record every slot as SUCCESS, PARTIAL, FAILED or MISSED. Never silently omit a missed slot or convert a partial result into a success.
+- Micro-capital feasibility warning: all four watched pairs reported 5 USDT minimum notional in the first snapshot, equal to 50% of the 10 USDT reference equity. The proposed 0.25% risk ceiling equals 0.025 USDT. Trading remains blocked until fees, spread, slippage, tick/step-size and minimum-notional compatibility are proven together.
+- First snapshot is an operational smoke test and does not count as one of the formal 720 scheduled observations.
+
+
 ## P0 — Canonical mission and safe bootstrap
 Deliverables: continuity, state JSON, rules, math tests, hourly public-data collector and scheduled workflow.
 Exit gate: files committed; deterministic tests pass; first public snapshot is source-timestamped and validated.
