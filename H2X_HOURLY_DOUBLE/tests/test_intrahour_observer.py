@@ -109,6 +109,11 @@ class IntrahourObserverTests(unittest.TestCase):
             price = close_price
         features = calculate_features(candles, raw, spread_bps_observed=1.0)
         self.assertEqual(features["closed_1m_candles_used"], 60)
+        self.assertEqual(features["last_candle_open_time_ms"], first + 59 * 60_000)
+        self.assertGreater(features["last_candle_high"], 0)
+        self.assertGreater(features["last_candle_low"], 0)
+        self.assertGreater(features["atr14_usdt"], 0)
+        self.assertGreater(features["previous_20m_high"], 0)
         self.assertGreater(features["return_15m_pct"], 0)
         self.assertGreater(features["realized_volatility_60m_pct"], 0)
         self.assertGreater(features["last_minute_volume_ratio_vs_prior_20"], 1.0)

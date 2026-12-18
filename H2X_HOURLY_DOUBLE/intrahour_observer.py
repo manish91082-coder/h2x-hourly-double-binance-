@@ -183,6 +183,19 @@ def calculate_features(
     ema9 = _ema(closes, 9)
     ema21 = _ema(closes, 21)
     ema50 = _ema(closes, 50)
+
+    true_ranges = []
+    for index in range(len(candles) - 14, len(candles)):
+        current_candle = candles[index]
+        previous_close = closes[index - 1] if index > 0 else float(current_candle["open"])
+        high = float(current_candle["high"])
+        low = float(current_candle["low"])
+        true_ranges.append(max(high - low, abs(high - previous_close), abs(low - previous_close)))
+    atr14 = statistics.mean(true_ranges)
+    previous_20_high = max(float(item["high"]) for item in candles[-21:-1])
+    previous_20_low = min(float(item["low"]) for item in candles[-21:-1])
+    last_candle = candles[-1]
+    last_raw = raw_closed_rows[-1]
     if closes[-1] > ema9 > ema21:
         trend = "UP_TREND"
     elif closes[-1] < ema9 < ema21:
@@ -215,6 +228,19 @@ def calculate_features(
         "first_candle_open_time_ms": int(candles[0]["open_time_ms"]),
         "last_candle_close_time_ms": int(candles[-1]["close_time_ms"]),
         "last_closed_price": closes[-1],
+        "last_candle_open_time_ms": int(last_candle["open_time_ms"]),
+        "last_candle_close_time_ms": int(last_candle["close_time_ms"]),
+        "last_candle_open": float(last_candle["open"]),
+        "last_candle_high": float(last_candle["high"]),
+        "last_candle_low": float(last_candle["low"]),
+        "last_candle_close": float(last_candle["close"]),
+        "last_candle_base_volume": float(last_candle["base_volume"]),
+        "last_candle_quote_volume": float(last_candle["quote_volume"]),
+        "last_candle_taker_buy_base_volume": float(last_raw[9]),
+        "last_candle_taker_buy_quote_volume": float(last_raw[10]),
+        "atr14_usdt": atr14,
+        "previous_20m_high": previous_20_high,
+        "previous_20m_low": previous_20_low,
         "return_1m_pct": return_pct(1),
         "return_5m_pct": return_pct(5),
         "return_15m_pct": return_pct(15),
