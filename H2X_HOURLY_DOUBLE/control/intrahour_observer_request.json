@@ -1,0 +1,55 @@
+{
+  "request_id": "H2X-INTRAHOUR-ENGINE-SMOKE-20261218-01",
+  "requested_at_utc": "2026-12-18T05:54:00Z",
+  "purpose": "60-second production-path smoke test for the new continuous intrahour observer",
+  "trigger_source": "push",
+  "duration_seconds": 60,
+  "poll_interval_seconds": 5,
+  "expected_universe_max_symbols": 30,
+  "expected_core_symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT"
+  ],
+  "allowed_data": [
+    "Binance public Spot exchangeInfo",
+    "public 24h tickers",
+    "public best bid/ask bookTicker",
+    "public closed one-minute klines"
+  ],
+  "prohibited_data": [
+    "private account APIs",
+    "balances",
+    "positions",
+    "open orders",
+    "API keys",
+    "trading credentials"
+  ],
+  "prohibited_actions": [
+    "live orders",
+    "paper orders",
+    "margin",
+    "leverage",
+    "fund transfers"
+  ],
+  "expected_outputs": [
+    "H2X_HOURLY_DOUBLE/data/intrahour/YYYY-MM-DD/session_<id>.jsonl.gz",
+    "H2X_HOURLY_DOUBLE/data/intrahour/YYYY-MM-DD/session_<id>.json",
+    "H2X_HOURLY_DOUBLE/data/snapshots/YYYY-MM-DD.jsonl"
+  ],
+  "acceptance": {
+    "tests_pass": true,
+    "session_duration_seconds_at_least": 55,
+    "book_poll_cycles_at_least": 5,
+    "compressed_minute_records_present": true,
+    "core_symbols_data_valid": 4,
+    "post_persistence_quality_validator_pass": true,
+    "paper_strategy_active": false,
+    "paper_trades_executed": 0,
+    "live_trading_enabled": false,
+    "orders_placed": 0,
+    "private_account_access": false,
+    "formal_observation_ledger_not_started_by_push": true
+  }
+}
