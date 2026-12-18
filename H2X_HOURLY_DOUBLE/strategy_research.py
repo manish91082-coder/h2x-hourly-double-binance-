@@ -258,7 +258,7 @@ def simulate_cycle(
             return None
         raw_open = _num(row, "last_candle_open")
         atr14 = signal["atr14_usdt"]
-        spread = _num(row, "spread_mean_bps")
+        spread = signal["spread_mean_bps"]  # Pre-entry spread proxy.
         if raw_open is None or raw_open <= 0 or atr14 <= 0 or spread is None:
             rejected_entries.append({"symbol":symbol,"reason":"Missing/invalid next-candle execution data"})
             return None
@@ -341,17 +341,18 @@ def simulate_cycle(
         return position
 
     def check_exit(open_position: dict[str, Any], row: dict[str, Any]) -> tuple[float,str] | None:
+        raw_open = _num(row, "last_candle_open")
         high = _num(row, "last_candle_high")
         low = _num(row, "last_candle_low")
         close = _num(row, "last_candle_close")
-        if high is None or low is None or close is None:
+        if raw_open is None or raw_open <= 0 or high is None or low is None or close is None:
             return None
         open_position["bars_held"] += 1
         stop_hit = low <= open_position["stop_trigger"]
         target_hit = high >= open_position["target_trigger"]
         # Conservative intrabar rule: when both barriers touch, assume stop happened first.
         if stop_hit:
-            return open_position["stop_trigger"], "STOP"
+            return min(raw_open, open_position["stop_trigger"]), "STOP"
         if target_hit:
             return open_position["target_trigger"], "TARGET"
         if open_position["bars_held"] >= config.max_holding_bars:
