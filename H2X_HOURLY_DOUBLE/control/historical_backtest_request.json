@@ -1,7 +1,7 @@
 {
-  "request_id": "H2X-HISTORICAL-PIPELINE-SMOKE-20261218-01",
-  "requested_at_utc": "2026-12-18T06:58:30Z",
-  "purpose": "1-day four-core-symbol integration smoke for public Spot OHLCV acquisition, gzip artifact creation, chronological 60-minute multi-trade backtest, risk controls and report persistence",
+  "request_id": "H2X-HISTORICAL-PIPELINE-SMOKE-20261218-02",
+  "requested_at_utc": "2026-12-18T07:00:50Z",
+  "purpose": "Retry 1-day four-core-symbol historical collection after CI-verified initialization fix",
   "lookback_days": 1,
   "max_symbols": 4,
   "workers": 4,
