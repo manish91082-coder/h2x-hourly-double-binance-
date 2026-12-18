@@ -60,6 +60,13 @@ def _utc_timestamp_ms(value: str) -> int:
 
 
 def candidate_signal(row: dict[str, Any], config: StrategyConfig = StrategyConfig()) -> dict[str, Any] | None:
+    """Dispatch a registered research hypothesis; unknown identifiers fail closed."""
+    if config.strategy_id != "momentum_breakout_v1":
+        raise ValueError(f"Unregistered research strategy: {config.strategy_id}")
+    return momentum_breakout_signal(row, config)
+
+
+def momentum_breakout_signal(row: dict[str, Any], config: StrategyConfig) -> dict[str, Any] | None:
     """Return a descriptive, preregistered momentum-breakout candidate after bar close."""
     if row.get("status") != "DATA_VALID":
         return None
