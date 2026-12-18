@@ -89,6 +89,19 @@ class ObservationLedgerTests(unittest.TestCase):
         self.assertIsNone(ledger["formal_window_start_utc"])
         self.assertEqual(len(ledger["prestart_attempts"]), 1)
 
+    def test_intrahour_slot_uses_cycle_start_not_collection_end(self):
+        sample = snapshot("2026-12-18T07:22:05Z")
+        sample["intrahour_session"] = {
+            "session_start_utc": "2026-12-18T06:22:05Z",
+            "session_end_utc": "2026-12-18T07:22:05Z",
+            "duration_seconds_requested": 3600,
+            "duration_seconds_actual": 3602,
+        }
+        ledger, outcome = record_scheduled_observation(sample, empty_ledger(), "run-hour")
+        self.assertEqual(outcome, "FORMAL_WINDOW_STARTED")
+        self.assertEqual(ledger["slots"][0]["slot_utc"], "2026-12-18T06:00:00Z")
+        self.assertEqual(ledger["slots"][0]["cycle_start_utc"], "2026-12-18T06:22:05Z")
+
     def test_first_success_after_prestart_partial_starts_window(self):
         ledger, _ = record_scheduled_observation(
             snapshot("2026-12-18T06:17:00Z", status="PARTIAL", symbols_valid=3),

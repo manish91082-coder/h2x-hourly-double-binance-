@@ -63,10 +63,13 @@ def classify_snapshot(snapshot: dict[str, Any]) -> str:
 
 
 def _attempt_record(snapshot: dict[str, Any], run_id: str | None) -> dict[str, Any]:
-    slot = hour_floor(str(snapshot["collected_at_utc"]))
+    session = snapshot.get("intrahour_session")
+    cycle_start = session.get("session_start_utc") if isinstance(session, dict) else None
+    slot_anchor = cycle_start or snapshot["collected_at_utc"]
+    slot = hour_floor(str(slot_anchor))
     return {
         "slot_utc": slot.isoformat().replace("+00:00", "Z"),
-        "status": classify_snapshot(snapshot),
+        "cycle_start_utc": cycle_start,
         "collected_at_utc": snapshot["collected_at_utc"],
         "workflow_run_id": run_id,
         "snapshot_status": snapshot.get("snapshot_status"),
