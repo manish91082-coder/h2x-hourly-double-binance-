@@ -1,0 +1,23 @@
+{
+  "request_id": "H2X-FIRST-SNAPSHOT-20261218-01",
+  "requested_at_utc": "2026-12-18",
+  "purpose": "First dedicated-repository public market snapshot and persistence verification",
+  "allowed_scope": [
+    "Binance public Spot market-data endpoints",
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "60 closed one-minute candles per symbol"
+  ],
+  "prohibited_scope": [
+    "Private Binance account endpoints",
+    "API keys",
+    "Balance/positions",
+    "Order placement",
+    "Trade execution"
+  ],
+  "expected_output": "H2X_HOURLY_DOUBLE/data/snapshots/YYYY-MM-DD.jsonl",
+  "acceptance": "All four symbols DATA_VALID; 60 closed candles per symbol; valid UTC timestamps; no duplicate/gap; orders_placed=0; private_account_access=false",
+  "requested_by": "project owner through assistant execution"
+}
