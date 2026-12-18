@@ -181,7 +181,6 @@ def _metrics(cycles:list[dict[str,Any]],starting_equity:float)->dict[str,Any]:
         "starting_equity_usdt":starting_equity,
         "ending_equity_usdt":round(ending,8),
         "total_net_return_pct":round((ending/starting_equity-1)*100.0,6),
-        "max_hourly_miss_streak":max((int(x.get("max_hourly_miss_streak",0)) for x in cycles),default=0),
     }
 
 

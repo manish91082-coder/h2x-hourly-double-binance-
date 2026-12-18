@@ -1,7 +1,7 @@
 import unittest
 
 from H2X_HOURLY_DOUBLE.historical_data import aligned_cycle_end_ms, normalize_klines
-from H2X_HOURLY_DOUBLE.historical_backtest import build_feature_row
+from H2X_HOURLY_DOUBLE.historical_backtest import _metrics, build_feature_row
 
 
 class HistoricalDataTests(unittest.TestCase):
@@ -45,6 +45,18 @@ class HistoricalDataTests(unittest.TestCase):
         start=1_800_000_000_000
         with self.assertRaisesRegex(ValueError,"full coverage"):
             normalize_klines([self.make_kline(start)],start_time_ms=start,end_time_ms=start+120000,require_full_coverage=True)
+
+    def test_cycle_miss_streak_metric_counts_consecutive_non_hits(self):
+        cycles = [
+            {"status":"HIT","ending_realized_equity_usdt":20.0},
+            {"status":"MISSED","ending_realized_equity_usdt":19.8},
+            {"status":"MISSED_NO_QUALIFIED_TRADE","ending_realized_equity_usdt":19.8},
+            {"status":"HIT","ending_realized_equity_usdt":39.6},
+        ]
+        result = _metrics(cycles,10.0)
+        self.assertEqual(result["cycles_missed"],2)
+        self.assertEqual(result["max_consecutive_non_hit_cycles"],2)
+        self.assertEqual(result["max_consecutive_cycle_hits"],1)
 
     def test_feature_row_needs_sixty_candles(self):
         start=1_800_000_000_000
