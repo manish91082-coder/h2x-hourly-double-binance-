@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0013  
+**Checkpoint:** H2X-CP-0015  
 **Date:** 18 December 2026  
 **Cycle duration:** 60 minutes  
 **Response language:** Normal Hindi/Hinglish
@@ -58,7 +58,7 @@ The old multi-project repository `manish91082-coder/aists-btcusdt-research-runne
 
 ## 8. Strategy / capital feasibility
 - Paper cycle allows multiple sequential trades and enforces one open position at a time.
-- Risk ceilings: 0.25% cycle-start equity planned loss per trade; max position fraction 50%; daily loss 1%; drawdown 3%.
+- Risk ceilings: 0.25% current reconciled equity planned loss per trade (updated compounding model); max position fraction 50%; daily loss 1%; drawdown 3%.
 - No strategy is active. Current smoke cycle placeholder = NOT_EVALUATED.
 - Core pairs recently reported 5 USDT minimum notional, 50% of 10 USDT equity. Fee/spread/slippage/step-size compatibility remains unresolved; trade activation is blocked.
 - Historical backtest NOT STARTED; out-of-sample edge NOT ESTABLISHED; forward paper validation NOT STARTED; live trading DISABLED; no private account access or order placement.
@@ -81,3 +81,9 @@ Read this file and `MISSION_STATE.json` first. The objective is 2× within the e
 - 30-day/30-symbol run [50245022114](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50245022114) was in progress at last verification; historical download step active.
 - Bias: today's screened top-30 universe is applied retrospectively; point-in-time listings and historical eligibility are not rebuilt. Historical spread is not present in klines, so 2/5bps are assumptions.
 - Do not call this a profitable edge or out-of-sample validation.
+
+## CP-0015 verified recovery (supersedes older CI/status entries)
+- CI run 50352926872: 90/90 tests passed; compile passed. Fix commits 1fcfee9515148b5b83c9101ad4c9c662e82410f4 and 330971204cba58d2f0ddf5083569f6a2d500c3 corrected precision and CLI schema.
+- Post-CI public observer smoke requested in commit 5333cde4ca3e788c8896a0851b1bd633f2ddc07d; result pending verification. No scheduled session success inferred.
+- Prior reported 720-hour corrected replay: zero target hits, ending equity approximately 9.703 USDT; independently reverify artifact before using as final evidence.
+- Next: verify smoke and scheduled ledger, replay updated compounding model, compare preregistered strategy hypotheses using chronological holdout and realistic costs. Keep live trading disabled. No guaranteed returns; do not weaken risk controls to manufacture target hits.
