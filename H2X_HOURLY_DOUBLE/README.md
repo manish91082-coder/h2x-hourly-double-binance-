@@ -1,25 +1,39 @@
-# H2X: 10 USDT → 2× per completed UTC hour
+# H2X Research Mission — 10 USDT → 2× per completed UTC hour
 
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
-**Checkpoint:** H2X-CP-0007.
+**Checkpoint:** H2X-CP-0010.
 
-## Objective
-At every completed UTC hour, net realized/reconciled equity should reach at least 2.00× the reconciled equity at that hour's start, beginning from 10 USDT. Fees, spread, slippage and exit costs count. Unrealized profit does not. A missed hour is recorded as MISSED. This is an objective, not a guarantee.
+## Objective and boundaries
 
-## Operating boundary
-- Binance public Spot market-data research only.
-- No private-account API credentials, order placement or live trading.
-- Strategy edge NOT ESTABLISHED; backtest, out-of-sample and paper validation remain pending.
-- No forced entries, Martingale, averaging down, borrowing, margin or leverage.
-- Safety and data validity take precedence over the target.
+At each completed UTC hour, the objective is at least 2.00× net realized/reconciled equity from that hour's reconciled starting equity, beginning with a 10 USDT reference. This is not a guaranteed return.
 
-## Contents
-`CONTINUITY.md` is the canonical handoff; `MISSION_STATE.json` is the machine-readable state; `OPERATING_RULES.md` contains controls; `RESEARCH_PLAN.md` contains the evidence plan; `collect_market_snapshot.py` collects public data; `math_engine.py` contains deterministic target math; `tests/` contains offline tests; `execution_logs/` preserves dated evidence.
+Public Binance Spot market-data research only. No private account credentials, order placement or live trading. No forced entries, Martingale, averaging down, borrowing, margin or leverage.
 
-## Validate locally
+## Current evidence
+
+- Dedicated CI run [50230593776 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230593776): 24/24 tests PASS, compile PASS.
+- Two operational smoke snapshots collected and persisted to `data/snapshots/2026-12-18.jsonl`.
+- Live post-persistence validator passed in run [50230662636](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636).
+- Formal 30-day / 720-slot scheduled observation has not started. Both manual smoke snapshots are excluded from the formal count.
+- Four watched pairs reported 5 USDT minimum notional, 50% of 10 USDT initial reference equity. Trading is blocked pending complete fees/spread/slippage/quantity-filter compatibility analysis.
+- Backtest NOT STARTED; out-of-sample edge NOT ESTABLISHED; paper validation NOT STARTED.
+
+## Files
+
+- `CONTINUITY.md`: execution handoff and current truth.
+- `MISSION_STATE.json`: machine-readable state.
+- `OPERATING_RULES.md`: risk and deployment controls.
+- `RESEARCH_PLAN.md`: evidence gates.
+- `collect_market_snapshot.py`: public market collector.
+- `validate_market_snapshot.py`: fail-closed quality gate.
+- `math_engine.py`: target and risk-budget calculations.
+- `tests/`: deterministic offline tests.
+- `execution_logs/`: immutable evidence logs.
+
+## Validation
+
 ```bash
 python -m compileall -q H2X_HOURLY_DOUBLE
 python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
+python H2X_HOURLY_DOUBLE/validate_market_snapshot.py
 ```
-
-The first successful scheduled run will create `data/snapshots/`. Snapshots are observation data, not trade signals.

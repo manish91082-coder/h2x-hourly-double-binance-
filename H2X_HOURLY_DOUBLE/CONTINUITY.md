@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0009  
+**Checkpoint:** H2X-CP-0010  
 **Date:** 18 December 2026  
 **Mission boundary:** UTC  
 **Response language:** Normal Hindi / Hinglish
@@ -27,8 +27,10 @@ Only H2X mission/state/risk documentation, public-data collector, target math, t
 - Run: [50226699735 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226699735).
 - Commit tested: `de5153004bcf56638d337efaf8d6eee4e0b957b0`.
 - Python 3.12 compile check: PASS.
-- H2X deterministic tests: **15/15 PASS**.
-- This confirms code compilation and unit tests only. It does not establish trading profitability.
+- Initial H2X deterministic tests: 15/15 PASS.
+- Latest quality-gate CI: [50230593776 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230593776), Python 3.12 compile PASS, **24/24 tests PASS**.
+- New validator tests cover partial/missing/duplicate symbols, 60-candle continuity, timestamp grid, private-account flags and nonzero orders.
+- CI verifies software checks only; it does not establish trading profitability.
 
 ## 6. Public market observation workflow
 - Workflow: `.github/workflows/h2x-hourly-market-watch.yml`.
@@ -37,7 +39,13 @@ Only H2X mission/state/risk documentation, public-data collector, target math, t
 - Data scope: public Binance Spot endpoints for BTCUSDT, ETHUSDT, BNBUSDT and SOLUSDT.
 - Expected output: append-only daily JSONL under `H2X_HOURLY_DOUBLE/data/snapshots/`.
 - No private API, account balance, order placement or live trading.
-- First dedicated-repository snapshot: PENDING.
+- Two manual smoke snapshots were successfully collected and persisted.
+- First: [run 50230261517 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230261517).
+- Second with live post-persistence validator: [run 50230662636 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636).
+- JSONL contains 2 records. Latest snapshot DATA_VALID, 4/4 symbols, 60 closed candles each; validator reported PASS and 6,717 ms collection/server-time drift.
+- Validator: `H2X_HOURLY_DOUBLE/validate_market_snapshot.py`; test module: `tests/test_snapshot_quality.py`.
+- Formal 30-day / 720-slot P1 observation: NOT STARTED; both manual smoke runs are excluded from formal count.
+- Both snapshots reported 5 USDT minimum notional per pair, 50% of 10 USDT initial reference capital.
 
 ## 7. Research truth
 - Historical strategy backtest: NOT STARTED.
@@ -48,11 +56,11 @@ Only H2X mission/state/risk documentation, public-data collector, target math, t
 - Private account access/order placement/live trading: DISABLED.
 
 ## 8. Next gates
-1. Verify the market-watch workflow is active in GitHub Actions.
-2. Verify first scheduled/manual snapshot schema, source timestamp, symbol coverage and JSONL persistence.
-3. Build a minimum 30-day observation series and explicitly report missed/partial runs.
-4. Only then begin pre-registered backtest hypotheses and cost-aware simulation.
-5. No paper/live trading until the evidence and authorization gates in `RESEARCH_PLAN.md` and `OPERATING_RULES.md` pass.
+1. Begin formal P1 observation at the first successful scheduled run; target 30 days / 720 hourly slots.
+2. Reconcile every expected slot as SUCCESS, PARTIAL, FAILED or MISSED. Partial records must remain persisted but fail the clean quality gate.
+3. Complete 10 USDT capital feasibility research: minimum notional, fees, spread, slippage, tick/step-size and 0.25% risk-budget compatibility.
+4. Only after data and sizing feasibility gates, begin pre-registered cost-aware backtests.
+5. No paper/live trading until evidence and authorization gates in `RESEARCH_PLAN.md` and `OPERATING_RULES.md` pass.
 
 ## 9. No-drift handoff
 Every new session must read this file and `MISSION_STATE.json` first. Never infer completion from a workflow being active, a green badge or a market snapshot. Record each gate with evidence. Safety overrides the target; if controls make trading impossible, record NO TRADE / MISSED rather than relaxing controls.

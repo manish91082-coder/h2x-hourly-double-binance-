@@ -1,12 +1,13 @@
 # H2X Research and Execution Plan
 
-## Current execution checkpoint — H2X-CP-0009 (18 December 2026)
-- Dedicated-repository CI: PASS, 15/15 deterministic tests.
-- Operational public-data smoke snapshot: PASS, 4/4 symbols, 60 closed 1m candles per symbol, persisted to GitHub.
-- Formal P1 observation window: NOT STARTED; it begins with the first successful scheduled hourly snapshot after this smoke run.
-- Formal target: 30 days / 720 expected hourly slots. Record every slot as SUCCESS, PARTIAL, FAILED or MISSED. Never silently omit a missed slot or convert a partial result into a success.
+## Current execution checkpoint — H2X-CP-0010 (18 December 2026)
+- Dedicated-repository CI: PASS, Python 3.12 compile and 24/24 deterministic tests.
+- Two operational public-data smoke snapshots: PASS, 4/4 symbols and 60 closed 1m candles per symbol, persisted to GitHub.
+- New post-persistence validator: PASS in live hosted workflow run 50230662636; partial/stale/malformed snapshots fail the data-quality step after persistence.
+- Formal P1 observation window: NOT STARTED; it begins with the first successful scheduled hourly run. Manual smoke runs do not count.
+- Formal target: 30 days / 720 expected hourly slots. Reconcile each slot as SUCCESS, PARTIAL, FAILED or MISSED; never omit missed runs or convert partial data into success.
 - Micro-capital feasibility warning: all four watched pairs reported 5 USDT minimum notional in the first snapshot, equal to 50% of the 10 USDT reference equity. The proposed 0.25% risk ceiling equals 0.025 USDT. Trading remains blocked until fees, spread, slippage, tick/step-size and minimum-notional compatibility are proven together.
-- First snapshot is an operational smoke test and does not count as one of the formal 720 scheduled observations.
+- Both smoke snapshots are operational tests and do not count as any of the formal 720 scheduled observations.
 
 
 ## P0 — Canonical mission and safe bootstrap

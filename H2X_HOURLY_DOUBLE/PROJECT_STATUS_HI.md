@@ -1,8 +1,8 @@
 # H2X Project Status — Hindi/Hinglish
 
-**Checkpoint:** H2X-CP-0009 | **Date:** 18 December 2026  
+**Checkpoint:** H2X-CP-0010 | **Date:** 18 December 2026  
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
-**State:** Dedicated migration complete; H2X CI passed; hourly public-data workflow configured.
+**State:** Dedicated migration complete; CI and live snapshot quality gate passed; formal observation window pending.
 
 ## Mission lock
 10 USDT se start karke har completed UTC hour mein us hour ke start ki reconciled equity ka **2.00× net realized target**. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. Yeh objective hai, guaranteed market return nahi.
@@ -12,15 +12,16 @@
 - H2X-only docs, state, collector, math engine, tests aur execution logs migrated.
 - CI run [50226699735](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226699735): **SUCCESS**.
 - Python 3.12 compilation: PASS.
-- H2X deterministic tests: **15/15 PASS**.
+- Latest CI run [50230593776](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230593776): **24/24 tests PASS**, Python 3.12 compile PASS.
 - CI snapshot data commits par trigger nahi hota; code/docs/workflow changes par trigger hota hai.
 
 ## Market observation
 - H2X hourly public-data workflow configured: cron `17 * * * *` UTC plus manual dispatch.
 - Workflow sirf public Spot data collect karega: BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT.
-- First operational snapshot: **DATA_VALID**, run [50230261517](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230261517), four symbols valid, 60 closed candles each, JSONL successfully committed.
-- Formal 30-day observation window: not yet started; next successful scheduled run will open it.
-- All four pairs currently report 5 USDT minimum notional, 50% of 10 USDT reference capital. Trading remains blocked pending precise cost/filter sizing audit.
+- Two operational smoke snapshots: both **DATA_VALID**, four symbols valid and 60 closed candles each; JSONL has 2 records.
+- Live post-persistence validator run [50230662636](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636): **PASS**. Snapshot-quality validator is now part of the observer workflow.
+- Formal 30-day observation window: NOT STARTED; manual smoke snapshots count as 0/720 formal slots.
+- All four pairs report 5 USDT minimum notional, 50% of 10 USDT reference capital. Trading remains blocked pending fee/spread/slippage/step-size feasibility audit.
 - Snapshot data trade signal nahi hai; private account/order APIs use nahi honge.
 
 ## Old repository freeze
@@ -39,7 +40,7 @@
 - No forced entry, Martingale, averaging down, borrowing, margin or leverage.
 
 ## Next gates
-1. Market-watch workflow active-state verify.
-2. First snapshot ka timestamp, data schema, symbol coverage aur persistence audit.
-3. Minimum 30-day observation series.
-4. Pre-registered cost-aware backtests and out-of-sample evaluation.
+1. First successful scheduled run se formal P1 observation start karo, target 30 days / 720 slots.
+2. SUCCESS, PARTIAL, FAILED aur MISSED hourly slots ka permanent ledger maintain karo.
+3. 10 USDT capital ke against exchange min-notional, fees, spread, tick/step aur risk-budget feasibility audit karo.
+4. Data aur sizing gates pass hone ke baad pre-registered cost-aware backtests aur out-of-sample evaluation.

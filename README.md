@@ -1,32 +1,33 @@
 # H2X: 10 USDT → 2× per completed UTC hour
 
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
-**Operating mode:** Research-only, public market data.  
-**Mission checkpoint:** H2X-CP-0008.
+**Current checkpoint:** H2X-CP-0010 | 18 December 2026.
 
 ## Locked objective
 
-Initial reference capital: **10 USDT**. The mission objective is at least **2.00× net realized/reconciled equity at the close of every completed UTC hour**, measured from that hour's reconciled starting equity. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT.
+Initial reference capital: **10 USDT**. At every completed UTC hour, the objective is at least **2.00× net realized/reconciled equity** versus that hour's reconciled starting equity. Reference ladder: 10 → 20 → 40 → 80 → 160 → 320 USDT. Fees, spread, slippage and exit costs count; unrealized P&L does not.
 
-This is an unusually aggressive research objective, not a forecast or guarantee. Missed hours are recorded as MISSED. Unrealized P&L does not count. Fees, spread, slippage and exit costs count.
+This is a research objective, not a forecast or guarantee. A missed hour remains MISSED. Safety rules take precedence over the target.
 
-## Current engineering status
+## Verified engineering status
 
-- Dedicated repository migration completed for H2X-only material.
-- Dedicated CI: **PASS**, Python 3.12 compile check and **15/15 tests** in [run 50226699735](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50226699735).
-- H2X hourly public-data workflow is configured separately from CI, scheduled at minute 17 UTC, and manual dispatch is available.
-- Binance public Spot market-data endpoints only; no private-account credentials, no order placement, no live trading.
-- Historical strategy backtest, out-of-sample validation and forward paper validation are not complete. A profitable edge has **not** been established.
-- The old multi-project repository remains frozen: 14/14 workflow trigger blocks paused at last verification.
+- Dedicated-repository CI: **24/24 tests PASS**, Python 3.12 compile PASS, run [50230593776](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230593776).
+- Two operational public-data smoke snapshots persisted successfully, 4/4 watchlist symbols valid and 60 closed one-minute candles each.
+- Post-persistence quality gate verified live: [run 50230662636 SUCCESS](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230662636).
+- Latest data: [2026-12-18.jsonl](H2X_HOURLY_DOUBLE/data/snapshots/2026-12-18.jsonl), currently two smoke records.
+- Formal 30-day / 720-slot scheduled observation window: **NOT STARTED**. The manual smoke records are excluded.
+- Each watched pair reported 5 USDT minimum notional in both snapshots, equal to 50% of the 10 USDT reference capital. Trading feasibility is blocked pending full cost/filter sizing research.
+- Historical backtest NOT STARTED; out-of-sample edge NOT ESTABLISHED; forward paper validation NOT STARTED; live trading DISABLED.
 
-## Repository map
+## Core project files
 
 - [Mission continuity](H2X_HOURLY_DOUBLE/CONTINUITY.md)
 - [Machine-readable state](H2X_HOURLY_DOUBLE/MISSION_STATE.json)
 - [Hindi/Hinglish status](H2X_HOURLY_DOUBLE/PROJECT_STATUS_HI.md)
 - [Operating rules](H2X_HOURLY_DOUBLE/OPERATING_RULES.md)
 - [Research plan](H2X_HOURLY_DOUBLE/RESEARCH_PLAN.md)
-- [Market-data collector](H2X_HOURLY_DOUBLE/collect_market_snapshot.py)
+- [Public market collector](H2X_HOURLY_DOUBLE/collect_market_snapshot.py)
+- [Snapshot quality validator](H2X_HOURLY_DOUBLE/validate_market_snapshot.py)
 - [Deterministic target math](H2X_HOURLY_DOUBLE/math_engine.py)
 - [Execution logs](H2X_HOURLY_DOUBLE/execution_logs/)
 
@@ -35,16 +36,11 @@ This is an unusually aggressive research objective, not a forecast or guarantee.
 ```bash
 python -m compileall -q H2X_HOURLY_DOUBLE
 python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
+python H2X_HOURLY_DOUBLE/validate_market_snapshot.py
 ```
 
-Collect one public snapshot with:
+## Automation boundaries
 
-```bash
-python H2X_HOURLY_DOUBLE/collect_market_snapshot.py
-```
+Only H2X deterministic CI and the H2X public-data observer are configured. The hourly observer runs at minute 17 UTC, subject to GitHub scheduling delays, and supports manual dispatch plus an audited request-file trigger. It uses public Binance Spot endpoints only. No private account keys, account balances, order placement or live trading.
 
-The collector appends JSONL under `H2X_HOURLY_DOUBLE/data/snapshots/`. Output is not a trade signal and cannot place orders.
-
-## Workflow isolation
-
-Only H2X deterministic CI and the H2X public-data observer run here. Data snapshot commits are excluded from the CI path filter to avoid rerunning the full test suite on every hourly JSONL append. No old revenue mission, Dual AI Studio, HD-03/HD-04, Supabase history research or unrelated workflow is included. Safety rules take precedence over the hourly target.
+Partial snapshot records are preserved for audit, but the post-persistence validator marks them as a failed data-quality run. Only a fully valid four-symbol record passes.
