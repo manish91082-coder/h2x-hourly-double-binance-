@@ -1,6 +1,6 @@
 # H2X Project Status — Hindi/Hinglish
 
-**Checkpoint:** H2X-CP-0008 | **Date:** 18 December 2026  
+**Checkpoint:** H2X-CP-0009 | **Date:** 18 December 2026  
 **Canonical repository:** `manish91082-coder/h2x-hourly-double-binance-`  
 **State:** Dedicated migration complete; H2X CI passed; hourly public-data workflow configured.
 
@@ -18,7 +18,9 @@
 ## Market observation
 - H2X hourly public-data workflow configured: cron `17 * * * *` UTC plus manual dispatch.
 - Workflow sirf public Spot data collect karega: BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT.
-- First snapshot: PENDING.
+- First operational snapshot: **DATA_VALID**, run [50230261517](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50230261517), four symbols valid, 60 closed candles each, JSONL successfully committed.
+- Formal 30-day observation window: not yet started; next successful scheduled run will open it.
+- All four pairs currently report 5 USDT minimum notional, 50% of 10 USDT reference capital. Trading remains blocked pending precise cost/filter sizing audit.
 - Snapshot data trade signal nahi hai; private account/order APIs use nahi honge.
 
 ## Old repository freeze
