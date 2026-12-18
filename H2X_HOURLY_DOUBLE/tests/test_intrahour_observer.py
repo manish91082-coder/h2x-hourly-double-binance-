@@ -6,19 +6,22 @@ from H2X_HOURLY_DOUBLE.intrahour_observer import (
 )
 
 
-def meta(symbol, base, quote="USDT", status="TRADING", spot=True, min_notional="5"):
+def meta(symbol, base, quote="USDT", status="TRADING", spot=True, min_notional="5", min_qty="0.0001"):
     return {
         "symbol": symbol,
         "baseAsset": base,
         "quoteAsset": quote,
         "status": status,
         "isSpotTradingAllowed": spot,
-        "filters": [{"filterType": "NOTIONAL", "minNotional": min_notional}],
+        "filters": [
+            {"filterType": "NOTIONAL", "minNotional": min_notional},
+            {"filterType": "LOT_SIZE", "minQty": min_qty, "stepSize": min_qty},
+        ],
     }
 
 
-def ticker(symbol, volume):
-    return {"symbol": symbol, "quoteVolume": str(volume)}
+def ticker(symbol, volume, price="10"):
+    return {"symbol": symbol, "quoteVolume": str(volume), "lastPrice": str(price)}
 
 
 class IntrahourObserverTests(unittest.TestCase):
@@ -30,9 +33,16 @@ class IntrahourObserverTests(unittest.TestCase):
             meta("SOLUSDT", "SOL"),
             meta("XRPUSDT", "XRP"),
             meta("USDCUSDT", "USDC"),
+            meta("RLUSDUSDT", "RLUSD"),
+            meta("RWUSDUSDT", "RWUSD"),
+            meta("UUSDT", "U"),
+            meta("NVDABUSDT", "NVDAB"),
+            meta("SOXLBUSDT", "SOXLB"),
+            meta("SNDKBUSDT", "SNDKB"),
             meta("FAKEUSDT", "FAKE", status="HALT"),
             meta("HIGHMINUSDT", "HIGHMIN", min_notional="25"),
             meta("NOUSDT", "NO", quote="BTC"),
+            meta("STEPFLOORUSDT", "STEPFLOOR", min_qty="2"),
         ]
         tickers = [
             ticker("BTCUSDT", 1_000_000_000),
@@ -41,8 +51,15 @@ class IntrahourObserverTests(unittest.TestCase):
             ticker("SOLUSDT", 100_000_000),
             ticker("XRPUSDT", 10_000_000),
             ticker("USDCUSDT", 900_000_000),
+            ticker("RLUSDUSDT", 900_000_000),
+            ticker("RWUSDUSDT", 900_000_000),
+            ticker("UUSDT", 900_000_000),
+            ticker("NVDABUSDT", 900_000_000),
+            ticker("SOXLBUSDT", 900_000_000),
+            ticker("SNDKBUSDT", 900_000_000),
             ticker("FAKEUSDT", 900_000_000),
             ticker("HIGHMINUSDT", 900_000_000),
+            ticker("STEPFLOORUSDT", 900_000_000, price="10"),
         ]
         selected = select_universe(
             {"symbols": symbols}, tickers, max_symbols=5, min_quote_volume_usdt=1_000_000
@@ -50,9 +67,10 @@ class IntrahourObserverTests(unittest.TestCase):
         names = [x["symbol"] for x in selected]
         self.assertEqual(names[:4], ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"])
         self.assertEqual(names[4], "XRPUSDT")
-        self.assertNotIn("USDCUSDT", names)
-        self.assertNotIn("FAKEUSDT", names)
-        self.assertNotIn("HIGHMINUSDT", names)
+        for excluded in ("USDCUSDT", "RLUSDUSDT", "RWUSDUSDT", "UUSDT",
+                         "NVDABUSDT", "SOXLBUSDT", "SNDKBUSDT", "FAKEUSDT",
+                         "HIGHMINUSDT", "STEPFLOORUSDT"):
+            self.assertNotIn(excluded, names)
 
     def test_universe_fails_if_core_pair_not_eligible(self):
         with self.assertRaisesRegex(ValueError, "Core watchlist"):

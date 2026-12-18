@@ -27,7 +27,9 @@ CORE_SYMBOLS = ("BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT")
 STABLE_BASES = {
     "USDC", "FDUSD", "TUSD", "USDP", "DAI", "BUSD", "USDE", "USD1",
     "USDS", "USDD", "EUR", "AEUR", "EURI", "UST", "USTC", "PYUSD",
+    "RLUSD", "RWUSD", "U",
 }
+TOKENIZED_EQUITY_BASES = {"NVDAB", "SOXLB", "SOXSB", "SNDKB"}
 LEVERAGED_SUFFIXES = ("UP", "DOWN", "BULL", "BEAR", "2L", "2S", "3L", "3S", "5L", "5S")
 MAX_UNIVERSE = 30
 MIN_24H_QUOTE_VOLUME_USDT = 1_000_000.0
@@ -42,6 +44,46 @@ def _min_notional(meta: dict[str, Any]) -> float | None:
             if value is not None:
                 return float(value)
     return None
+
+
+def _effective_minimum_notional(meta: dict[str, Any], ticker: dict[str, Any]) -> float | None:
+    """Combine exchange notional floor with quantity-step minimum at current price."""
+    price = float(ticker.get("lastPrice", 0.0) or 0.0)
+    if not math.isfinite(price) or price <= 0:
+        return None
+    requirements: list[float] = []
+    notional_floor = _min_notional(meta)
+    if notional_floor is not None:
+        requirements.append(notional_floor)
+    for item in meta.get("filters", []):
+        if item.get("filterType") in ("LOT_SIZE", "MARKET_LOT_SIZE"):
+            min_qty = float(item.get("minQty", 0.0) or 0.0)
+            if min_qty > 0:
+                requirements.append(min_qty * price)
+    return max(requirements) if requirements else None
+
+
+def _market_context(features: dict[str, Any], spread_mean_bps: float | None) -> str:
+    """Apply spread/liquidity conditions to descriptive context labels, never a trade signal."""
+    if spread_mean_bps is None or not math.isfinite(spread_mean_bps) or spread_mean_bps > 5.0:
+        return "NO_CLEAR_CONTEXT"
+    trend = features.get("trend_context")
+    if (
+        trend == "UP_TREND"
+        and float(features.get("return_5m_pct", 0.0)) > 0
+        and float(features.get("return_15m_pct", 0.0)) > 0
+        and float(features.get("taker_buy_share_60m", 0.0)) >= 0.52
+        and float(features.get("last_minute_volume_ratio_vs_prior_20") or 0.0) >= 1.2
+    ):
+        return "MOMENTUM_LONG_CONTEXT"
+    if (
+        trend == "DOWN_TREND"
+        and float(features.get("return_5m_pct", 0.0)) < 0
+        and float(features.get("return_15m_pct", 0.0)) < 0
+        and float(features.get("taker_buy_share_60m", 1.0)) <= 0.48
+    ):
+        return "DOWNTREND_CONTEXT"
+    return "NO_CLEAR_CONTEXT"
 
 
 def select_universe(
@@ -69,16 +111,19 @@ def select_universe(
             and meta.get("status") == "TRADING"
             and meta.get("isSpotTradingAllowed") is True
             and base not in STABLE_BASES
+            and base not in TOKENIZED_EQUITY_BASES
+            and not (base.endswith("B") and base != "BNB")
             and not any(base.endswith(suffix) for suffix in LEVERAGED_SUFFIXES)
         ):
             continue
-        minimum = _min_notional(meta)
-        if minimum is None or minimum > max_min_notional_usdt:
-            continue
         ticker = ticker_by_symbol.get(symbol, {})
         quote_volume = float(ticker.get("quoteVolume", 0.0) or 0.0)
+        minimum = _effective_minimum_notional(meta, ticker)
+        if minimum is None or minimum > max_min_notional_usdt:
+            continue
         row = dict(meta)
         row["minimum_notional_usdt"] = minimum
+        row["effective_minimum_notional_usdt"] = minimum
         row["quote_volume_24h_usdt"] = quote_volume
         eligible.append(row)
 
@@ -205,7 +250,8 @@ def _fetch_symbol_features(symbol: str, server_time_ms: int) -> dict[str, Any]:
         if isinstance(row, list) and len(row) >= 11 and int(row[6]) < server_time_ms
     }
     used_rows = [closed_by_open[int(item["open_time_ms"])] for item in candles]
-    features = calculate_features(candles, used_rows, spread_bps_observed=0.0)
+    # Actual spread is supplied later from the independently polled order book.
+    features = calculate_features(candles, used_rows, spread_bps_observed=1e6)
     return features
 
 
@@ -316,10 +362,8 @@ def run_session(
     if trigger_source not in ("schedule", "workflow_dispatch", "push", "local"):
         raise ValueError("unsupported trigger_source")
 
-    session_start = datetime.now(timezone.utc)
-    start_monotonic = time.monotonic()
-    deadline = start_monotonic + duration_seconds
-    session_id = run_id or (session_start.strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8])
+    initialization_started = datetime.now(timezone.utc)
+    session_id = run_id or (initialization_started.strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8])
 
     exchange_info = request_json("/api/v3/exchangeInfo")
     tickers = request_json("/api/v3/ticker/24hr")
@@ -328,6 +372,7 @@ def run_session(
     universe = select_universe(exchange_info, tickers)
     symbols = [row["symbol"] for row in universe]
     metadata = {row["symbol"]: row for row in universe}
+
     book_acc = _reset_book_accumulators(symbols)
     feature_cache: dict[str, dict[str, Any]] = {}
     data_errors: dict[str, str] = {}
@@ -335,13 +380,11 @@ def run_session(
     total_book_poll_cycles = 0
     successful_book_poll_cycles = 0
     feature_refreshes = 0
-    next_feature_refresh = start_monotonic
 
     def refresh_features() -> tuple[int, datetime]:
         nonlocal feature_refreshes
         server = request_json("/api/v3/time")
         server_ms = int(server["serverTime"])
-        refreshed_at = datetime.now(timezone.utc)
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
             futures = {
                 pool.submit(_fetch_symbol_features, symbol, server_ms): symbol
@@ -355,95 +398,105 @@ def run_session(
                 except Exception as exc:
                     data_errors[symbol] = f"{type(exc).__name__}: {exc}"[:500]
         feature_refreshes += 1
-        return server_ms, refreshed_at
+        return server_ms, datetime.now(timezone.utc)
+
+    def append_feature_records(sampled_at: datetime) -> None:
+        for symbol in symbols:
+            feature = feature_cache.get(symbol)
+            acc_summary = _book_summary(book_acc[symbol])
+            if feature is None:
+                records.append({
+                    "session_id": session_id,
+                    "sampled_at_utc": sampled_at.isoformat(),
+                    "symbol": symbol,
+                    "status": "DATA_REJECTED",
+                    "error": data_errors.get(symbol, "feature data unavailable"),
+                    **acc_summary,
+                })
+            else:
+                avg_spread = acc_summary["spread_mean_bps"]
+                feature_row = dict(feature)
+                feature_row["spread_bps_observed"] = avg_spread
+                feature_row["market_context"] = _market_context(feature_row, avg_spread)
+                records.append({
+                    "session_id": session_id,
+                    "sampled_at_utc": sampled_at.isoformat(),
+                    "symbol": symbol,
+                    "status": "DATA_VALID",
+                    "quote_volume_24h_usdt": metadata[symbol]["quote_volume_24h_usdt"],
+                    "minimum_notional_usdt": metadata[symbol]["minimum_notional_usdt"],
+                    **acc_summary,
+                    **feature_row,
+                })
+            book_acc[symbol] = _empty_book_accumulator()
+
+    # Warm up data and order-book polling before the 60-minute capital clock starts.
+    initial_books = _fetch_book_tickers(symbols)
+    total_book_poll_cycles += 1
+    if initial_books:
+        successful_book_poll_cycles += 1
+    for symbol, book in initial_books.items():
+        if symbol in book_acc:
+            try:
+                _update_book_accumulator(book_acc[symbol], book)
+            except Exception as exc:
+                data_errors[f"{symbol}:book"] = f"{type(exc).__name__}: {exc}"[:300]
 
     last_server_time_ms, last_feature_at = refresh_features()
+    session_start = datetime.now(timezone.utc)
+    start_monotonic = time.monotonic()
+    deadline = start_monotonic + duration_seconds
+    append_feature_records(session_start)
 
-    while time.monotonic() < deadline:
-        total_book_poll_cycles += 1
-        try:
-            books = _fetch_book_tickers(symbols)
-            if books:
-                successful_book_poll_cycles += 1
-            for symbol in symbols:
-                book = books.get(symbol)
-                if book:
-                    try:
-                        _update_book_accumulator(book_acc[symbol], book)
-                    except Exception as exc:
-                        data_errors[f"{symbol}:book"] = f"{type(exc).__name__}: {exc}"[:300]
-        except Exception as exc:
-            data_errors["book_ticker_batch"] = f"{type(exc).__name__}: {exc}"[:500]
+    next_book_poll = start_monotonic + poll_interval_seconds
+    next_feature_refresh = start_monotonic + 60.0
 
-        now_monotonic = time.monotonic()
-        if now_monotonic >= next_feature_refresh:
+    while True:
+        now = time.monotonic()
+        if now >= deadline:
+            break
+
+        if now >= next_book_poll:
+            total_book_poll_cycles += 1
+            try:
+                books = _fetch_book_tickers(symbols)
+                if books:
+                    successful_book_poll_cycles += 1
+                for symbol, book in books.items():
+                    if symbol in book_acc:
+                        try:
+                            _update_book_accumulator(book_acc[symbol], book)
+                        except Exception as exc:
+                            data_errors[f"{symbol}:book"] = f"{type(exc).__name__}: {exc}"[:300]
+            except Exception as exc:
+                data_errors["book_ticker_batch"] = f"{type(exc).__name__}: {exc}"[:500]
+
+            now_after_poll = time.monotonic()
+            next_book_poll += poll_interval_seconds
+            while next_book_poll <= now_after_poll:
+                next_book_poll += poll_interval_seconds
+
+        now = time.monotonic()
+        if now >= next_feature_refresh and now < deadline:
             last_server_time_ms, last_feature_at = refresh_features()
-            for symbol in symbols:
-                feature = feature_cache.get(symbol)
-                acc_summary = _book_summary(book_acc[symbol])
-                if feature is None:
-                    records.append({
-                        "session_id": session_id,
-                        "sampled_at_utc": last_feature_at.isoformat(),
-                        "symbol": symbol,
-                        "status": "DATA_REJECTED",
-                        "error": data_errors.get(symbol, "feature data unavailable"),
-                        **acc_summary,
-                    })
-                else:
-                    avg_spread = acc_summary["spread_mean_bps"]
-                    feature_with_context = dict(feature)
-                    feature_with_context["market_context"] = (
-                        "NO_CLEAR_CONTEXT" if avg_spread is None
-                        else feature["market_context"]
-                    )
-                    records.append({
-                        "session_id": session_id,
-                        "sampled_at_utc": last_feature_at.isoformat(),
-                        "symbol": symbol,
-                        "status": "DATA_VALID",
-                        "quote_volume_24h_usdt": metadata[symbol]["quote_volume_24h_usdt"],
-                        "minimum_notional_usdt": metadata[symbol]["minimum_notional_usdt"],
-                        **acc_summary,
-                        **feature_with_context,
-                    })
-                book_acc[symbol] = _empty_book_accumulator()
+            append_feature_records(last_feature_at)
             next_feature_refresh += 60.0
-            while next_feature_refresh <= now_monotonic:
+            while next_feature_refresh <= time.monotonic():
                 next_feature_refresh += 60.0
 
-        remaining = deadline - time.monotonic()
-        if remaining > 0:
-            time.sleep(min(poll_interval_seconds, remaining))
+        next_wakeup = min(deadline, next_book_poll, next_feature_refresh)
+        sleep_for = next_wakeup - time.monotonic()
+        if sleep_for > 0:
+            time.sleep(sleep_for)
 
-    # Final feature refresh at the session boundary captures the completed 60-minute window.
+    # Final refresh captures the completed 60-minute boundary; it is not an order signal.
     last_server_time_ms, last_feature_at = refresh_features()
-    for symbol in symbols:
-        feature = feature_cache.get(symbol)
-        acc_summary = _book_summary(book_acc[symbol])
-        if feature is None:
-            records.append({
-                "session_id": session_id,
-                "sampled_at_utc": last_feature_at.isoformat(),
-                "symbol": symbol,
-                "status": "DATA_REJECTED",
-                "error": data_errors.get(symbol, "feature data unavailable"),
-                **acc_summary,
-            })
-        else:
-            records.append({
-                "session_id": session_id,
-                "sampled_at_utc": last_feature_at.isoformat(),
-                "symbol": symbol,
-                "status": "DATA_VALID",
-                "quote_volume_24h_usdt": metadata[symbol]["quote_volume_24h_usdt"],
-                "minimum_notional_usdt": metadata[symbol]["minimum_notional_usdt"],
-                **acc_summary,
-                **feature,
-            })
+    append_feature_records(last_feature_at)
     session_end = datetime.now(timezone.utc)
     actual_duration = time.monotonic() - start_monotonic
 
+    expected_book_cycles = math.floor(duration_seconds / poll_interval_seconds) + 1
+    missed_book_cycles = max(0, expected_book_cycles - total_book_poll_cycles)
     paper_cycle = IntrahourCycle(
         cycle_id=session_id,
         start_time_utc=session_start.isoformat(),
@@ -478,7 +531,6 @@ def run_session(
         else:
             core_results.append({
                 "symbol": symbol,
-                "status": "DATA_VALID",
                 "market_status": meta.get("status"),
                 "spot_trading_allowed": meta.get("isSpotTradingAllowed"),
                 "best_bid": row.get("best_bid"),
@@ -488,6 +540,7 @@ def run_session(
                 "closed_1m_candles_used": row["closed_1m_candles_used"],
                 "first_candle_open_time_ms": row["first_candle_open_time_ms"],
                 "last_candle_close_time_ms": row["last_candle_close_time_ms"],
+                "status": "DATA_VALID",
             })
 
     valid_core_count = sum(1 for row in core_results if row.get("status") == "DATA_VALID")
@@ -515,8 +568,13 @@ def run_session(
             "duration_seconds_requested": duration_seconds,
             "duration_seconds_actual": round(actual_duration, 3),
             "poll_interval_seconds": poll_interval_seconds,
+            "expected_book_poll_cycles": expected_book_cycles,
             "book_poll_cycles": total_book_poll_cycles,
             "book_poll_cycles_with_data": successful_book_poll_cycles,
+            "missed_book_poll_cycles": missed_book_cycles,
+            "book_poll_coverage_fraction": (
+                total_book_poll_cycles / expected_book_cycles if expected_book_cycles else 0.0
+            ),
             "feature_refreshes": feature_refreshes,
             "universe_size": len(symbols),
             "universe_symbols": symbols,
@@ -524,7 +582,7 @@ def run_session(
             "compressed_records_path": str(compressed_path),
         },
         "paper_cycle": paper_cycle_summary,
-        "note": "Continuous intrahour market observation only. Context labels are not validated trade signals. No real or paper orders were executed.",
+        "note": "Continuous intrahour public-market observation only. Context labels are descriptive and are not validated trade signals. No real or paper orders were executed.",
     }
 
     snapshot_date = session_end.strftime("%Y-%m-%d")
@@ -535,15 +593,21 @@ def run_session(
         "project": "H2X_HOURLY_DOUBLE",
         "session_id": session_id,
         "trigger_source": trigger_source,
+        "initialization_started_utc": initialization_started.isoformat(),
         "session_start_utc": session_start.isoformat(),
         "session_end_utc": session_end.isoformat(),
         "duration_seconds_requested": duration_seconds,
         "duration_seconds_actual": round(actual_duration, 3),
         "sample_interval_seconds": poll_interval_seconds,
-        "universe_size": len(symbols),
-        "universe_symbols": symbols,
+        "expected_book_poll_cycles": expected_book_cycles,
         "book_poll_cycles": total_book_poll_cycles,
         "book_poll_cycles_with_data": successful_book_poll_cycles,
+        "missed_book_poll_cycles": missed_book_cycles,
+        "book_poll_coverage_fraction": (
+            total_book_poll_cycles / expected_book_cycles if expected_book_cycles else 0.0
+        ),
+        "universe_size": len(symbols),
+        "universe_symbols": symbols,
         "feature_refreshes": feature_refreshes,
         "minute_feature_records": len(records),
         "compressed_records_path": str(compressed_path),
