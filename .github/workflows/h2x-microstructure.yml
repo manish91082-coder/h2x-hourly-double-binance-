@@ -17,6 +17,7 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_microstructure.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_trade_pagination.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_trade_boundary_audit.py -v
       - name: Public bounded sample
         run: |
           mkdir -p evidence
@@ -25,6 +26,7 @@ jobs:
           from pathlib import Path
           from H2X_HOURLY_DOUBLE.microstructure import reconstruct
           from H2X_HOURLY_DOUBLE.trade_pagination import collect
+          from H2X_HOURLY_DOUBLE.trade_boundary_audit import audit
           p=Path("evidence")
           end=(int(time.time())//60-1)*60000
           start=end-3600000
@@ -42,6 +44,14 @@ jobs:
                   time.sleep(.25)
                   return json.loads(raw)
               rows,meta=collect(fetch,start,end)
+              left=right=None
+              if rows:
+                  if int(rows[0]["a"])>0:
+                      l=fetch({"fromId":int(rows[0]["a"])-1,"limit":1})
+                      left=l[0] if l else None
+                  rr=fetch({"fromId":int(rows[-1]["a"])+1,"limit":1})
+                  right=rr[0] if rr else None
+              meta["boundary_audit"]=audit(rows,start,end,left,right)
               features=list(reconstruct(rows,start,end))
               (p/(symbol+"-features.json")).write_text(json.dumps(features))
               meta.update(start_ms=start,end_ms=end,count=len(rows),bins=len(features),requests=requests)
