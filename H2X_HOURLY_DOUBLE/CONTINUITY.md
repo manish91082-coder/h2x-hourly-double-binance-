@@ -191,3 +191,6 @@ CP-0056 verified result: run 50466914495 SUCCESS; label and age tests 3+3 passed
 
 ## CP-0057/0058 — chronological join recovery
 Dataset join source cf5290ac1973f5c139fbaf1cba5c497f0cbc174e and three regression tests verified. Recovered previously interrupted workflow update in commit 8b585cac7e4e656f119d76de93aa9bf2f6f1efde. Diagnostic boundaries at panel indices 35 and 47; maturity crossing or touching boundaries purged. Actual partition counts and CI pending verification. One-hour dataset is diagnostic only, not independent predictive evidence. Next audit run and build age-aware feature variants without changing strict outcome labels. No live orders or risk changes.
+
+## CP-0059 — chronological audit and freshness variants
+Run 50467278608 SUCCESS, 9 tests, 3136 joined; train/validation/test/purged counts 1792/504/504/336, valid outcomes 1029/311/277/206; artifact 17301820776. Freshness source cef49d7f2b05e4633a8840159c730916887ae507, tests b6b2a57adc62a0f1e8133ad323e5a9c3736ebb8b, workflow 924facd21b57bf554713d23fbf31abbbc6248da3. Four return-only variants with explicit age metadata, identical strict labels and boundaries; joint validity audit pending. Next verify and design nonoverlapping acquisition. No live orders or risk changes.
