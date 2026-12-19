@@ -11,11 +11,13 @@ from H2X_HOURLY_DOUBLE.trade_boundary_audit import audit
 from H2X_HOURLY_DOUBLE.causal_micro_features import extract
 from H2X_HOURLY_DOUBLE.cross_asset_panel import align
 
-def acquire(start,end,symbols,destination):
+def acquire(start,end,symbols,destination,max_pages=120):
     if type(start) is not int or type(end) is not int or start<0 or start%3600000 or end-start!=3600000 or end>int(time.time()*1000)-60000:
         raise ValueError("invalid closed UTC hour")
     if len(symbols)!=28 or len(set(symbols))!=28 or any(not s.isascii() or not s.isalnum() or s!=s.upper() for s in symbols):
         raise ValueError("invalid universe")
+    if type(max_pages) is not int or not 1<=max_pages<=600:
+        raise ValueError("invalid page budget")
     p=Path(destination)
     p.mkdir(parents=True,exist_ok=False)
     summary={}
@@ -31,7 +33,10 @@ def acquire(start,end,symbols,destination):
             requests.append({"source":url,"file":name,"sha256":hashlib.sha256(raw).hexdigest()})
             time.sleep(.25)
             return json.loads(raw)
-        rows,meta=collect(fetch,start,end)
+        try:
+            rows,meta=collect(fetch,start,end,max_pages=max_pages)
+        except ValueError as exc:
+            raise ValueError(f"{symbol} hour {start}: {exc}; requests={len(requests)}") from exc
         left=right=None
         if rows:
             if int(rows[0]["a"])>0:
