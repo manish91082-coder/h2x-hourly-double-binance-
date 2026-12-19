@@ -206,3 +206,6 @@ Run 50467958127 SUCCESS, 16 tests, 60 cumulative distinct tests, artifact 173019
 
 ## CP-0064 — timestamp correction
 Supersedes CP-0063 future-date assertion: exact UTC conversion is 2026-12-19 07:31 to 08:31, before workflow tests at 08:32:16 UTC. No future timestamp discrepancy. Retain diagnostic-only status because independent coverage is unverified and legacy window is not hour-aligned. Preserve original timestamps; do not treat alignment as a provenance failure. No new collection or live orders.
+
+## CP-0065–0067 — acquisition integration
+Legacy verifier 4c194f752a62dc4f4ff8f2b52a9cb801aaf86bf5, tests 915ce93ae8f23adc3daa6fd59c1a107197bdbf3b. Run 50470717794 SUCCESS 18 tests, 62 cumulative distinct. Scheduler f4e061bb4f5b9885617f293eedf2f565d5054062, tests 54a157ba26b6c6dbcec561bf3b401921a1170928, CI eecec2483fb9489c7ea64b71277da30505a40307 run 50470923845 queued. Reusable acquire_window.py committed 64c76cdd20e62a69979dc27bd4adc5757d8545e1; public data only, explicit closed UTC hour, per-file hashes, dimensions, no independent coverage claim. Next verify scheduler CI, test acquisition module, wire persistent manifest and bounded pilot workflow. No new collection or live orders.
