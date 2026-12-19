@@ -147,3 +147,6 @@ Run 50454708587 SUCCESS, 3 tests, artifact 17295744702. Logged observation 2026-
 
 ## CP-0043 — quantity precision and expanded evidence
 Quantity sensitivity source c9ae914e3d544dc011a66fed71b5e05b1519b9f4, tests 5acee8a3394bda3fdf8beea8bf3236a64453a68a. Workflow 35e795d7889c6c17dc28f3802d6df3210d4eeb92 derives 28 unique symbols from corrected baseline manifest, adds quantity tests. Limit-order quantity/notional subset only, not full exchange validation. Current filters never prove historical applicability. Next verify run, then V5 current-filter sensitivity replay; no live orders or risk changes.
+
+## CP-0044 — expanded exchange evidence and V5
+Run 50459955382 SUCCESS, six tests passed, 28/28 symbols, artifact 17298178722. DOGEUSDT PEPEUSDT TRUMPUSDT current minimum 1 USDT, remaining 25 minimum 5. V5 source 5f39035a590bd1b4c1b3f76b9ef0dbc8f368a3c7, tests a7c1fabd0217d8e63cefb03d007734bd89b6a43d, workflow a514afcf06f80bddf7fc0d126c918d52001d4b65. Restricted noncausal single-minute current-filter counterfactual only; no historical filter proof, price tick validation, liquidity or stop sizing. Next verify run and audit results. No live orders or risk changes.
