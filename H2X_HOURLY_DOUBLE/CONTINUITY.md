@@ -197,3 +197,6 @@ Run 50467278608 SUCCESS, 9 tests, 3136 joined; train/validation/test/purged coun
 
 ## CP-0060/0061 — comparative results and registry recovery
 Run 50467508340 SUCCESS, 11 tests, artifact 17301612017. Joint-valid nonpurged counts at 5/10/15/30s: 1375/1534/1580/1607. Registry source 31ef4bc85a26291cc78f10e184fa4364f1106578 and four test sources verified; CI integration recovered in 61018a6f60e639534572569030f9d933ee8d0f67. Registry validates manifest format only, not actual bytes. Next verify CI, inspect acquisition workflow, implement actual hash verification and nonoverlapping collection. No live orders or risk changes.
+
+## CP-0062 — byte integrity
+CP-0061 run 50467800439 SUCCESS 15 tests, artifact 17302025378; 59 cumulative distinct tests. Byte integrity implementation 89bc2e5002a6047d5b514dab4915e4258259677c, tamper regression 7c4b4c4061ac8f1b6f832a169b9cdefa6e57830d, CI trigger a54b90ada5799608285066c3baffb6d346fdfd0b. Actual hash comparison streams 1 MiB chunks; not yet integrated with acquisition manifest. CI result pending verification. Acquisition workflow search returned no matches; inspect original run metadata next. No new collection, live orders or risk changes.
