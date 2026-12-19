@@ -34,7 +34,7 @@ jobs:
           assert len(files)==1, f"Expected one baseline manifest, found {len(files)}"
           symbols=json.loads(files[0].read_text())["symbols_valid"]
           # Fixed pilot range, deliberately before the legacy 07:31 UTC window.
-          windows=plan(1797663600000-3*3600000+60000,[],3)
+          windows=plan(1797663600000-15*3600000+60000,[],3)
           assert all(w["end_ms"]<=1797665460000 for w in windows)
           registry=[]
           for w in windows:
