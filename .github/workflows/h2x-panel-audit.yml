@@ -22,6 +22,7 @@ jobs:
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_research_labels.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_price_age.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_dataset_join.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_freshness_variants.py -v
       - run: |
           mkdir -p output
           python - <<'PY'
@@ -42,6 +43,8 @@ jobs:
           Path("output/audit.json").write_text(json.dumps({"summary":report,"quality":quality,"regimes":regimes,"diagnostics":diagnostics},indent=2))
           from H2X_HOURLY_DOUBLE.research_labels import labels
           from H2X_HOURLY_DOUBLE.price_age import annotate
+          from H2X_HOURLY_DOUBLE.freshness_variants import variants
+          variant_index={cap:{} for cap in (5000,10000,15000,30000)}
           age_counts={}
           all_labels={}
           for symbol in panel[0]["assets"]:
@@ -49,6 +52,8 @@ jobs:
               assert len(paths)==1
               bins=json.loads(paths[0].read_text())
               all_labels[symbol]=list(labels(bins))
+              for cap,rows in variants(bins,[r['available_at_ms'] for r in panel]):
+                  variant_index[cap][symbol]={r['available_at_ms']:r for r in rows}
               age_counts[symbol]={}
               for cap in (5000,10000,15000,30000):
                   a={x["available_at_ms"]:x["bounded_print"] for x in annotate(bins,cap)}
@@ -59,6 +64,12 @@ jobs:
           joined=list(join(panel,all_labels))
           parts=partition(joined,panel[35]["available_at_ms"],panel[47]["available_at_ms"])
           print(json.dumps({"joined":len(joined),"partitions":{k:len(v) for k,v in parts.items()},"valid_partitions":{k:sum(r["outcome"]["print_return"] is not None for r in v) for k,v in parts.items()}}))
+          for cap,by_symbol in variant_index.items():
+              vp=[{"available_at_ms":r["available_at_ms"],"assets":{s:by_symbol[s][r["available_at_ms"]] for s in r["assets"]}} for r in panel]
+              vparts=partition(list(join(vp,all_labels)),panel[35]["available_at_ms"],panel[47]["available_at_ms"])
+              counts={k:sum(r["outcome"]["print_return"] is not None and r["features"]["return_60s"] is not None for r in v) for k,v in vparts.items()}
+              print(json.dumps({"freshness_cap_ms":cap,"joint_valid":counts}))
+              Path(f"output/variant-{cap}.json").write_text(json.dumps(vparts))
           Path("output/partition_diagnostic.json").write_text(json.dumps(parts))
           Path("output/labels.json").write_text(json.dumps(all_labels))
           print(json.dumps({"label_count":sum(map(len,all_labels.values())),"valid_labels":sum(x["print_return"] is not None for rows in all_labels.values() for x in rows)}))
