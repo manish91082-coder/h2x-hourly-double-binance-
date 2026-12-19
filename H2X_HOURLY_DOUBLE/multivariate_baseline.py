@@ -4,7 +4,9 @@ import numpy as np
 
 FEATURES=("return_5s","return_15s","return_30s","return_60s","realized_volatility_60s","quote_volume_60s","imbalance_60s","aggregate_count_60s","nonempty_bins_60s")
 
-def benchmark(train,test,horizon=60):
+CROSS_FEATURES=FEATURES+('market_coverage','market_median_return_60s','relative_return_60s','relative_rank_60s')
+
+def benchmark(train,test,horizon=60,features=FEATURES):
     if not train or not test or max(r["outcome"]["label_available_at_ms"] for r in train)>=min(r["feature_time_ms"] for r in test):
         raise ValueError("empty partition or chronological leakage")
     def arrays(rows):
@@ -15,7 +17,7 @@ def benchmark(train,test,horizon=60):
             if y["horizon_seconds"]!=horizon or z is None or not math.isfinite(z):
                 continue
             f=r["features"]
-            x=[f.get(k) for k in FEATURES]
+            x=[f.get(k) for k in features]
             if x[3] is None or not math.isfinite(x[3]):
                 continue
             xs.append([float(v) if v is not None and math.isfinite(v) else np.nan for v in x])
@@ -37,4 +39,4 @@ def benchmark(train,test,horizon=60):
     for alpha in (0.01,1.,100.):
         beta=np.linalg.solve(a.T@a+alpha*np.eye(a.shape[1]),a.T@(y-y.mean()))
         predictions[f"ridge_{alpha}"]=b@beta+y.mean()
-    return {"horizon_seconds":horizon,"train_valid":len(y),"test_valid":len(z),"features":list(FEATURES),"executable_return_verified":False,"models":{k:{"mae":float(np.mean(abs(v-z))),"mse":float(np.mean((v-z)**2))} for k,v in predictions.items()}}
+    return {"horizon_seconds":horizon,"train_valid":len(y),"test_valid":len(z),"features":list(features),"executable_return_verified":False,"models":{k:{"mae":float(np.mean(abs(v-z))),"mse":float(np.mean((v-z)**2))} for k,v in predictions.items()}}
