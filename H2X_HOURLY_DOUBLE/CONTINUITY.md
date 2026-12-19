@@ -156,3 +156,6 @@ Run 50460374410 SUCCESS, 18 tests passed, artifact 17298343760. 720 hours, 720 h
 
 ## CP-0045 — bounded microstructure pilot
 Source a44edb041cac1676d53e81f1641d7b2f98a8a8b7, tests 68eb0f76091693abe23f54fbac055ceb436fff12, workflow 9dc7663c6cdc59b3b4617260fd5d0a50a5582338. One completed minute for DOGEUSDT PEPEUSDT TRUMPUSDT, public aggTrades, 1000-row cap; saturated responses excluded from reconstruction. Coverage remains unverified even below cap. Five-second bins and trailing 60-second imbalance; print prices not executable quotes. Next verify run, implement bounded pagination and boundary coverage before expanding universe. No live orders or policy changes.
+
+## CP-0046 — bounded full-hour collection
+CP-0045 pilot run 50460794710 SUCCESS, 3 tests, 89 aggregate records, 36 bins, artifact 17298519406. Pagination source 089a93b37ec9577cb0fe355a50f93bbf0665978a, tests 4ce1d6d215d9f0acc97752cf1f107281c9a9ee3a, full-hour workflow bc2b74424a45dc306e9dd641f7703e9ce6ed56ff. Three symbols, 2160 planned bins, max 120 pages per symbol, raw pages hashed. Short page and right boundary do not independently establish completeness; left boundary unverified. Next verify CI and collection, audit boundary evidence. No live orders or policy changes.
