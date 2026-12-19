@@ -153,3 +153,6 @@ Run 50459955382 SUCCESS, six tests passed, 28/28 symbols, artifact 17298178722. 
 
 ## CP-0044 result — V5 verified
 Run 50460374410 SUCCESS, 18 tests passed, artifact 17298343760. 720 hours, 720 hours with hindsight trades, zero doubling hits, maximum multiple 1.3052889845206812. Current-filter counterfactual only; historical execution unverified. Next prioritize public aggregate-trade data provenance and causal 5-second feature construction, without treating trades as executable quotes. No live orders or policy changes.
+
+## CP-0045 — bounded microstructure pilot
+Source a44edb041cac1676d53e81f1641d7b2f98a8a8b7, tests 68eb0f76091693abe23f54fbac055ceb436fff12, workflow 9dc7663c6cdc59b3b4617260fd5d0a50a5582338. One completed minute for DOGEUSDT PEPEUSDT TRUMPUSDT, public aggTrades, 1000-row cap; saturated responses excluded from reconstruction. Coverage remains unverified even below cap. Five-second bins and trailing 60-second imbalance; print prices not executable quotes. Next verify run, implement bounded pagination and boundary coverage before expanding universe. No live orders or policy changes.
