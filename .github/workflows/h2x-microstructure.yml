@@ -1,0 +1,49 @@
+name: H2X microstructure pilot
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-microstructure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_microstructure.py -v
+      - name: Public bounded sample
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import json, time, hashlib, urllib.request, urllib.parse
+          from pathlib import Path
+          from H2X_HOURLY_DOUBLE.microstructure import reconstruct
+          p=Path("evidence")
+          end=(int(time.time())//60-1)*60000
+          start=end-60000
+          summary={}
+          for symbol in ("DOGEUSDT","PEPEUSDT","TRUMPUSDT"):
+              url="https://data-api.binance.vision/api/v3/aggTrades?"+urllib.parse.urlencode(dict(symbol=symbol,startTime=start,endTime=end-1,limit=1000))
+              with urllib.request.urlopen(url,timeout=20) as response:
+                  raw=response.read()
+              rows=json.loads(raw)
+              (p/(symbol+".json")).write_bytes(raw)
+              meta={"source":url,"sha256":hashlib.sha256(raw).hexdigest(),"start_ms":start,"end_ms":end,"count":len(rows),"possibly_truncated":len(rows)>=1000,"coverage_verified":False}
+              if len(rows)<1000:
+                  features=list(reconstruct(rows,start,end))
+                  (p/(symbol+"-features.json")).write_text(json.dumps(features))
+                  meta["bins"]=len(features)
+              summary[symbol]=meta
+          (p/"summary.json").write_text(json.dumps(summary,indent=2))
+          print(json.dumps(summary))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: h2x-microstructure-${{ github.run_id }}
+          path: evidence/
