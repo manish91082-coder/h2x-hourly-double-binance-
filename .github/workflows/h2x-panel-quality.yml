@@ -5,6 +5,8 @@ on:
       - '.github/workflows/h2x-panel-quality.yml'
       - 'H2X_HOURLY_DOUBLE/panel_quality.py'
       - 'H2X_HOURLY_DOUBLE/tests/test_panel_quality.py'
+      - 'H2X_HOURLY_DOUBLE/regime_diagnostics.py'
+      - 'H2X_HOURLY_DOUBLE/tests/test_regime_diagnostics.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,3 +20,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_panel_quality.py -v
+
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_regime_diagnostics.py -v
