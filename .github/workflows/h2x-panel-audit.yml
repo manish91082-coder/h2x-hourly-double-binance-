@@ -20,6 +20,7 @@ jobs:
           github-token: ${{ github.token }}
           path: input
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_research_labels.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_price_age.py -v
       - run: |
           mkdir -p output
           python - <<'PY'
@@ -39,11 +40,20 @@ jobs:
           report={"rows":len(panel),"valid_returns":sum(r["valid_count"] for r in quality),"total_returns":1652,"regimes":dict(Counter(r["regime"] for r in regimes)),"predictive_validated":False}
           Path("output/audit.json").write_text(json.dumps({"summary":report,"quality":quality,"regimes":regimes,"diagnostics":diagnostics},indent=2))
           from H2X_HOURLY_DOUBLE.research_labels import labels
+          from H2X_HOURLY_DOUBLE.price_age import annotate
+          age_counts={}
           all_labels={}
           for symbol in panel[0]["assets"]:
               paths=list(Path("input").rglob(symbol+"-features.json"))
               assert len(paths)==1
-              all_labels[symbol]=list(labels(json.loads(paths[0].read_text())))
+              bins=json.loads(paths[0].read_text())
+              all_labels[symbol]=list(labels(bins))
+              age_counts[symbol]={}
+              for cap in (5000,10000,15000,30000):
+                  a={x["available_at_ms"]:x["bounded_print"] for x in annotate(bins,cap)}
+                  age_counts[symbol][cap]=sum(a.get(t) is not None and a.get(t-60000) is not None for t in (r["available_at_ms"] for r in panel))
+          Path("output/age_counts.json").write_text(json.dumps(age_counts))
+          print(json.dumps({"age_coverage":{cap:sum(x[cap] for x in age_counts.values()) for cap in (5000,10000,15000,30000)}}))
           Path("output/labels.json").write_text(json.dumps(all_labels))
           print(json.dumps({"label_count":sum(map(len,all_labels.values())),"valid_labels":sum(x["print_return"] is not None for rows in all_labels.values() for x in rows)}))
           print(json.dumps(report))
