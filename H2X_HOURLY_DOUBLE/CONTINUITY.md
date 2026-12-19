@@ -171,3 +171,6 @@ Run 50465232451 SUCCESS, 12 tests, 6343 trades, 2160 bins, 177 feature rows, 13 
 
 ## CP-0051 — panel quality diagnostics
 Run 50465706355 still in progress at check. Panel quality source ef5d744a67c7df293a9110bed3a9d16bf1d3a061 and dedicated tests added. Descriptive missingness and median observed returns only; no predictive or execution claims. Next verify 28-symbol artifact and integrate quality tests and diagnostics in offline artifact audit. No live orders or risk changes.
+
+## CP-0052 — independent quality CI
+28-symbol run 50465706355 still in progress at check. Independent quality regression workflow 201cbb0075f0c1dcf30d0a4de67b2b89335ce76f committed, read-only permissions, five-minute timeout. Next verify quality CI and collection artifact, then integrate offline diagnostics. No live orders or risk changes.
