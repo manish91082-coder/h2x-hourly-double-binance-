@@ -212,3 +212,6 @@ Legacy verifier 4c194f752a62dc4f4ff8f2b52a9cb801aaf86bf5, tests 915ce93ae8f23adc
 
 ## CP-0068 — bounded acquisition pilot
 Scheduler run 50470923845 SUCCESS, 22 integrated tests, 66 cumulative distinct. Pilot workflow 5722fe4da365e65f4427647a6369c138d111424c selects three fixed UTC hours ending 2026-12-19T07:00:00Z, before legacy window. Public data only, sequential acquisition, 30-minute timeout, per-file digest verification and batch registry artifact with 30-day retention. Actual acquisition result pending; registry is batch-local, not durable cross-run state. Next verify run, reconcile coverage and hashes, then expand. No live orders or risk changes.
+
+## CP-0069 — pilot dependency recovery
+Pilot 50471106971 failed before API requests at baseline manifest discovery assertion; four scheduler tests passed. Original successful acquisition logs show baseline downloaded from run 50360295293, artifact h2x-corrected-baseline-50360295293. Restored pinned download and actions:read in commit 2a29e35eef1500aceb2e962d2ec59e0b5e54b052. Retry pending verification; no new data or live orders. Next inspect retry and validate actual hashes, coverage, and durable registry.
