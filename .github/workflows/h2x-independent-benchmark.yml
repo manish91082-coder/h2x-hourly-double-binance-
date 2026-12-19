@@ -1,0 +1,102 @@
+name: H2X frozen independent benchmark
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-independent-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-pilot-50488717667
+          run-id: 50488717667
+          github-token: ${{ github.token }}
+          path: input/0
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-recovery-50505385978
+          run-id: 50505385978
+          github-token: ${{ github.token }}
+          path: input/1
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-1
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-2
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/3
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-3
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/4
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-5
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/5
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-6
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/6
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-recovery-50516267612
+          run-id: 50516267612
+          github-token: ${{ github.token }}
+          path: input/7
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-independent-50527005271
+          run-id: 50527005271
+          github-token: ${{ github.token }}
+          path: independent
+      - run: python -m pip install numpy==2.2.6
+      - run: |
+          mkdir -p output
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from H2X_HOURLY_DOUBLE.daily_reconcile import reconcile
+          from H2X_HOURLY_DOUBLE.research_labels import labels
+          from H2X_HOURLY_DOUBLE.dataset_join import join,partition
+          from H2X_HOURLY_DOUBLE.relative_strength import enrich
+          from H2X_HOURLY_DOUBLE.multivariate_baseline import benchmark,FEATURES,CROSS_FEATURES
+          report=reconcile('input',1797663600000)
+          def load(root):
+              rows=[]
+              for p in sorted(Path(root).rglob('manifest.json')):
+                  m=json.loads(p.read_text())
+                  panel=json.loads((p.parent/'panel.json').read_text())
+                  outcomes={s:list(labels(json.loads((p.parent/(s+'-features.json')).read_text()))) for s in m['symbols']}
+                  rows.extend(join(enrich(panel),outcomes))
+              return rows
+          start=report['start_ms']
+          train=partition(load('input'),start+12*3600000,start+18*3600000)['train']
+          assert len(list(Path('independent').rglob('manifest.json')))==3
+          test=load('independent')
+          assert min(r['feature_time_ms'] for r in test)>1797665460000
+          result={'protocol_commit':'032541af9d853dec76d9087e71ba91a41308eeb7','train_rows':len(train),'test_rows':len(test),'historical_holdout':True,'executable_return_verified':False,'results':[benchmark(train,test,h,features=f) for f in (FEATURES,CROSS_FEATURES) for h in (60,300)]}
+          print(json.dumps(result))
+          Path('output/independent.json').write_text(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-independent-benchmark-${{ github.run_id }}
+          path: output/
