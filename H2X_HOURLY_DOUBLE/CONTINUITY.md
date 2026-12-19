@@ -162,3 +162,6 @@ CP-0045 pilot run 50460794710 SUCCESS, 3 tests, 89 aggregate records, 36 bins, a
 
 ## CP-0047 — full-hour results and boundary audit
 Run 50464721893 SUCCESS, 6 tests, 6402 aggregate records, 2160 bins, 8 pages, artifact 17299464769. Boundary audit source f02e48858f06d699f42e697b4ee698a8af7c30ad, tests cd4f22f87857c75fb1f802ef73fe9cd4d7d22931, workflow ae17ed1910073b46a1c87ce4d3455fdebd633f62. Adjacent API evidence is not independent exchange completeness. Next verify boundary run and advanced causal features before scaling. No live orders or risk changes.
+
+## CP-0048/0049 — causal feature validation
+Run 50464896209 SUCCESS, 9 tests, 6433 records, 2160 bins, 14 requests, all three adjacent boundary audits passed, artifact 17300501858. Independent completeness unverified. Trailing feature source c62f9948922b6245c78ef1c2b7253be94784ad4d; test blob c954c241f9c2d2c2b2a4792150e3b7b535ad2e71 verified. Workflow ed63353ed0dfd919c772e41b4f97cf44c04021d6 adds prefix invariance, missing print and gap tests plus 59 expected feature rows per symbol. CI pending. Next verify and expand 28-symbol scope with bounded jobs. No live orders or risk changes.
