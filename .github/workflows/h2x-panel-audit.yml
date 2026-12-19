@@ -19,6 +19,7 @@ jobs:
           run-id: 50465706355
           github-token: ${{ github.token }}
           path: input
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_research_labels.py -v
       - run: |
           mkdir -p output
           python - <<'PY'
@@ -37,6 +38,14 @@ jobs:
           diagnostics=list(describe(panel))
           report={"rows":len(panel),"valid_returns":sum(r["valid_count"] for r in quality),"total_returns":1652,"regimes":dict(Counter(r["regime"] for r in regimes)),"predictive_validated":False}
           Path("output/audit.json").write_text(json.dumps({"summary":report,"quality":quality,"regimes":regimes,"diagnostics":diagnostics},indent=2))
+          from H2X_HOURLY_DOUBLE.research_labels import labels
+          all_labels={}
+          for symbol in panel[0]["assets"]:
+              paths=list(Path("input").rglob(symbol+"-features.json"))
+              assert len(paths)==1
+              all_labels[symbol]=list(labels(json.loads(paths[0].read_text())))
+          Path("output/labels.json").write_text(json.dumps(all_labels))
+          print(json.dumps({"label_count":sum(map(len,all_labels.values())),"valid_labels":sum(x["print_return"] is not None for rows in all_labels.values() for x in rows)}))
           print(json.dumps(report))
           PY
       - uses: actions/upload-artifact@v4
