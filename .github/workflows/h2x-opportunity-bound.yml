@@ -1,4 +1,4 @@
-name: H2X opportunity diagnostic V3
+name: H2X opportunity forensic audit
 on:
   push:
     paths:
@@ -38,6 +38,7 @@ jobs:
           mapfile -t filtered < <(find baseline -name historical_dataset_manifest_crypto_scope.json)
           test "${#filtered[@]}" -eq 1
           python -m H2X_HOURLY_DOUBLE.opportunity_bound --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --output diagnostic/results.json
+          python -m H2X_HOURLY_DOUBLE.forensic_oracle --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --output diagnostic/forensic.json
           git rev-parse HEAD > diagnostic/source-commit.txt
           sha256sum "${filtered[0]}" > diagnostic/manifest-sha256.txt
       - uses: actions/upload-artifact@v4
