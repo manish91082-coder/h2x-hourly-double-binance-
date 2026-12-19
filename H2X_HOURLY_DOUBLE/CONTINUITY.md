@@ -180,3 +180,6 @@ Run 50466045006 SUCCESS, 3 tests passed. Run 50465706355 still in progress at ch
 
 ## CP-0054 — synchronized panel verified
 Run 50465706355 SUCCESS, 15 tests, 28 assets, 20160 bins, 1652 feature rows, 59 timestamps, 28 adjacent boundary passes; artifact 17300817116. Run 50466204958 SUCCESS, 3 quality and 2 regime tests. Market regime source verified. Offline panel audit workflow 325ff57cb2fec315a047a6463aad0d0c7d059545 committed; next verify actual missingness and descriptive regimes. No live orders or risk changes.
+
+## CP-0055 — missingness and offline labels
+Run 50466371132: 959/1652 valid returns, 693 missing; 58 insufficient coverage, 1 neutral; artifact 17301440987. Label source 622e8df2824285122e4938949e082e6950f7d3e0, tests e0c1784498aec54b681f47d837ec26345bf5706f, workflow 75b7bece9c556a1756bd581401918dc9dd0c2e32. Workflow run not yet visible. Labels are nonexecutable print returns at 60/300 seconds, explicit maturity and missing endpoints; not yet joined to causal features. Next verify CI, reconcile labels, assess stale-print alternatives and chronological split. No live orders or risk changes.
