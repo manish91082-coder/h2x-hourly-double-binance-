@@ -28,7 +28,7 @@ def reconcile(root, end_ms):
             if hashlib.sha256((path.parent/name).read_bytes()).hexdigest()!=digest:
                 raise ValueError("digest mismatch")
         panel=json.loads((path.parent/"panel.json").read_text())
-        if len(panel)!=59 or any(set(row["assets"])!=symbols or row["available_at_ms"]!=start+(i+1)*60000 for i,row in enumerate(panel)):
+        if len(panel)!=59 or any(set(row["assets"])!=symbols or row["available_at_ms"]!=start+(i+2)*60000 for i,row in enumerate(panel)):
             raise ValueError("panel coverage mismatch")
         manifests[start]=path
     expected=set(range(end_ms-24*3600000,end_ms,3600000))
