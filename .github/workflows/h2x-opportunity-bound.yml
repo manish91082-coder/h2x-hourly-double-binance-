@@ -1,4 +1,4 @@
-name: H2X forensic capital audit
+name: H2X constrained oracle V4
 on:
   push:
     paths:
@@ -19,6 +19,7 @@ jobs:
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_opportunity_bound.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_forensic_oracle.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_forensic_capital_audit.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_constrained_oracle.py -v
       - uses: actions/download-artifact@v4
         with:
           name: h2x-historical-1m-dataset-and-backtest-50245022114
@@ -42,6 +43,7 @@ jobs:
           python -m H2X_HOURLY_DOUBLE.opportunity_bound --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --output diagnostic/results.json
           python -m H2X_HOURLY_DOUBLE.forensic_oracle --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --output diagnostic/forensic.json
           python -m H2X_HOURLY_DOUBLE.forensic_capital_audit --input diagnostic/forensic.json --output diagnostic/capital-audit.json
+          python -m H2X_HOURLY_DOUBLE.constrained_oracle --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --output diagnostic/constrained.json
           git rev-parse HEAD > diagnostic/source-commit.txt
           sha256sum "${filtered[0]}" > diagnostic/manifest-sha256.txt
       - uses: actions/upload-artifact@v4
