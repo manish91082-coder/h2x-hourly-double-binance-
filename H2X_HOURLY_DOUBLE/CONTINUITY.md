@@ -123,3 +123,6 @@ Run 50365513846 job 155378449062 SUCCESS; four regression tests passed. Artifact
 
 ## CP-0032 — chronological oracle V2
 Source 9db97662db169171c693eafa2645ba067b308821; tests 0cd72311283dbe3df308cb82ed40a3ece59cbd18; workflow trigger 6226fab5f651f6c838cd3669955ecbdd7476c9d8. V2 uses prior cash/holdings states, open entry and open/close exit, no same-minute exit/reentry, full allocation and perfect hindsight. Four scenarios preserve V1 comparison. Test and numerical execution verification pending. No live deployment, no risk policy changes. Next audit all four scenarios and only then design causal opportunity features.
+
+## CP-0033 — V2 verified and distribution audit launched
+Run 50368679960 job 155389491950 SUCCESS, 7 tests passed, artifact 17259340612. 720 hours, 28 symbols: relaxed frictionless 273, relaxed costed 215, chronological frictionless 2, chronological costed 1. All noncausal; no validated profitability. Chronological model is restrictive, not a universal upper bound. Distribution audit source f8c5df01481f684a0f129a290390c6a7e0aa5c57 adds median, nearest-rank p95/p99, extrema, threshold counts and exact doubling hours; workflow ffb1ec9a236445910b183fa4fcda8086c321b79a triggered. Next verify distribution output, then investigate asset attribution and capital feasibility. No live orders or risk changes.
