@@ -194,3 +194,6 @@ Dataset join source cf5290ac1973f5c139fbaf1cba5c497f0cbc174e and three regressio
 
 ## CP-0059 — chronological audit and freshness variants
 Run 50467278608 SUCCESS, 9 tests, 3136 joined; train/validation/test/purged counts 1792/504/504/336, valid outcomes 1029/311/277/206; artifact 17301820776. Freshness source cef49d7f2b05e4633a8840159c730916887ae507, tests b6b2a57adc62a0f1e8133ad323e5a9c3736ebb8b, workflow 924facd21b57bf554713d23fbf31abbbc6248da3. Four return-only variants with explicit age metadata, identical strict labels and boundaries; joint validity audit pending. Next verify and design nonoverlapping acquisition. No live orders or risk changes.
+
+## CP-0060/0061 — comparative results and registry recovery
+Run 50467508340 SUCCESS, 11 tests, artifact 17301612017. Joint-valid nonpurged counts at 5/10/15/30s: 1375/1534/1580/1607. Registry source 31ef4bc85a26291cc78f10e184fa4364f1106578 and four test sources verified; CI integration recovered in 61018a6f60e639534572569030f9d933ee8d0f67. Registry validates manifest format only, not actual bytes. Next verify CI, inspect acquisition workflow, implement actual hash verification and nonoverlapping collection. No live orders or risk changes.
