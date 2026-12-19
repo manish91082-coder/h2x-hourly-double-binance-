@@ -26,6 +26,7 @@ jobs:
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_window_registry.py -v # includes actual byte integrity and legacy alignment
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_acquisition_windows.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_maximum_performance.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_predictive_baseline.py -v
       - run: |
           mkdir -p output
           python - <<'PY'
@@ -73,6 +74,10 @@ jobs:
               counts={k:sum(r["outcome"]["print_return"] is not None and r["features"]["return_60s"] is not None for r in v) for k,v in vparts.items()}
               print(json.dumps({"freshness_cap_ms":cap,"joint_valid":counts}))
               Path(f"output/variant-{cap}.json").write_text(json.dumps(vparts))
+          from H2X_HOURLY_DOUBLE.predictive_baseline import benchmark
+          results=[benchmark(parts["train"],parts["test"],h) for h in (60,300)]
+          Path("output/predictive-benchmark.json").write_text(json.dumps(results,indent=2))
+          print(json.dumps({"predictive_benchmark":results}))
           Path("output/partition_diagnostic.json").write_text(json.dumps(parts))
           Path("output/labels.json").write_text(json.dumps(all_labels))
           print(json.dumps({"label_count":sum(map(len,all_labels.values())),"valid_labels":sum(x["print_return"] is not None for rows in all_labels.values() for x in rows)}))
