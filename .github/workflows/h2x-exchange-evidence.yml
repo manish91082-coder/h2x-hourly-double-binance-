@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   evidence:
     runs-on: ubuntu-latest
@@ -16,6 +17,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_exchange_filter_evidence.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_quantity_feasibility.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-corrected-baseline-50360295293
+          run-id: 50360295293
+          github-token: ${{ github.token }}
+          path: baseline
       - name: Collect public snapshot
         run: |
           mkdir -p evidence
@@ -30,10 +38,13 @@ jobs:
           from H2X_HOURLY_DOUBLE.exchange_filter_evidence import parse_snapshot
           p=Path("evidence")
           raw=json.loads((p/"raw.json").read_text())
-          symbols="EDENUSDT EGLDUSDT FRAXUSDT HYPEUSDT INITUSDT PEPEUSDT STRKUSDT TAOUSDT WLDUSDT".split()
+          manifests=list(Path("baseline").rglob("historical_dataset_manifest_crypto_scope.json"))
+          assert len(manifests)==1
+          symbols=json.loads(manifests[0].read_text())["symbols_valid"]
+          assert len(symbols)==len(set(symbols))==28
           result=parse_snapshot(raw,(p/"observed-at.txt").read_text().strip(),symbols)
           (p/"parsed.json").write_text(json.dumps(result,indent=2))
-          print(json.dumps(result))
+          print(json.dumps({"count":len(result["records"]),"missing":result["missing_symbols"],"minimums":{s:{k:f.get("minNotional") for k,f in v["filters"].items() if k in ("NOTIONAL","MIN_NOTIONAL")} for s,v in result["records"].items()}}))
           PY
       - uses: actions/upload-artifact@v4
         with:
