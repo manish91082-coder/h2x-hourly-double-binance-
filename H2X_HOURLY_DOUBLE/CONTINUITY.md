@@ -209,3 +209,6 @@ Supersedes CP-0063 future-date assertion: exact UTC conversion is 2026-12-19 07:
 
 ## CP-0065–0067 — acquisition integration
 Legacy verifier 4c194f752a62dc4f4ff8f2b52a9cb801aaf86bf5, tests 915ce93ae8f23adc3daa6fd59c1a107197bdbf3b. Run 50470717794 SUCCESS 18 tests, 62 cumulative distinct. Scheduler f4e061bb4f5b9885617f293eedf2f565d5054062, tests 54a157ba26b6c6dbcec561bf3b401921a1170928, CI eecec2483fb9489c7ea64b71277da30505a40307 run 50470923845 queued. Reusable acquire_window.py committed 64c76cdd20e62a69979dc27bd4adc5757d8545e1; public data only, explicit closed UTC hour, per-file hashes, dimensions, no independent coverage claim. Next verify scheduler CI, test acquisition module, wire persistent manifest and bounded pilot workflow. No new collection or live orders.
+
+## CP-0068 — bounded acquisition pilot
+Scheduler run 50470923845 SUCCESS, 22 integrated tests, 66 cumulative distinct. Pilot workflow 5722fe4da365e65f4427647a6369c138d111424c selects three fixed UTC hours ending 2026-12-19T07:00:00Z, before legacy window. Public data only, sequential acquisition, 30-minute timeout, per-file digest verification and batch registry artifact with 30-day retention. Actual acquisition result pending; registry is batch-local, not durable cross-run state. Next verify run, reconcile coverage and hashes, then expand. No live orders or risk changes.
