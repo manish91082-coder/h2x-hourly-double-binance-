@@ -20,11 +20,11 @@ def validate(windows, *, legacy=False):
     return ordered
 
 
-def verify_artifact(window, path):
+def verify_artifact(window, path, *, legacy=False):
     """Verify exact artifact bytes before accepting a manifest entry."""
     import hashlib
     import hmac
-    validate([window])
+    validate([window], legacy=legacy)
     digest=hashlib.sha256()
     with open(path,"rb") as stream:
         for chunk in iter(lambda:stream.read(1024*1024),b""):
