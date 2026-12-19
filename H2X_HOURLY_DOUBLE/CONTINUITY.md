@@ -203,3 +203,6 @@ CP-0061 run 50467800439 SUCCESS 15 tests, artifact 17302025378; 59 cumulative di
 
 ## CP-0063 — integrity pass and provenance quarantine
 Run 50467958127 SUCCESS, 16 tests, 60 cumulative distinct tests, artifact 17301906504. Original acquisition run 50465706355 logs report start 1797665460000 and end 1797669060000 (UTC 2026-12-19T07:31:00.000Z to 2026-12-19T08:31:00.000Z), later than run log date 2026-12-19. Window also not UTC-hour aligned. Quarantine original microstructure dataset and derivative predictive evidence pending independent provenance and clock verification; do not silently relabel timestamps. No new acquisition or model training on quarantined data. Next implement explicit as-of temporal validation and identify original acquisition source. No live orders or risk changes.
+
+## CP-0064 — timestamp correction
+Supersedes CP-0063 future-date assertion: exact UTC conversion is 2026-12-19 07:31 to 08:31, before workflow tests at 08:32:16 UTC. No future timestamp discrepancy. Retain diagnostic-only status because independent coverage is unverified and legacy window is not hour-aligned. Preserve original timestamps; do not treat alignment as a provenance failure. No new collection or live orders.
