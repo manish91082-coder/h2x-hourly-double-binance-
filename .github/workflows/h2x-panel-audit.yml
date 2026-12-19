@@ -24,6 +24,7 @@ jobs:
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_dataset_join.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_freshness_variants.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_window_registry.py -v # includes actual byte integrity and legacy alignment
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_acquisition_windows.py -v
       - run: |
           mkdir -p output
           python - <<'PY'
