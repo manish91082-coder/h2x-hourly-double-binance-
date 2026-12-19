@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: h2x-acquisition-pilot
   cancel-in-progress: false
@@ -15,6 +16,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-corrected-baseline-50360295293
+          run-id: 50360295293
+          github-token: ${{ github.token }}
+          path: baseline
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_acquisition_windows.py -v
       - run: |
           python - <<'PY'
@@ -24,7 +31,7 @@ jobs:
           from H2X_HOURLY_DOUBLE.acquisition_windows import plan
           from H2X_HOURLY_DOUBLE.window_registry import validate
           files=list(Path("baseline").rglob("historical_dataset_manifest_crypto_scope.json"))
-          assert len(files)==1
+          assert len(files)==1, f"Expected one baseline manifest, found {len(files)}"
           symbols=json.loads(files[0].read_text())["symbols_valid"]
           # Fixed pilot range, deliberately before the legacy 07:31 UTC window.
           windows=plan(1797663600000+60000,[],3)
