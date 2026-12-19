@@ -168,3 +168,6 @@ Run 50464896209 SUCCESS, 9 tests, 6433 records, 2160 bins, 14 requests, all thre
 
 ## CP-0050 — causal validation and synchronized universe
 Run 50465232451 SUCCESS, 12 tests, 6343 trades, 2160 bins, 177 feature rows, 13 requests, three adjacent boundary passes, artifact 17300771414. Panel source 4e04e5e6d3c6a44b38d53b3f78f4e4726c2e0f79, tests 67fff9438d0f92d4bdcae7ce538254c91c51b1db, workflow a07831a04e0d5c5f2ec54c97ad6e351688bf01c7. Sequential bounded 28-symbol collection, common hour, expected 20160 bins, 1652 feature rows, 59 panel timestamps. CI pending; missing returns explicit, independent coverage and executable quotes unverified. No live orders or risk changes.
+
+## CP-0051 — panel quality diagnostics
+Run 50465706355 still in progress at check. Panel quality source ef5d744a67c7df293a9110bed3a9d16bf1d3a061 and dedicated tests added. Descriptive missingness and median observed returns only; no predictive or execution claims. Next verify 28-symbol artifact and integrate quality tests and diagnostics in offline artifact audit. No live orders or risk changes.
