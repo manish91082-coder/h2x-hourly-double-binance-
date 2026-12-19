@@ -1,0 +1,20 @@
+name: H2X panel quality regression
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-panel-quality.yml'
+      - 'H2X_HOURLY_DOUBLE/panel_quality.py'
+      - 'H2X_HOURLY_DOUBLE/tests/test_panel_quality.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_panel_quality.py -v
