@@ -1,0 +1,18 @@
+import unittest
+from H2X_HOURLY_DOUBLE.window_registry import validate
+
+def w(t,i):
+    return {"start_ms":t,"end_ms":t+3600000,"artifact_id":i,"sha256":"a"*64}
+
+class RegistryTests(unittest.TestCase):
+    def test_adjacent(self):
+        self.assertEqual(validate([w(3600000,2),w(0,1)]),[w(0,1),w(3600000,2)])
+    def test_overlap(self):
+        with self.assertRaises(ValueError):
+            validate([w(0,1),w(0,2)])
+    def test_duplicate_artifact(self):
+        with self.assertRaises(ValueError):
+            validate([w(0,1),w(3600000,1)])
+    def test_digest(self):
+        with self.assertRaises(ValueError):
+            validate([dict(w(0,1),sha256="bad")])
