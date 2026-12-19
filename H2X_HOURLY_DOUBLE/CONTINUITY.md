@@ -233,3 +233,11 @@ Expansion workflow commit a6037bc179685cc21928b0e57a60dad3733bc67c configures se
 
 ## CP-0079–0081 — targeted acquisition recovery
 Expansion 50502977825 completed with batches 1,2,3,5,6 successful (artifacts 17315957199,17316187470,17316358851,17317122120,17317965564), batches 0 and 4 failed page budget exhausted. Configurable bounded pagination source 0299604277eba6d3b31c49cd25d7f69ecb14313b, default 120, max 600. Batch 0 recovery workflow bc6e2c99e90ef9053176f9c3c9408dd8618001c0 run 50505385978 SUCCESS artifact 17317022355. Batch 4 targeted retry commit 3e8cc960d6e79dcfc75db2abead70b0a44bf2803 pending verification. Pilot plus six successful expansion batches represent 21 of 24 planned hours, 423360 bins, not yet reconciled contiguous or independently source-verified. Next verify remaining recovery and cross-artifact manifest/coverage, then multi-hour predictive research and MAF. No live orders or risk changes.
+
+
+## CP0082–CP0087 — daily reconciliation and exploratory prediction
+- CP0082 daily_reconcile.py 63ddd02db627034458754c731a7fe12eeebaf627; CP0083 recovery run 50516267612 success, artifact 17321908116; 24 planned hours acquired.
+- CP0084 corrected causal minute alignment to minutes 2–60, 10bfe504647ab4226c7e288c32308c12537c3e0f; workflow trigger 20f7365afe156b3defaf5003ab37849d9b67ddcf.
+- CP0085 daily reconciliation run 50522519940 success: 24 hours, 28 assets, 1416 timestamps, SHA256 integrity verified; independent exchange completeness not verified.
+- CP0086 daily benchmark run 50526591426 success: train 37576, validation 18760, test 18816, purged 112. Test MAE bps zero/mean/persistence/linear: 60s 13.559/13.635/19.459/13.636; 300s 30.015/30.051/33.770/30.069. No robust edge or executable returns established.
+- CP0087 multivariate ridge source 44762b60239176be5fcc7a1115212f0b0527d2e8; three regression tests d49aab76fc396c7d49f71856987e8f6746c5d5f8; CI 22dd83acb6d2ae597a60a81be7d08e890c13c608 pins NumPy 2.2.6 and evaluates 3 ridge strengths plus baselines. Results pending. Previously viewed holdout is exploratory, not independent confirmation; reserve fresh dates before selection claims. No live orders, no risk changes. Next verify CI and acquire independent validation windows. 75 previously verified distinct tests; three new tests pending.
