@@ -21,6 +21,7 @@ jobs:
           path: input
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_research_labels.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_price_age.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_dataset_join.py -v
       - run: |
           mkdir -p output
           python - <<'PY'
@@ -54,6 +55,11 @@ jobs:
                   age_counts[symbol][cap]=sum(a.get(t) is not None and a.get(t-60000) is not None for t in (r["available_at_ms"] for r in panel))
           Path("output/age_counts.json").write_text(json.dumps(age_counts))
           print(json.dumps({"age_coverage":{cap:sum(x[cap] for x in age_counts.values()) for cap in (5000,10000,15000,30000)}}))
+          from H2X_HOURLY_DOUBLE.dataset_join import join, partition
+          joined=list(join(panel,all_labels))
+          parts=partition(joined,panel[35]["available_at_ms"],panel[47]["available_at_ms"])
+          print(json.dumps({"joined":len(joined),"partitions":{k:len(v) for k,v in parts.items()},"valid_partitions":{k:sum(r["outcome"]["print_return"] is not None for r in v) for k,v in parts.items()}}))
+          Path("output/partition_diagnostic.json").write_text(json.dumps(parts))
           Path("output/labels.json").write_text(json.dumps(all_labels))
           print(json.dumps({"label_count":sum(map(len,all_labels.values())),"valid_labels":sum(x["print_return"] is not None for rows in all_labels.values() for x in rows)}))
           print(json.dumps(report))
