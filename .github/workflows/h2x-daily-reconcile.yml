@@ -1,0 +1,77 @@
+name: H2X daily reconciliation
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-daily-reconcile.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-pilot-50488717667
+          run-id: 50488717667
+          github-token: ${{ github.token }}
+          path: input/0
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-recovery-50505385978
+          run-id: 50505385978
+          github-token: ${{ github.token }}
+          path: input/1
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-1
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/2
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-2
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/3
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-3
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/4
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-5
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/5
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-expansion-50502977825-6
+          run-id: 50502977825
+          github-token: ${{ github.token }}
+          path: input/6
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-recovery-50516267612
+          run-id: 50516267612
+          github-token: ${{ github.token }}
+          path: input/7
+      - run: |
+          mkdir -p output
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from H2X_HOURLY_DOUBLE.daily_reconcile import reconcile
+          report=reconcile("input",1797663600000)
+          print(json.dumps(report))
+          Path("output/daily-audit.json").write_text(json.dumps(report,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-daily-audit-${{ github.run_id }}
+          path: output/
