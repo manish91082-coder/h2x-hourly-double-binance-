@@ -18,3 +18,17 @@ def validate(windows):
         ids.add(w["artifact_id"])
         previous_end=end
     return ordered
+
+
+def verify_artifact(window, path):
+    """Verify exact artifact bytes before accepting a manifest entry."""
+    import hashlib
+    import hmac
+    validate([window])
+    digest=hashlib.sha256()
+    with open(path,"rb") as stream:
+        for chunk in iter(lambda:stream.read(1024*1024),b""):
+            digest.update(chunk)
+    if not hmac.compare_digest(digest.hexdigest(),window["sha256"]):
+        raise ValueError("artifact digest mismatch")
+    return True
