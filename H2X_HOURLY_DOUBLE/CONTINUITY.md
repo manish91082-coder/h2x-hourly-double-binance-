@@ -159,3 +159,6 @@ Source a44edb041cac1676d53e81f1641d7b2f98a8a8b7, tests 68eb0f76091693abe23f54fba
 
 ## CP-0046 — bounded full-hour collection
 CP-0045 pilot run 50460794710 SUCCESS, 3 tests, 89 aggregate records, 36 bins, artifact 17298519406. Pagination source 089a93b37ec9577cb0fe355a50f93bbf0665978a, tests 4ce1d6d215d9f0acc97752cf1f107281c9a9ee3a, full-hour workflow bc2b74424a45dc306e9dd641f7703e9ce6ed56ff. Three symbols, 2160 planned bins, max 120 pages per symbol, raw pages hashed. Short page and right boundary do not independently establish completeness; left boundary unverified. Next verify CI and collection, audit boundary evidence. No live orders or policy changes.
+
+## CP-0047 — full-hour results and boundary audit
+Run 50464721893 SUCCESS, 6 tests, 6402 aggregate records, 2160 bins, 8 pages, artifact 17299464769. Boundary audit source f02e48858f06d699f42e697b4ee698a8af7c30ad, tests cd4f22f87857c75fb1f802ef73fe9cd4d7d22931, workflow ae17ed1910073b46a1c87ce4d3455fdebd633f62. Adjacent API evidence is not independent exchange completeness. Next verify boundary run and advanced causal features before scaling. No live orders or risk changes.
