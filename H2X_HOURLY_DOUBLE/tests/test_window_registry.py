@@ -16,3 +16,17 @@ class RegistryTests(unittest.TestCase):
     def test_digest(self):
         with self.assertRaises(ValueError):
             validate([dict(w(0,1),sha256="bad")])
+
+    def test_actual_bytes(self):
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        from H2X_HOURLY_DOUBLE.window_registry import verify_artifact
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"artifact"
+            p.write_bytes(b"market data")
+            entry=dict(w(0,1),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+            self.assertTrue(verify_artifact(entry,p))
+            p.write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                verify_artifact(entry,p)
