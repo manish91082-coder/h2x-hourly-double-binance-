@@ -186,3 +186,5 @@ Run 50466371132: 959/1652 valid returns, 693 missing; 58 insufficient coverage, 
 
 ## CP-0056 — label validation and bounded price age
 Run 50466541493 SUCCESS, 3 tests, 3192 labels, 1852 valid, 1340 missing, artifact 17301461154. Price age source a4ac3bc0d58ec759321710ac29b25637d84e3027, tests 309d6cd32955fae860646160d317c63d6edffd7b, workflow 34f5551e4ffb40349bac6a38a118450534e7c5b0. Compare conservative age upper bounds 5/10/15/30 seconds on same panel; no future fill or executable quote claims. Next verify CI and coverage, then chronological joins. No live orders or risk changes.
+
+CP-0056 verified result: run 50466914495 SUCCESS; label and age tests 3+3 passed, artifact 17301795143. Endpoint pairs out of 1652 at conservative age caps 5/10/15/30s: 959/1288/1431/1586. Coverage improvement is not predictive or execution improvement. Preserve strict baseline; no age cap selected for trading. Next implement timestamp-keyed joins and purged chronological partitions; one-hour sample diagnostic only.
