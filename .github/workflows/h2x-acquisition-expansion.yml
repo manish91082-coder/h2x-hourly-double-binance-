@@ -1,0 +1,59 @@
+name: H2X contiguous historical acquisition
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-acquisition-expansion.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: h2x-acquisition-expansion
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-corrected-baseline-50360295293
+          run-id: 50360295293
+          github-token: ${{ github.token }}
+          path: baseline
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_acquisition_windows.py -v
+      - run: |
+          python - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          from H2X_HOURLY_DOUBLE.acquire_window import acquire
+          from H2X_HOURLY_DOUBLE.acquisition_windows import plan
+          from H2X_HOURLY_DOUBLE.window_registry import validate
+          files=list(Path("baseline").rglob("historical_dataset_manifest_crypto_scope.json"))
+          assert len(files)==1, f"Expected one baseline manifest, found {len(files)}"
+          symbols=json.loads(files[0].read_text())["symbols_valid"]
+          # Fixed pilot range, deliberately before the legacy 07:31 UTC window.
+          windows=plan(1797663600000-3*3600000*(1+${{ matrix.batch }})+60000,[],3)
+          assert all(w["end_ms"]<=1797665460000 for w in windows)
+          registry=[]
+          for w in windows:
+              dest=Path("pilot")/str(w["start_ms"])
+              m=acquire(w["start_ms"],w["end_ms"],symbols,dest)
+              for name,digest in m["files"].items():
+                  assert hashlib.sha256((dest/name).read_bytes()).hexdigest()==digest
+              registry.append(dict(w,artifact_id=str(w["start_ms"]),sha256=hashlib.sha256((dest/"manifest.json").read_bytes()).hexdigest()))
+          validate(registry)
+          Path("pilot/registry.json").write_text(json.dumps(registry,indent=2))
+          print(json.dumps({"windows":len(registry),"assets":len(symbols),"bins":len(registry)*len(symbols)*720}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-expansion-${{ github.run_id }}-${{ matrix.batch }}
+          path: pilot
+          retention-days: 30
