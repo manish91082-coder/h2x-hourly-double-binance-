@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/h2x-daily-reconcile.yml'
+      - 'H2X_HOURLY_DOUBLE/daily_reconcile.py'
   workflow_dispatch:
 permissions:
   contents: read
