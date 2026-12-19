@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import statistics
 from pathlib import Path
 from .historical_backtest import _load_candles, INTERVAL_MS
 
@@ -80,7 +81,21 @@ def run(manifest_path, data_dir):
                        "costed_relaxed_multiple":hourly_bound(bars, 0.0003, 0.001),
                        "chronological_multiple":chronological_oracle(bars),
                        "chronological_costed_multiple":chronological_oracle(bars, 0.0003, 0.001)})
-    return {"mode":"NONCAUSAL_RELAXED_DIAGNOSTIC_ONLY", "symbols":len(data),
+    keys = ("frictionless_relaxed_multiple", "costed_relaxed_multiple",
+            "chronological_multiple", "chronological_costed_multiple")
+    distributions = {}
+    for key in keys:
+        values = sorted(x[key] for x in cycles)
+        distributions[key] = {
+            "min": values[0], "median": statistics.median(values),
+            "p95_nearest_rank": values[math.ceil(.95*len(values))-1],
+            "p99_nearest_rank": values[math.ceil(.99*len(values))-1],
+            "max": values[-1],
+            "threshold_counts": {str(t):sum(v>=t for v in values)
+                                 for t in (1.01,1.02,1.05,1.1,1.25,1.5,2.0)},
+            "doubling_hours": [x for x in cycles if x[key]>=2],
+        }
+    return {"distributions":distributions, "mode":"NONCAUSAL_RELAXED_DIAGNOSTIC_ONLY", "symbols":len(data),
             "hours":len(cycles), "frictionless_hits":sum(x["frictionless_relaxed_multiple"]>=2 for x in cycles),
             "costed_hits":sum(x["costed_relaxed_multiple"]>=2 for x in cycles),
             "chronological_hits":sum(x["chronological_multiple"]>=2 for x in cycles),
