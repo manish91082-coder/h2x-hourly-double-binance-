@@ -30,3 +30,27 @@ class RegistryTests(unittest.TestCase):
             p.write_bytes(b"changed")
             with self.assertRaises(ValueError):
                 verify_artifact(entry,p)
+
+    def test_legacy_alignment(self):
+        entry=w(60000,1)
+        with self.assertRaises(ValueError):
+            validate([entry])
+        self.assertEqual(validate([entry],legacy=True),[entry])
+        with self.assertRaises(ValueError):
+            validate([w(1,1)],legacy=True)
+
+    def test_legacy_bytes(self):
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        from H2X_HOURLY_DOUBLE.window_registry import verify_artifact
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"artifact"
+            p.write_bytes(b"legacy")
+            entry=dict(w(60000,1),sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+            self.assertTrue(verify_artifact(entry,p,legacy=True))
+            with self.assertRaises(ValueError):
+                verify_artifact(entry,p)
+            p.write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                verify_artifact(entry,p,legacy=True)
