@@ -1,0 +1,45 @@
+name: H2X offline panel audit
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-panel-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-microstructure-50465706355
+          run-id: 50465706355
+          github-token: ${{ github.token }}
+          path: input
+      - run: |
+          mkdir -p output
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import Counter
+          from H2X_HOURLY_DOUBLE.panel_quality import summarize
+          from H2X_HOURLY_DOUBLE.regime_diagnostics import describe
+          from H2X_HOURLY_DOUBLE.market_regime import classify
+          files=list(Path("input").rglob("panel.json"))
+          assert len(files)==1
+          panel=json.loads(files[0].read_text())
+          assert len(panel)==59 and all(len(r["assets"])==28 for r in panel)
+          quality=list(summarize(panel))
+          regimes=[classify(r) for r in panel]
+          diagnostics=list(describe(panel))
+          report={"rows":len(panel),"valid_returns":sum(r["valid_count"] for r in quality),"total_returns":1652,"regimes":dict(Counter(r["regime"] for r in regimes)),"predictive_validated":False}
+          Path("output/audit.json").write_text(json.dumps({"summary":report,"quality":quality,"regimes":regimes,"diagnostics":diagnostics},indent=2))
+          print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-panel-audit-${{ github.run_id }}
+          path: output/
