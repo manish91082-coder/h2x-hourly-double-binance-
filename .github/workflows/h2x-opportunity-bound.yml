@@ -17,6 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_opportunity_bound.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_forensic_oracle.py -v
       - uses: actions/download-artifact@v4
         with:
           name: h2x-historical-1m-dataset-and-backtest-50245022114
