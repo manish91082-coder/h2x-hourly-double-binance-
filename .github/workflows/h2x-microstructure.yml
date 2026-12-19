@@ -6,10 +6,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   pilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,6 +20,13 @@ jobs:
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_trade_pagination.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_trade_boundary_audit.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_causal_micro_features.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_cross_asset_panel.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-corrected-baseline-50360295293
+          run-id: 50360295293
+          github-token: ${{ github.token }}
+          path: baseline
       - name: Public bounded sample
         run: |
           mkdir -p evidence
@@ -32,8 +40,14 @@ jobs:
           p=Path("evidence")
           end=(int(time.time())//60-1)*60000
           start=end-3600000
+          from H2X_HOURLY_DOUBLE.cross_asset_panel import align
+          manifests=list(Path("baseline").rglob("historical_dataset_manifest_crypto_scope.json"))
+          assert len(manifests)==1
+          symbols=json.loads(manifests[0].read_text())["symbols_valid"]
+          assert len(symbols)==len(set(symbols))==28
           summary={}
-          for symbol in ("DOGEUSDT","PEPEUSDT","TRUMPUSDT"):
+          series={}
+          for symbol in symbols:
               base="https://data-api.binance.vision/api/v3/aggTrades"
               requests=[]
               def fetch(params):
@@ -62,6 +76,11 @@ jobs:
               meta["causal_rows"]=len(causal)
               meta.update(start_ms=start,end_ms=end,count=len(rows),bins=len(features),requests=requests)
               summary[symbol]=meta
+              series[symbol]=causal
+          panel=align(series,symbols,start,end)
+          assert len(panel)==59
+          (p/"panel.json").write_text(json.dumps(panel))
+          print(json.dumps({"assets":len(series),"panel_rows":len(panel),"feature_rows":sum(map(len,series.values())),"bins":sum(x["bins"] for x in summary.values()),"boundary_pass":sum(x["boundary_audit"]["adjacent_boundaries_verified"] for x in summary.values())}))
           (p/"summary.json").write_text(json.dumps(summary,indent=2))
           print(json.dumps(summary))
           PY
