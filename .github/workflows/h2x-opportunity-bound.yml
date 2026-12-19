@@ -1,4 +1,4 @@
-name: H2X constrained oracle V4
+name: H2X constrained oracle V5
 on:
   push:
     paths:
@@ -32,6 +32,13 @@ jobs:
           run-id: 50360295293
           github-token: ${{ github.token }}
           path: baseline
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_oracle_v5.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: h2x-exchange-evidence-50459955382
+          run-id: 50459955382
+          github-token: ${{ github.token }}
+          path: exchange-evidence
       - name: Compute noncausal diagnostic
         run: |
           set -euo pipefail
@@ -44,6 +51,7 @@ jobs:
           python -m H2X_HOURLY_DOUBLE.forensic_oracle --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --output diagnostic/forensic.json
           python -m H2X_HOURLY_DOUBLE.forensic_capital_audit --input diagnostic/forensic.json --output diagnostic/capital-audit.json
           python -m H2X_HOURLY_DOUBLE.constrained_oracle --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --output diagnostic/constrained.json
+          python -m H2X_HOURLY_DOUBLE.oracle_v5 --manifest "${filtered[0]}" --data-dir "$root/historical/raw" --evidence exchange-evidence/parsed.json --output diagnostic/oracle-v5.json
           git rev-parse HEAD > diagnostic/source-commit.txt
           sha256sum "${filtered[0]}" > diagnostic/manifest-sha256.txt
       - uses: actions/upload-artifact@v4
