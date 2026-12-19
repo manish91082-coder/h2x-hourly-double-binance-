@@ -183,3 +183,6 @@ Run 50465706355 SUCCESS, 15 tests, 28 assets, 20160 bins, 1652 feature rows, 59 
 
 ## CP-0055 — missingness and offline labels
 Run 50466371132: 959/1652 valid returns, 693 missing; 58 insufficient coverage, 1 neutral; artifact 17301440987. Label source 622e8df2824285122e4938949e082e6950f7d3e0, tests e0c1784498aec54b681f47d837ec26345bf5706f, workflow 75b7bece9c556a1756bd581401918dc9dd0c2e32. Workflow run not yet visible. Labels are nonexecutable print returns at 60/300 seconds, explicit maturity and missing endpoints; not yet joined to causal features. Next verify CI, reconcile labels, assess stale-print alternatives and chronological split. No live orders or risk changes.
+
+## CP-0056 — label validation and bounded price age
+Run 50466541493 SUCCESS, 3 tests, 3192 labels, 1852 valid, 1340 missing, artifact 17301461154. Price age source a4ac3bc0d58ec759321710ac29b25637d84e3027, tests 309d6cd32955fae860646160d317c63d6edffd7b, workflow 34f5551e4ffb40349bac6a38a118450534e7c5b0. Compare conservative age upper bounds 5/10/15/30 seconds on same panel; no future fill or executable quote claims. Next verify CI and coverage, then chronological joins. No live orders or risk changes.
