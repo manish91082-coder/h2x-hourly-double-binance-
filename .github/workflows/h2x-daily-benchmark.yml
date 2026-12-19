@@ -7,6 +7,8 @@ on:
       - 'H2X_HOURLY_DOUBLE/tests/test_multivariate_baseline.py'
       - 'H2X_HOURLY_DOUBLE/relative_strength.py'
       - 'H2X_HOURLY_DOUBLE/tests/test_relative_strength.py'
+      - 'H2X_HOURLY_DOUBLE/nonlinear_baseline.py'
+      - 'H2X_HOURLY_DOUBLE/tests/test_nonlinear_baseline.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -68,6 +70,7 @@ jobs:
       - run: python -m pip install numpy==2.2.6
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_multivariate_baseline.py -v
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_relative_strength.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_nonlinear_baseline.py -v
       - run: |
           mkdir -p output
           python - <<'PY'
@@ -100,6 +103,10 @@ jobs:
           cross={'validation':[multi(parts['train'],parts['validation'],h,features=CROSS_FEATURES) for h in (60,300)],'test':[multi(parts['train'],parts['test'],h,features=CROSS_FEATURES) for h in (60,300)],'exploratory_reused_holdout':True}
           print(json.dumps(cross))
           Path('output/cross-asset.json').write_text(json.dumps(cross,indent=2))
+          from H2X_HOURLY_DOUBLE.nonlinear_baseline import benchmark as nonlinear
+          nl={'validation':[nonlinear(parts['train'],parts['validation'],h) for h in (60,300)],'test':[nonlinear(parts['train'],parts['test'],h) for h in (60,300)],'exploratory_reused_holdout':True}
+          print(json.dumps(nl))
+          Path('output/nonlinear.json').write_text(json.dumps(nl,indent=2))
           PY
       - uses: actions/upload-artifact@v4
         with:
