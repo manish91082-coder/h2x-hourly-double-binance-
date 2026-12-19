@@ -1,0 +1,42 @@
+name: H2X exchange evidence
+on:
+  push:
+    paths:
+      - '.github/workflows/h2x-exchange-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_exchange_filter_evidence.py -v
+      - name: Collect public snapshot
+        run: |
+          mkdir -p evidence
+          url=https://data-api.binance.vision/api/v3/exchangeInfo
+          curl --fail --silent --show-error --max-time 60 "$url" -o evidence/raw.json
+          printf '%s\n' "$url" > evidence/source.txt
+          date -u +%Y-%m-%dT%H:%M:%SZ > evidence/observed-at.txt
+          sha256sum evidence/raw.json > evidence/sha256.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from H2X_HOURLY_DOUBLE.exchange_filter_evidence import parse_snapshot
+          p=Path("evidence")
+          raw=json.loads((p/"raw.json").read_text())
+          symbols="EDENUSDT EGLDUSDT FRAXUSDT HYPEUSDT INITUSDT PEPEUSDT STRKUSDT TAOUSDT WLDUSDT".split()
+          result=parse_snapshot(raw,(p/"observed-at.txt").read_text().strip(),symbols)
+          (p/"parsed.json").write_text(json.dumps(result,indent=2))
+          print(json.dumps(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-exchange-evidence-${{ github.run_id }}
+          path: evidence/
+          if-no-files-found: error
