@@ -150,3 +150,6 @@ Quantity sensitivity source c9ae914e3d544dc011a66fed71b5e05b1519b9f4, tests 5ace
 
 ## CP-0044 — expanded exchange evidence and V5
 Run 50459955382 SUCCESS, six tests passed, 28/28 symbols, artifact 17298178722. DOGEUSDT PEPEUSDT TRUMPUSDT current minimum 1 USDT, remaining 25 minimum 5. V5 source 5f39035a590bd1b4c1b3f76b9ef0dbc8f368a3c7, tests a7c1fabd0217d8e63cefb03d007734bd89b6a43d, workflow a514afcf06f80bddf7fc0d126c918d52001d4b65. Restricted noncausal single-minute current-filter counterfactual only; no historical filter proof, price tick validation, liquidity or stop sizing. Next verify run and audit results. No live orders or risk changes.
+
+## CP-0044 result — V5 verified
+Run 50460374410 SUCCESS, 18 tests passed, artifact 17298343760. 720 hours, 720 hours with hindsight trades, zero doubling hits, maximum multiple 1.3052889845206812. Current-filter counterfactual only; historical execution unverified. Next prioritize public aggregate-trade data provenance and causal 5-second feature construction, without treating trades as executable quotes. No live orders or policy changes.
