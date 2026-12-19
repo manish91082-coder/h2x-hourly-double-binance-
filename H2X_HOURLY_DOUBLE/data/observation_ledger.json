@@ -3,9 +3,9 @@
   "formal_window_end_exclusive_utc": "2027-01-17T18:00:00Z",
   "formal_window_start_utc": "2026-12-18T18:00:00Z",
   "formal_window_status": "IN_PROGRESS",
-  "last_processed_run_id": "50399288745",
-  "last_processed_snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-18.jsonl",
-  "last_update_utc": "2026-12-18T23:12:49.916389+00:00",
+  "last_processed_run_id": "50425157067",
+  "last_processed_snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-19.jsonl",
+  "last_update_utc": "2026-12-19T02:26:17.136613+00:00",
   "late_or_out_of_order_attempts": [],
   "post_window_attempts": [],
   "prestart_attempts": [],
@@ -47,15 +47,36 @@
       "status": "SUCCESS",
       "symbols_valid": 4,
       "workflow_run_id": "50399288745"
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-18T23:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-19T00:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "collected_at_utc": "2026-12-19T02:26:16.921767+00:00",
+      "cycle_start_utc": "2026-12-19T01:26:14.266089+00:00",
+      "slot_utc": "2026-12-19T01:00:00Z",
+      "snapshot_status": "DATA_VALID",
+      "status": "SUCCESS",
+      "symbols_valid": 4,
+      "workflow_run_id": "50425157067"
     }
   ],
   "summary": {
     "failed_slots": 0,
-    "missed_slots": 3,
+    "missed_slots": 5,
     "partial_slots": 0,
-    "recorded_slots": 5,
-    "remaining_slots": 715,
-    "success_slots": 2
+    "recorded_slots": 8,
+    "remaining_slots": 712,
+    "success_slots": 3
   },
   "target_days": 30,
   "target_slots": 720,
