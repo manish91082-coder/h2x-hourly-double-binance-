@@ -200,3 +200,6 @@ Run 50467508340 SUCCESS, 11 tests, artifact 17301612017. Joint-valid nonpurged c
 
 ## CP-0062 — byte integrity
 CP-0061 run 50467800439 SUCCESS 15 tests, artifact 17302025378; 59 cumulative distinct tests. Byte integrity implementation 89bc2e5002a6047d5b514dab4915e4258259677c, tamper regression 7c4b4c4061ac8f1b6f832a169b9cdefa6e57830d, CI trigger a54b90ada5799608285066c3baffb6d346fdfd0b. Actual hash comparison streams 1 MiB chunks; not yet integrated with acquisition manifest. CI result pending verification. Acquisition workflow search returned no matches; inspect original run metadata next. No new collection, live orders or risk changes.
+
+## CP-0063 — integrity pass and provenance quarantine
+Run 50467958127 SUCCESS, 16 tests, 60 cumulative distinct tests, artifact 17301906504. Original acquisition run 50465706355 logs report start 1797665460000 and end 1797669060000 (UTC 2026-12-19T07:31:00.000Z to 2026-12-19T08:31:00.000Z), later than run log date 2026-12-19. Window also not UTC-hour aligned. Quarantine original microstructure dataset and derivative predictive evidence pending independent provenance and clock verification; do not silently relabel timestamps. No new acquisition or model training on quarantined data. Next implement explicit as-of temporal validation and identify original acquisition source. No live orders or risk changes.
