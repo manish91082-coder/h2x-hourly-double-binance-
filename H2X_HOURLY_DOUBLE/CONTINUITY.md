@@ -141,3 +141,6 @@ Run 50436053513 SUCCESS, 11 tests passed, artifact 17288850824: 39 BUY transacti
 
 ## CP-0041/0042 — exchange evidence collection
 V4 run 50443512798 SUCCESS, 15 tests passed, 720 hours, zero hits, max multiple 1.0, artifact 17292115177. Parser 152f21ce6afcf1d341b5fdeae9c277833d22b61e; tests 6f20769e1b6f77371b019a1036333a82cce0fa69; public read-only snapshot workflow 3b5db13c85fe78979ea9ad148ec7cdbd2521ef23. Nine forensic symbols targeted; raw snapshot, UTC observation timestamp, source URL and SHA256 retained. Current evidence never proves historical filters. Next verify run, inspect filter fields and implement quantity feasibility checks. No live orders or risk changes.
+
+## CP-0042 result — current exchange snapshot verified
+Run 50454708587 SUCCESS, 3 tests, artifact 17295744702. Logged observation 2026-12-19T06:30:56Z (timestamp is runner-reported; reconcile clock if needed). All nine symbols present and TRADING. PEPEUSDT NOTIONAL min 1 USDT, other eight 5 USDT. LOT_SIZE steps: EDEN .1, EGLD .01, FRAX .1, HYPE .001, INIT .1, PEPE 1, STRK .01, TAO .0001, WLD .1. Universal 5 USDT assumption is not current exchange-wide evidence. Do not alter historical replay or risk policy; next implement symbol-specific offline quantity checks and broaden current snapshot to 28 symbols. Historical applicability and fills remain unverified. No live orders.
