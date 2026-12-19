@@ -1,13 +1,13 @@
 """Offline manifest validation; does not initiate acquisition."""
 import re
 
-def validate(windows):
+def validate(windows, *, legacy=False):
     ordered=sorted(windows,key=lambda w:w["start_ms"])
     previous_end=None
     ids=set()
     for w in ordered:
         start,end=w["start_ms"],w["end_ms"]
-        if type(start) is not int or type(end) is not int or start%3600000 or end-start!=3600000:
+        if type(start) is not int or type(end) is not int or start<0 or start%(60000 if legacy else 3600000) or end-start!=3600000:
             raise ValueError("invalid hourly window")
         if previous_end is not None and start<previous_end:
             raise ValueError("overlapping window")
