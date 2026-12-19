@@ -144,3 +144,6 @@ V4 run 50443512798 SUCCESS, 15 tests passed, 720 hours, zero hits, max multiple 
 
 ## CP-0042 result — current exchange snapshot verified
 Run 50454708587 SUCCESS, 3 tests, artifact 17295744702. Logged observation 2026-12-19T06:30:56Z (timestamp is runner-reported; reconcile clock if needed). All nine symbols present and TRADING. PEPEUSDT NOTIONAL min 1 USDT, other eight 5 USDT. LOT_SIZE steps: EDEN .1, EGLD .01, FRAX .1, HYPE .001, INIT .1, PEPE 1, STRK .01, TAO .0001, WLD .1. Universal 5 USDT assumption is not current exchange-wide evidence. Do not alter historical replay or risk policy; next implement symbol-specific offline quantity checks and broaden current snapshot to 28 symbols. Historical applicability and fills remain unverified. No live orders.
+
+## CP-0043 — quantity precision and expanded evidence
+Quantity sensitivity source c9ae914e3d544dc011a66fed71b5e05b1519b9f4, tests 5acee8a3394bda3fdf8beea8bf3236a64453a68a. Workflow 35e795d7889c6c17dc28f3802d6df3210d4eeb92 derives 28 unique symbols from corrected baseline manifest, adds quantity tests. Limit-order quantity/notional subset only, not full exchange validation. Current filters never prove historical applicability. Next verify run, then V5 current-filter sensitivity replay; no live orders or risk changes.
