@@ -40,3 +40,20 @@ class QuoteEntryAuditTests(unittest.TestCase):
         })
         with self.assertRaisesRegex(ValueError, "duplicate quote"):
             audit(manifest, rows + rows[:1])
+
+        diagnostic = audit(manifest, rows, hold_ms=500)["standalone_round_trip_probes"]
+        self.assertEqual(diagnostic["outcomes"], {
+            "EXIT_QUOTE_UNAVAILABLE": 1, "ROUND_TRIP_SIZE_REJECTED": 1,
+        })
+        self.assertIsNone(diagnostic["max_pnl_usdt"])
+
+        rows[1]["askQty"] = "20"
+        rows[2].update(
+            bidPrice="1.02", askPrice="1.03",
+            request_started_utc=(start + timedelta(seconds=3)).isoformat(),
+            received_utc=(start + timedelta(seconds=3, milliseconds=10)).isoformat(),
+        )
+        diagnostic = audit(manifest, rows, hold_ms=500)["standalone_round_trip_probes"]
+        self.assertEqual(diagnostic["outcomes"]["MODELED_ROUND_TRIP"], 1)
+        self.assertEqual(diagnostic["profitable_probes"], 1)
+        self.assertFalse(diagnostic["capital_path_reconciled"])
