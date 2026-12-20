@@ -50,3 +50,9 @@ jobs:
 
       - name: Run H2X deterministic tests
         run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -v
+
+      - name: Audit quote entry feasibility on the pinned public smoke
+        run: >
+          python -m H2X_HOURLY_DOUBLE.quote_entry_audit
+          H2X_HOURLY_DOUBLE/data/intrahour/2026-12-20/session_50591348037.json
+          H2X_HOURLY_DOUBLE/data/intrahour/2026-12-20/session_50591348037.quotes.jsonl.gz
