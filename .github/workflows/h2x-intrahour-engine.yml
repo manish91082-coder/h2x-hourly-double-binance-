@@ -124,6 +124,7 @@ jobs:
       - name: Reconcile fixed and rolling 24-hour quote coverage
         env:
           SESSION_ID: ${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           mapfile -t manifests < <(find H2X_HOURLY_DOUBLE/data/intrahour -type f -name 'session_*.json' | sort)
@@ -150,6 +151,16 @@ jobs:
           python -m H2X_HOURLY_DOUBLE.forward_quote_coverage "$rolling_start" "${manifests[@]}" \
             > quote-coverage-rolling.json
 
+          if [[ "$EVENT_NAME" == "schedule" ]]; then
+            for window in fixed rolling; do
+              window_start=$(python -c 'import json, sys; r=json.load(open(sys.argv[1])); print(r["window_start_utc"] if r["session_manifest_coverage_complete"] else "")' "quote-coverage-$window.json")
+              if [[ -n "$window_start" ]]; then
+                python -m H2X_HOURLY_DOUBLE.verified_quote_window "$window_start" "${manifests[@]}" \
+                  > "quote-window-verified-$window.json"
+              fi
+            done
+          fi
+
       - name: Publish observational quote audit
         uses: actions/upload-artifact@v4
         with:
@@ -158,5 +169,6 @@ jobs:
             quote-round-trip-audit.json
             quote-coverage-fixed.json
             quote-coverage-rolling.json
+            quote-window-verified-*.json
           if-no-files-found: error
           retention-days: 30
