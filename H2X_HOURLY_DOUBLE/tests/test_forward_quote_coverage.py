@@ -50,3 +50,9 @@ class ForwardQuoteCoverageTests(unittest.TestCase):
         self.assertEqual(result["covered_seconds"], 7190)
         with self.assertRaisesRegex(ValueError, "duplicate"):
             coverage([session(0), session(0)], START.isoformat())
+
+    def test_rolling_window_clips_final_second(self):
+        result = coverage([session(i) for i in range(24)], (START + timedelta(seconds=1)).isoformat())
+        self.assertEqual(result["covered_seconds"], 86399)
+        self.assertEqual(result["missing_seconds"], 1)
+        self.assertEqual(result["gaps"][0]["start_utc"], (START + timedelta(days=1)).isoformat())
