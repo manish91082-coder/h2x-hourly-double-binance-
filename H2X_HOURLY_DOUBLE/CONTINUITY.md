@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0120  
+**Checkpoint:** H2X-CP-0121  
 **Date:** 20 December 2026  
 **Cycle duration:** 60 minutes  
 **Response language:** Normal Hindi/Hinglish
@@ -398,3 +398,8 @@ All six 24-hour diagnostic ending capitals are unknown under fail-closed reconci
 ## CP-0120 — first successor runner reached acquisition
 - Reconciled main at 187a3ff0c9be1ab31f5044793b0d6f7307be6de2 against CP-0119 before checking Actions. The original [run 50603841236](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50603841236) was still in acquisition. The same campaign's [dispatch run 50626959792](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50626959792) appeared on that revision, passed its bounded handoff setup and entered acquisition. This confirms the operational successor launch. The actual overlap still requires the two persisted quote files.
 - At inspection neither run exposed completed shard artifacts. No data-completeness pass, candidate market result, hourly 2x proof or 24-hour strategy result. CP-0119's passing CI is software evidence only. The next evidence checkpoint is the first pair of completed shard artifacts, their campaign and shard identities, hashes and actual per-symbol overlap. No duplicate runs or schedules were created. Existing scope and saved Goal remain unchanged.
+
+## CP-0121 — first full capture shard independently verified
+- Campaign [50603841236](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50603841236) shard 0 completed and published [artifact 17367332596](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50603841236/artifacts/17367332596). Independently downloaded and decompressed the ZIP/gzip, matched campaign and shard identity, exact UTC 2026-12-20 08:50:47–13:10:47, and SHA-256 `84496fb22b30900c35c39089a97c4c1d1512cb7d2023dad6ebdd85e5fb80160b`. Verified 93,600 valid unique symbol/poll rows, 30 symbols, 3,120 synchronized batches, max per-symbol receipt gap 5.837494 s and zero gaps over 10 s.
+- [Successor 50626959792](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50626959792) was collecting during this check. Shard 0 alone gives 4 h 20 min of independently verified capture; no measured two-shard handoff or complete 24 h evidence yet. Resume from successor artifact and match exact identities, hashes, filters and staggered receipt overlap. No duplicate run, schedule or restart.
+- Independent workflow review found that a blocked candidate could upload a valid diagnostic JSON while the workflow exited green, and that downloaded shard filenames did not fully bind manifest identities to expected windows. Workflow 21dfb9bd0dce4bbf6d541208ce1c9a7b5b93cfe3 now checks each expected campaign/index and 260-minute duration/3,120-poll plan; it saves diagnostics before failing an unresolved replay. Local positive and negative shell fixtures passed. This applies to future workflow revisions, changes no frozen candidate rule and does not treat a complete modeled replay as target proof. Best-hour reporting measures full UTC end-of-hour equity only. No 2x proof or 24-hour strategy result.
