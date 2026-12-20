@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0115  
+**Checkpoint:** H2X-CP-0116  
 **Date:** 20 December 2026  
 **Cycle duration:** 60 minutes  
 **Response language:** Normal Hindi/Hinglish
@@ -375,3 +375,9 @@ All six 24-hour diagnostic ending capitals are unknown under fail-closed reconci
 - The independent 24-hour comparator starts at 10 USDT and uses the frozen CP-0113 candidate. UTC hour slices carry modeled equity and realized peak forward; day-opening equity resets only at UTC midnight. An unresolved exit suppresses final modeled equity and hourly-hit count. Initial/final partial UTC hours do not count toward the full UTC-hour hit denominator. Derived slices are marked overlap_campaign and never enter the scheduled observation ledger. Filter provenance uses the earliest verified shard receipt and names it a receipt-side bound, not an exchange event timestamp.
 - [CI 50604151581](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50604151581) passed. Tests cover deterministic overlap selection, missing-slot blocking and an all-flat synthetic 24-hour control with 24 scored hours and unchanged 10 USDT. The synthetic fixture is a correctness test, not market evidence.
 - Workflow 848851b78efeb8618c0b6ad02088b09c67357523 adds the pinned evaluator to the last dispatched shard's verification job, after measured quote and handoff gates. The original [campaign run 50603841236](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50603841236) was still collecting shard 0; none of its market artifacts or outcomes was inspected for strategy selection. No live trades, strategy promotion, recurring schedule or added paid expenditure.
+
+
+## CP-0116 — unmocked campaign-scale dry run and UTC edge correctness
+- Fixed the derived evaluation grid for a campaign that begins off the UTC 5-second phase. A remainder shorter than one full bin at a UTC boundary is now identified explicitly as a non-trading tail. The full 24-hour receipt and overlap checks are still required; missing complete bins still block the replay. Only complete UTC hours count toward the hourly 2x denominator. No input observations are synthesized or carried over a bin edge. The candidate, fees, slippage, entry and risk rules are unchanged.
+- Local unmocked end-to-end dry run created six deterministic gzip fixture shards of 93,600 rows each (561,600 rows, 30 symbols, exact 24-hour window with a seven-second start offset). Verified hashes, six source files and five observed handoffs, then ran the full evaluation. The fixture had 23 complete UTC hours, two excluded 3 s and 2 s tails and a flat 10 USDT candidate result, as expected from intentionally flat synthetic prices. Runtime approximately 40 seconds locally. This is a synthetic correctness/throughput result, not financial evidence.
+- [CI 50604562170](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50604562170) passed, including the new offset-boundary test. Final campaign evaluator pin advances to d778fada3c6d298c5746db239f00998b2ff96b17ca719 via 87040ff720b8b0d0aa49cab2d4b38bb74d01a412 before any campaign market artifacts were available. The first capture run [50603841236](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50603841236) remained in progress at inspection. No independent candidate result, formal ledger change, new recurring schedule, live trades or paid spend.
