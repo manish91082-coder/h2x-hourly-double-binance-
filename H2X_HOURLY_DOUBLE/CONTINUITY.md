@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0117  
+**Checkpoint:** H2X-CP-0118  
 **Date:** 20 December 2026  
 **Cycle duration:** 60 minutes  
 **Response language:** Normal Hindi/Hinglish
@@ -386,3 +386,7 @@ All six 24-hour diagnostic ending capitals are unknown under fail-closed reconci
 - Added report-only metrics for the frozen replay: resolved trade count, maximum drawdown on closed modeled equity, quote/trade outcome counts, risk stop counts by slice and net difference from the flat 10 USDT benchmark. An unresolved exit restricts drawdown to the resolved prefix and suppresses comparison to the final baseline. The entry, exit, costs, sizing and completeness gates are unchanged. This is closed-equity drawdown, without intra-position marks.
 - Local regression suite and [CI 50617613749](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50617613749) passed. Candidate report pin is f509096399867091604f1ccd28ab8ba8721273f6, wired by c829e910c47f989705bba4d796be66b2e7c7a7aa. No campaign-market data was used to define this report.
 - The [one-shot campaign 50603841236](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50603841236) was in shard 0 acquisition at 11:10 UTC. No handoff, complete 24-hour coverage or market candidate result verified yet. Research goal is active. No restarted recurring tasks, paid expenditure or live trades.
+
+## CP-0118 — preserve evidence if a successor dispatch fails
+- Acquisition wrapper 5ad6534426e2f2a5b1991e86d2a05f4aa37b7694 now waits for the collector and uploads its shard and exact handoff status before failing the job on a failed or ambiguous successor dispatch. It dispatches only once; do not retry an ambiguous request until GitHub confirms no successor exists. A collector failure still fails closed. Local YAML and shell-step integration using stubbed successful and failed dispatch verified one dispatch, retention of the completed shard and correct final exit status.
+- The in-flight first shard of [50603841236](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50603841236) still uses its launch revision. This change can apply to later dispatches on main and does not change or restart shard 0. At the last poll shard 0 was collecting and no artifacts or handoff were available. No market result, changes to frozen candidate, live trades, additional paid spend or recurring schedules.
