@@ -1,7 +1,7 @@
 {
-  "request_id": "H2X-CP-0015-POST-CI-SMOKE",
-  "requested_at_utc": "2026-12-18T17:46:05Z",
-  "purpose": "Post-fix bounded public-data observer smoke after verified CI run 50352926872; not formal scheduled observation.",
+  "request_id": "H2X-CP-0103-QUOTE-EVIDENCE-SMOKE",
+  "requested_at_utc": "2026-12-20T06:28:26.349Z",
+  "purpose": "Bounded public observer smoke for receipt-bounded top-of-book prices, quantities and captured symbol filters. Excluded from formal scheduled observation.",
   "trigger_source": "push",
   "duration_seconds": 60,
   "poll_interval_seconds": 5,
@@ -36,7 +36,8 @@
   "expected_outputs": [
     "H2X_HOURLY_DOUBLE/data/intrahour/YYYY-MM-DD/session_<id>.jsonl.gz",
     "H2X_HOURLY_DOUBLE/data/intrahour/YYYY-MM-DD/session_<id>.json",
-    "H2X_HOURLY_DOUBLE/data/snapshots/YYYY-MM-DD.jsonl"
+    "H2X_HOURLY_DOUBLE/data/snapshots/YYYY-MM-DD.jsonl",
+    "H2X_HOURLY_DOUBLE/data/intrahour/YYYY-MM-DD/session_<id>.quotes.jsonl.gz"
   ],
   "acceptance": {
     "duration_seconds": 60,
@@ -58,6 +59,7 @@
     "post_persistence_core_validator_pass": true,
     "live_orders_placed": 0,
     "private_account_access": false,
-    "paper_strategy_active": false
+    "paper_strategy_active": false,
+    "quote_evidence_present": true
   }
 }
