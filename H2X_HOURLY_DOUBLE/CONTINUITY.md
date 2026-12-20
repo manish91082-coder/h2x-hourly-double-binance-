@@ -272,3 +272,18 @@ Run 50530756175 SUCCESS artifact 17327156387; six new tests (95 cumulative), twe
 - The corrected [50590707987](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50590707987) daily audit reads the same reconciled development artifacts. Six fixed horizon/cost scenarios report hourly selections, missing outcomes and 24-hour diagnostic capital. Commit 4149b5a139eae0da41e10153eca04a442fa4124c supersedes the initial workflow revision that exhausted the shared feature generator. Result pending at checkpoint.
 - Verified independent historical ridge logs [50528768266](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50528768266): zero forecast ranked first on MAE and MSE across both horizons and feature sets. Corrected development replay [50360295293](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50360295293): 0/720 hourly hits under each cost scenario, 9.70299 USDT ending capital in each. These runs establish rejection evidence for the tested configurations.
 - Formal public observation ledger exists: 21/720 recorded slots, 5 SUCCESS and 16 MISSED at review. Observer artifacts contain aggregated price/spread summaries; the research print labels and those summaries cannot certify timestamped executable quotes, available size, filter-valid fills or complete daily capital paths. The canonical P4 gate requires independent positive net evidence under realistic execution before a 30-day strategy paper trial. No candidate has cleared it. Highest verified 24h strategy capital remains unestablished; the 10 USDT no-trade benchmark is arithmetic. Any subsequent candidate needs a preregistered comparison on fresh chronological windows with timestamped quotes, quantity, point-in-time filters and fail-closed reconciliation. No live orders or paid services.
+
+
+## CP-0102 — corrected 24-hour audit and paper promotion decision
+[50590707987](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50590707987) completed successfully. The aligned reused development window contains missing selected outcomes in every fixed scenario. From job 156103813227, cost columns are fee per side / spread / slippage in bps.
+
+| Horizon | Costs | Selected | Missing outcomes | Affected hours |
+| --- | --- | ---: | ---: | ---: |
+| 60s | 0/0/0 | 1373 | 194 | 24/24 |
+| 60s | 10/5/5 | 722 | 66 | 23/24 |
+| 60s | 10/10/10 | 524 | 40 | 20/24 |
+| 300s | 0/0/0 | 264 | 33 | 16/24 |
+| 300s | 10/5/5 | 225 | 30 | 19/24 |
+| 300s | 10/10/10 | 194 | 24 | 18/24 |
+
+All six 24-hour diagnostic ending capitals are unknown under fail-closed reconciliation. Complete-case capital cannot enter an H2X-MAF ranking. The financial audit now publishes before predictive dependencies at 65895aaec85dcca89ffdf3602be8691ac821d413. Its [standalone artifact](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50590946793/artifacts/17351443822) was published successfully. H2X hourly and 24-hour reference targets remain unverified. The tested candidate fails promotion and there is no verified 24-hour strategy maximum. The research gate for a strategy paper trial remains blocked on a fresh candidate with positive cost-adjusted independent performance and auditable quote, size and exchange-filter inputs. The existing scheduled market observation can supply instrumentation evidence. No live trades.
