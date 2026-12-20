@@ -63,3 +63,23 @@ class QuoteCampaignReplayTests(unittest.TestCase):
         self.assertEqual(result["hourly_doubling_hits"], 0)
         self.assertEqual(result["modeled_ending_equity_usdt"], "10")
         self.assertFalse(result["execution_verified"])
+
+    def test_clock_offset_excludes_fractional_bins_without_faking_coverage(self):
+        offset = START + timedelta(seconds=7)
+        evidence = {
+            "campaign": "offset-fixture", "shard_sha256": {str(i): "x" for i in range(6)},
+            "all_symbol_sampling_gate_pass": True,
+            "by_symbol": {"PAIR": {"observed_overlapping_handoffs": 5}},
+        }
+        batches = [batch(second, str((second - 7) // 14400), (second - 7) // 5 + 1)
+                   for second in range(7, 86407, 5)]
+        exchange = [{"symbol": "PAIR", "filters": []}]
+        with patch("H2X_HOURLY_DOUBLE.quote_campaign_replay.stitch", return_value=evidence), \
+                patch("H2X_HOURLY_DOUBLE.quote_campaign_replay._read_batches",
+                      return_value=(batches, {"PAIR"}, (START, exchange))):
+            result = evaluate_campaign(Path("."), offset, offset + timedelta(days=1))
+        self.assertTrue(result["candidate_replayed"])
+        self.assertEqual(result["fully_scored_utc_hours"], 23)
+        self.assertEqual(result["modeled_ending_equity_usdt"], "10")
+        self.assertEqual(len(result["non_trading_sub_bin_tails"]), 2)
+        self.assertNotIn("missing_5s_slot_starts_utc", result)
