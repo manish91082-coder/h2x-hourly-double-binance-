@@ -16,10 +16,13 @@ def _risk_stop(equity, day_opening, peak):
 
 
 def replay_session(manifest, quotes, signal_keys, *, opening_equity="10",
-                   day_opening_equity=None, prior_peak_equity=None, hold_ms=5000):
+                   day_opening_equity=None, prior_peak_equity=None, hold_ms=5000, slippage_rate="0"):
     """Replay in receipt order; an unresolved exit makes ending equity unknown."""
     if hold_ms <= 0:
         raise ValueError("holding period must be positive")
+    slippage = Decimal(slippage_rate)
+    if not slippage.is_finite() or not 0 <= slippage < 1:
+        raise ValueError("invalid modeled slippage")
     opening = Decimal(opening_equity)
     day_opening = opening if day_opening_equity is None else Decimal(day_opening_equity)
     peak = opening if prior_peak_equity is None else Decimal(prior_peak_equity)
@@ -72,7 +75,7 @@ def replay_session(manifest, quotes, signal_keys, *, opening_equity="10",
         free_at = rows[entry][1]
         status, close = _round_trip(
             rows, requests, entry, filters[symbol], equity, latency, max_wait, hold,
-            risk_equity=min(opening, equity), decision_quote=rows[index][2],
+            risk_equity=min(opening, equity), decision_quote=rows[index][2], slippage=slippage,
         )
         counts[status] += 1
         if close is None:
@@ -95,6 +98,7 @@ def replay_session(manifest, quotes, signal_keys, *, opening_equity="10",
         "session_id": manifest["session_id"],
         "opening_equity_usdt": str(opening),
         "hold_ms": hold_ms,
+        "modeled_slippage_per_side": str(slippage),
         "modeled_ending_equity_usdt": None if unresolved else str(equity),
         "resolved_trade_count": len(trades),
         "outcomes": dict(sorted(counts.items())),
