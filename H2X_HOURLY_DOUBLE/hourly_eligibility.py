@@ -4,6 +4,7 @@ from H2X_HOURLY_DOUBLE.dataset_join import join
 def eligible(panel,outcomes,start_ms,end_ms):
     if start_ms%3600000 or end_ms-start_ms!=3600000:
         raise ValueError("invalid hour")
+    panel = tuple(panel)
     indexed={(r["symbol"],r["feature_time_ms"],r["outcome"]["horizon_seconds"]):r for r in join(panel,outcomes)}
     seen=set()
     for row in panel:
