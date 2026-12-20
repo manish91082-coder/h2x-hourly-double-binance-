@@ -7,6 +7,10 @@ on:
       - H2X_HOURLY_DOUBLE/tests/test_cost_sensitivity.py
       - H2X_HOURLY_DOUBLE/capital_reconciliation.py
       - H2X_HOURLY_DOUBLE/tests/test_capital_reconciliation.py
+      - H2X_HOURLY_DOUBLE/hourly_eligibility.py
+      - H2X_HOURLY_DOUBLE/dataset_join.py
+      - H2X_HOURLY_DOUBLE/opportunity_audit.py
+      - H2X_HOURLY_DOUBLE/tests/test_hourly_eligibility.py
       - .github/workflows/h2x-cost-tests.yml
 permissions:
   contents: read
@@ -22,3 +26,4 @@ jobs:
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_cost_sensitivity.py -v
 
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_capital_reconciliation.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_hourly_eligibility.py -v
