@@ -1,9 +1,10 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from decimal import Decimal
 from unittest.mock import patch
 
-from H2X_HOURLY_DOUBLE.quote_campaign_replay import _pick_batches, evaluate_campaign
+from H2X_HOURLY_DOUBLE.quote_campaign_replay import _pick_batches, _summarize_replay, evaluate_campaign
 
 
 START = datetime(2026, 12, 20, tzinfo=timezone.utc)
@@ -83,3 +84,17 @@ class QuoteCampaignReplayTests(unittest.TestCase):
         self.assertEqual(result["modeled_ending_equity_usdt"], "10")
         self.assertEqual(len(result["non_trading_sub_bin_tails"]), 2)
         self.assertNotIn("missing_5s_slot_starts_utc", result)
+
+    def test_closed_equity_drawdown_and_no_trade_comparison(self):
+        runs = [{
+            "outcomes": {"MODELED_ROUND_TRIP": 2},
+            "stopped_reason": "DAILY_REALIZED_LOSS",
+            "trades": [{"modeled_equity_usdt": "12"}, {"modeled_equity_usdt": "9"}],
+        }]
+        completed = _summarize_replay(runs, Decimal("9"))
+        self.assertEqual(completed["maximum_closed_equity_drawdown_fraction"], "0.25")
+        self.assertEqual(completed["net_difference_from_no_trade_usdt"], "-1")
+        self.assertEqual(completed["slice_stops_by_reason"], {"DAILY_REALIZED_LOSS": 1})
+        partial = _summarize_replay(runs, None)
+        self.assertIsNone(partial["net_difference_from_no_trade_usdt"])
+        self.assertEqual(partial["closed_equity_statistics_scope"], "resolved_prefix")
