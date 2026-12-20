@@ -186,6 +186,23 @@ jobs:
             fi
             gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "evidence/$shard"
           done
+          python3 - <<'PY'
+          from datetime import datetime, timedelta
+          import json
+          import os
+          from pathlib import Path
+
+          origin = datetime.fromisoformat(os.environ["ROOT_START"])
+          for index in range(6):
+              manifest = json.loads((Path("evidence") / str(index) / "shard.json").read_text())
+              expected_start = origin + timedelta(hours=4 * index)
+              if (manifest["campaign"] != os.environ["CAMPAIGN"]
+                      or str(manifest["shard"]) != str(index)
+                      or datetime.fromisoformat(manifest["start_utc"]) != expected_start
+                      or datetime.fromisoformat(manifest["end_utc"]) != expected_start + timedelta(seconds=15600)
+                      or manifest["expected_polls"] != 3120):
+                  raise SystemExit(f"Unexpected campaign provenance for shard {index}.")
+          PY
           python3 -m H2X_HOURLY_DOUBLE.quote_shard_capture verify evidence \
             --start "$ROOT_START" --end "$WINDOW_END" | tee campaign-coverage.json
       - uses: actions/upload-artifact@v4
@@ -227,3 +244,16 @@ jobs:
           path: campaign-candidate.json
           if-no-files-found: error
           retention-days: 14
+
+      - name: Distinguish complete modeled replay from a saved blocked result
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          result = json.loads(Path("campaign-candidate.json").read_text())
+          required = ("modeled_ending_equity_usdt", "fully_scored_utc_hours", "hourly_doubling_hits")
+          if ("blocked" in result or result["candidate_replayed"] is not True
+                  or any(result.get(key) is None for key in required)):
+              raise SystemExit("Candidate replay incomplete; see persisted candidate report.")
+          PY
