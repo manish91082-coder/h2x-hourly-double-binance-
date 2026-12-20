@@ -133,14 +133,21 @@ def evaluate_campaign(root, start, end):
     if filters[0] > start:
         result["blocked"] = "FILTER_SNAPSHOT_NOT_AVAILABLE_AT_START"
         return result
-    intervals = list(_hour_slices(start, end))
+    intervals = []
+    tails = []
+    step = timedelta(seconds=POLL_SECONDS)
+    for left, right in _hour_slices(start, end):
+        grid_end = left + ((right - left) // step) * step
+        if grid_end > left:
+            intervals.append((left, grid_end))
+        if grid_end < right:
+            tails.append({"start_utc": grid_end.isoformat(), "end_utc": right.isoformat()})
+    result["non_trading_sub_bin_tails"] = tails
     slots = _pick_batches(batches, intervals, symbols)
     del batches
     missing = []
     for (left, right), chosen in zip(intervals, slots):
-        duration = right - left
-        step = timedelta(seconds=POLL_SECONDS)
-        expected = (duration + step - timedelta(microseconds=1)) // step
+        expected = (right - left) // step
         missing.extend((left + slot * step).isoformat() for slot in range(expected) if slot not in chosen)
     if missing:
         result["blocked"] = "MISSING_COMPLETE_IN_BIN_QUOTES"
