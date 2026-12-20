@@ -1,4 +1,13 @@
+import gzip
+import json
 import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from H2X_HOURLY_DOUBLE import intrahour_observer as observer
 
 from H2X_HOURLY_DOUBLE.intrahour_observer import (
     calculate_features,
@@ -26,6 +35,51 @@ def ticker(symbol, volume, price="10"):
 
 
 class IntrahourObserverTests(unittest.TestCase):
+    def test_session_persists_receipt_times_sizes_and_exchange_filters(self):
+        symbol = "BTCUSDT"
+        exchange_rows = [meta(pair, pair.removesuffix("USDT")) for pair in observer.CORE_SYMBOLS]
+        book = {
+            "symbol": symbol, "bidPrice": "10.00", "askPrice": "10.01",
+            "bidQty": "1.000", "askQty": "2.000",
+        }
+        now = 0
+
+        def sleep(seconds):
+            nonlocal now
+            now += seconds
+
+        clock = SimpleNamespace(monotonic=lambda: now, sleep=sleep)
+        with (
+            TemporaryDirectory() as root,
+            patch.object(observer, "time", clock),
+            patch.object(observer, "request_json", side_effect=[
+                {"symbols": exchange_rows}, [ticker(pair, 1_000_000) for pair in observer.CORE_SYMBOLS],
+                {"serverTime": 0}, {"serverTime": 0},
+            ]),
+            patch.object(observer, "_fetch_book_tickers", return_value={symbol: book}),
+            patch.object(observer, "_fetch_symbol_features", side_effect=ValueError("no candles")),
+        ):
+            manifest = observer.run_session(duration_seconds=2, poll_interval_seconds=1, output_root=root)
+            evidence = manifest["quote_evidence"]
+            with gzip.open(Path(evidence["path"]), "rt", encoding="utf-8") as handle:
+                rows = [json.loads(line) for line in handle]
+
+        self.assertEqual(evidence["exchange_info"]["symbols"], exchange_rows)
+        self.assertEqual(evidence["rows"], 2)
+        self.assertEqual(evidence["expected_non_warmup_rows"], 4)
+        self.assertEqual([row["warmup"] for row in rows], [True, False])
+        self.assertEqual([row["poll_index"] for row in rows], [1, 2])
+        self.assertEqual(rows[1]["askQty"], "2.000")
+        self.assertLessEqual(rows[1]["request_started_utc"], rows[1]["received_utc"])
+        self.assertEqual(manifest["orders_placed"], 0)
+
+    def test_quote_evidence_rejects_bad_sizes_and_crossed_quotes(self):
+        now = datetime.now(timezone.utc)
+        book = {"symbol": "BTCUSDT", "bidPrice": "10", "askPrice": "11", "bidQty": "1", "askQty": "1"}
+        for invalid in ({"askQty": "NaN"}, {"bidQty": "0"}, {"bidPrice": "12"}, {"symbol": "ETHUSDT"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                observer._quote_evidence({**book, **invalid}, "BTCUSDT", now, now, 1, warmup=False)
+
     def test_universe_keeps_core_pairs_and_ranks_liquid_usdt_pairs(self):
         symbols = [
             meta("BTCUSDT", "BTC"),
