@@ -1,0 +1,5 @@
+{
+  "request_id": "H2X-CP-0114-BOUNDED-HANDOFF-PILOT",
+  "purpose": "Verify two independently scheduled public standard runners can capture a short overlapping quote window and produce immutable evidence. No formal observation, live orders, trading credentials, recurring schedule, or paid runners.",
+  "requested_at_utc": "2026-12-20T08:42:08.200Z"
+}
