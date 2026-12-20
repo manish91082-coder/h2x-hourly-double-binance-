@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0122  
+**Checkpoint:** H2X-CP-0123  
 **Date:** 20 December 2026  
 **Cycle duration:** 60 minutes  
 **Response language:** Normal Hindi/Hinglish
@@ -408,3 +408,8 @@ All six 24-hour diagnostic ending capitals are unknown under fail-closed reconci
 - Reconciled main at 707ba327a451cef9961167d4287a4512da4c2682 with CP-0121. Kept the running [shard 1 job 50626959792](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50626959792) intact. At 13:19 UTC it remained in acquisition and had no published artifact.
 - Independently exercised the hash-pinned CP-0119 evaluator's input-only selection on shard 0's first four hours, 2026-12-20T08:50:47+00:00–2026-12-20T12:50:47+00:00. Verified shard gzip matched CP-0121. All 2879 complete five-second bins had 30-symbol synchronized in-bin batches and none were missing; the receipt gap gate passed. The fractional UTC tails are excluded by the pinned method. Only quote format and clock provenance were examined; the signal policy and economic replay were not run.
 - Resume point: obtain the successor artifact after its nominal end 2026-12-20 17:10:47Z and upload. Verify campaign/index, gzip SHA-256 and captured filter equality before measuring the overlap beginning at 12:50:47Z and verifying the newly available in-bin grid. The continuation goal remains active while GitHub acquires data. No new schedules, retry, paid spending or live activity. No full 24-hour result, 2x evidence or change to original acceptance criteria.
+
+## CP-0123 — second shard verified; frozen filter equality blocks campaign replay
+- [Shard 1 artifact 17377536775](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50626959792/artifacts/17377536775) was available after collection. Independently decompressed both shards, verified their campaign/index and exact UTC windows, compared compressed SHA-256 against each manifest, and validated quote identities and timestamps. Shard 1 covered 2026-12-20 12:50:47–17:10:47 UTC with 93,600 valid unique rows over 3,120 polls for all 30 symbols, no recorded missed polls. Its quote gzip SHA-256 is `31e15af52349c77f780852bf5bec54b5932d6013b91d955b6ee496debe9185b4`.
+- Actual common receipt range was 1,195.057295 seconds for every symbol (all 30). The symbol list matched. Exchange metadata differed on 29 symbols, exclusively in `MARKET_LOT_SIZE.maxQty`. Matched filters are required by the frozen campaign stitch, so the pair does not qualify as a unified replay input. Raw shard integrity and measured overlap remain valid observations. No full 24-hour evidence or strategy result; the frozen replay was not run and no condition was relaxed.
+- Resume point: preserve the immutable artifacts and healthy campaign. Independently review which filters the frozen strategy consumes and whether a separately preregistered point-in-time treatment is scientifically valid before any new evaluation. Do not retroactively pass this campaign under changed evidence rules. No duplicates, new schedules, paid spend, real orders or Goal/model change.
