@@ -66,3 +66,10 @@ class SequentialQuoteReplayTests(unittest.TestCase):
                                 opening_equity="9.9", day_opening_equity="10", prior_peak_equity="10")
         self.assertEqual(report["stopped_reason"], "DAILY_REALIZED_LOSS")
         self.assertEqual(report["resolved_trade_count"], 0)
+
+    def test_adverse_slippage_does_not_improve_net_trade(self):
+        base = replay_session(self.manifest, self.quotes, [("PAIR", 2)])
+        stressed = replay_session(self.manifest, self.quotes, [("PAIR", 2)], slippage_rate="0.0003")
+        self.assertEqual(stressed["resolved_trade_count"], 1)
+        self.assertLess(Decimal(stressed["modeled_ending_equity_usdt"]),
+                        Decimal(base["modeled_ending_equity_usdt"]))
