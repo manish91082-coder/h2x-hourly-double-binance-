@@ -33,6 +33,9 @@ class QuoteEntryAuditTests(unittest.TestCase):
         ]
         result = audit(manifest, rows)
         self.assertEqual(result["missing_expected_rows"], 1)
+        self.assertEqual(result["receipt_gaps_by_symbol"], {
+            "PAIR": {"rows": 4, "max_gap_ms": 38990.0, "gaps_exceeding_wait_limit": 2},
+        })
         self.assertFalse(result["execution_verified"])
         self.assertEqual(result["outcomes"], {
             "DISPLAYED_ASK_TOO_SMALL": 1, "MODELED_ENTRY_FEASIBLE": 1,
