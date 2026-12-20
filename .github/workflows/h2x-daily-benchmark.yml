@@ -71,56 +71,24 @@ jobs:
           run-id: 50516267612
           github-token: ${{ github.token }}
           path: input/7
-      - run: python -m pip install numpy==2.2.6
-      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_multivariate_baseline.py -v
-      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_relative_strength.py -v
-      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_nonlinear_baseline.py -v
-      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_opportunity_audit.py -v
-      - run: |
-          mkdir -p output
+      - name: Audit hourly financial paths
+        run: |
           python - <<'PY'
           import json
           from pathlib import Path
           from H2X_HOURLY_DOUBLE.daily_reconcile import reconcile
-          report=reconcile("input",1797663600000)
-          print(json.dumps(report))
-          Path("output/daily-audit.json").write_text(json.dumps(report,indent=2))
-          from H2X_HOURLY_DOUBLE.research_labels import labels
-          from H2X_HOURLY_DOUBLE.dataset_join import join, partition
-          from H2X_HOURLY_DOUBLE.predictive_baseline import benchmark
-          from H2X_HOURLY_DOUBLE.relative_strength import enrich
           from H2X_HOURLY_DOUBLE.hourly_eligibility import eligible
-          rows=[]
+          from H2X_HOURLY_DOUBLE.research_labels import labels
+
+          reconcile('input',1797663600000)
           hourly_rows={}
           for p in sorted(Path('input').rglob('manifest.json')):
               m=json.loads(p.read_text())
               panel=json.loads((p.parent/'panel.json').read_text())
               outcomes={s:list(labels(json.loads((p.parent/(s+'-features.json')).read_text()))) for s in m['symbols']}
-              panel=list(enrich(panel))
-              rows.extend(join(panel,outcomes))
               hourly_rows[m['start_ms']]=list(eligible(panel,outcomes,m['start_ms'],m['end_ms']))
-          start=report['start_ms']
-          parts=partition(rows,start+12*3600000,start+18*3600000)
-          result={'partition_counts':{k:len(v) for k,v in parts.items()},'validation':[benchmark(parts['train'],parts['validation'],h) for h in (60,300)],'test':[benchmark(parts['train'],parts['test'],h) for h in (60,300)],'executable_return_verified':False}
-          print(json.dumps(result))
-          Path('output/benchmark.json').write_text(json.dumps(result,indent=2))
-          from H2X_HOURLY_DOUBLE.multivariate_baseline import benchmark as multi
-          result={'validation':[multi(parts['train'],parts['validation'],h) for h in (60,300)],'test':[multi(parts['train'],parts['test'],h) for h in (60,300)],'exploratory_reused_holdout':True}
-          print(json.dumps(result))
-          Path('output/multivariate.json').write_text(json.dumps(result,indent=2))
-          from H2X_HOURLY_DOUBLE.multivariate_baseline import CROSS_FEATURES
-          cross={'validation':[multi(parts['train'],parts['validation'],h,features=CROSS_FEATURES) for h in (60,300)],'test':[multi(parts['train'],parts['test'],h,features=CROSS_FEATURES) for h in (60,300)],'exploratory_reused_holdout':True}
-          print(json.dumps(cross))
-          Path('output/cross-asset.json').write_text(json.dumps(cross,indent=2))
-          from H2X_HOURLY_DOUBLE.nonlinear_baseline import benchmark as nonlinear
-          nl={'validation':[nonlinear(parts['train'],parts['validation'],h) for h in (60,300)],'test':[nonlinear(parts['train'],parts['test'],h) for h in (60,300)],'exploratory_reused_holdout':True}
-          print(json.dumps(nl))
-          Path('output/nonlinear.json').write_text(json.dumps(nl,indent=2))
           from H2X_HOURLY_DOUBLE.opportunity_audit import evaluate
           scenarios=[(0,0,0),(10,5,5),(10,10,10)]
-          opp=[{'partition':k,'horizon':h,'cost_bps':list(c),'result':evaluate(parts[k],h,*c)} for k in ('validation','test') for h in (60,300) for c in scenarios]
-          print(json.dumps({'opportunity_audit':opp,'exploratory_reused_holdout':True}))
-          Path('output/opportunity.json').write_text(json.dumps(opp,indent=2))
           from H2X_HOURLY_DOUBLE.capital_reconciliation import reconcile as reconcile_capital
           hourly_audits=[]
           for h in (60,300):
@@ -145,10 +113,62 @@ jobs:
                       'diagnostic_ending_capital':path['ending_capital'],
                       'executable_return_verified':False,
                   }))
-          Path('output/hourly-opportunity.json').write_text(json.dumps({
+          Path('hourly-opportunity.json').write_text(json.dumps({
               'exploratory_reused_holdout':True,'execution_model':'print_cost_sensitivity',
               'audits':hourly_audits,
           },indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-hourly-opportunity-${{ github.run_id }}
+          path: hourly-opportunity.json
+      - run: python -m pip install numpy==2.2.6
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_multivariate_baseline.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_relative_strength.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_nonlinear_baseline.py -v
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_opportunity_audit.py -v
+      - run: |
+          mkdir -p output
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from H2X_HOURLY_DOUBLE.daily_reconcile import reconcile
+          report=reconcile("input",1797663600000)
+          print(json.dumps(report))
+          Path("output/daily-audit.json").write_text(json.dumps(report,indent=2))
+          from H2X_HOURLY_DOUBLE.research_labels import labels
+          from H2X_HOURLY_DOUBLE.dataset_join import join, partition
+          from H2X_HOURLY_DOUBLE.predictive_baseline import benchmark
+          from H2X_HOURLY_DOUBLE.relative_strength import enrich
+          rows=[]
+          for p in sorted(Path('input').rglob('manifest.json')):
+              m=json.loads(p.read_text())
+              panel=json.loads((p.parent/'panel.json').read_text())
+              outcomes={s:list(labels(json.loads((p.parent/(s+'-features.json')).read_text()))) for s in m['symbols']}
+              panel=enrich(panel)
+              rows.extend(join(panel,outcomes))
+          start=report['start_ms']
+          parts=partition(rows,start+12*3600000,start+18*3600000)
+          result={'partition_counts':{k:len(v) for k,v in parts.items()},'validation':[benchmark(parts['train'],parts['validation'],h) for h in (60,300)],'test':[benchmark(parts['train'],parts['test'],h) for h in (60,300)],'executable_return_verified':False}
+          print(json.dumps(result))
+          Path('output/benchmark.json').write_text(json.dumps(result,indent=2))
+          from H2X_HOURLY_DOUBLE.multivariate_baseline import benchmark as multi
+          result={'validation':[multi(parts['train'],parts['validation'],h) for h in (60,300)],'test':[multi(parts['train'],parts['test'],h) for h in (60,300)],'exploratory_reused_holdout':True}
+          print(json.dumps(result))
+          Path('output/multivariate.json').write_text(json.dumps(result,indent=2))
+          from H2X_HOURLY_DOUBLE.multivariate_baseline import CROSS_FEATURES
+          cross={'validation':[multi(parts['train'],parts['validation'],h,features=CROSS_FEATURES) for h in (60,300)],'test':[multi(parts['train'],parts['test'],h,features=CROSS_FEATURES) for h in (60,300)],'exploratory_reused_holdout':True}
+          print(json.dumps(cross))
+          Path('output/cross-asset.json').write_text(json.dumps(cross,indent=2))
+          from H2X_HOURLY_DOUBLE.nonlinear_baseline import benchmark as nonlinear
+          nl={'validation':[nonlinear(parts['train'],parts['validation'],h) for h in (60,300)],'test':[nonlinear(parts['train'],parts['test'],h) for h in (60,300)],'exploratory_reused_holdout':True}
+          print(json.dumps(nl))
+          Path('output/nonlinear.json').write_text(json.dumps(nl,indent=2))
+          from H2X_HOURLY_DOUBLE.opportunity_audit import evaluate
+          scenarios=[(0,0,0),(10,5,5),(10,10,10)]
+          opp=[{'partition':k,'horizon':h,'cost_bps':list(c),'result':evaluate(parts[k],h,*c)} for k in ('validation','test') for h in (60,300) for c in scenarios]
+          print(json.dumps({'opportunity_audit':opp,'exploratory_reused_holdout':True}))
+          Path('output/opportunity.json').write_text(json.dumps(opp,indent=2))
           PY
       - uses: actions/upload-artifact@v4
         with:
