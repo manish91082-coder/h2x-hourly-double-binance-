@@ -1,6 +1,6 @@
 """Convert verified public quote shards to a fail-closed, causal offline candidate replay."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import timedelta
 from decimal import Decimal
 import gzip
@@ -104,6 +104,33 @@ def _derived_session(campaign, index, start, end, chosen, symbols, filters):
     }, rows
 
 
+def _summarize_replay(runs, ending_equity):
+    peak = REFERENCE_CAPITAL
+    drawdown = Decimal(0)
+    outcomes = Counter()
+    stops = Counter()
+    completed = 0
+    for run in runs:
+        outcomes.update(run["outcomes"])
+        if run["stopped_reason"] is not None:
+            stops[run["stopped_reason"]] += 1
+        for trade in run["trades"]:
+            closed_equity = Decimal(trade["modeled_equity_usdt"])
+            peak = max(peak, closed_equity)
+            drawdown = max(drawdown, (peak - closed_equity) / peak)
+            completed += 1
+    return {
+        "closed_trade_count": completed,
+        "maximum_closed_equity_drawdown_fraction": str(drawdown),
+        "closed_equity_statistics_scope": "full_window" if ending_equity is not None else "resolved_prefix",
+        "net_difference_from_no_trade_usdt": (
+            str(ending_equity - REFERENCE_CAPITAL) if ending_equity is not None else None
+        ),
+        "quote_and_trade_outcomes": dict(sorted(outcomes.items())),
+        "slice_stops_by_reason": dict(sorted(stops.items())),
+    }
+
+
 def evaluate_campaign(root, start, end):
     if end - start != timedelta(days=1):
         raise ValueError("candidate evaluation requires an exact 24-hour window")
@@ -169,7 +196,8 @@ def evaluate_campaign(root, start, end):
                                 hold_ms=60_000, slippage_rate=SLIPPAGE_SENSITIVITY)
         runs.append(replay)
         if replay["modeled_ending_equity_usdt"] is None:
-            result.update(candidate_replayed=True, blocked=replay["stopped_reason"], slices=runs)
+            result.update(candidate_replayed=True, blocked=replay["stopped_reason"], slices=runs,
+                          performance_summary=_summarize_replay(runs, None))
             return result
         equity = Decimal(replay["modeled_ending_equity_usdt"])
         peak = max([peak, *(Decimal(trade["modeled_equity_usdt"]) for trade in replay["trades"])])
@@ -177,7 +205,8 @@ def evaluate_campaign(root, start, end):
             scored_hours += 1
             hits += equity >= 2 * opening
     result.update(candidate_replayed=True, modeled_ending_equity_usdt=str(equity),
-                  hourly_doubling_hits=hits, fully_scored_utc_hours=scored_hours, slices=runs)
+                  hourly_doubling_hits=hits, fully_scored_utc_hours=scored_hours, slices=runs,
+                  performance_summary=_summarize_replay(runs, equity))
     return result
 
 
