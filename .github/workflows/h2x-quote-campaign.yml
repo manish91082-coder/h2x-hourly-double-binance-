@@ -192,3 +192,24 @@ jobs:
           ):
               raise SystemExit("24-hour quote evidence or handoff gate failed; see artifact.")
           PY
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 7d2db92058d46aed4b56a38ab14002a9b59509e2
+          path: frozen-evaluator
+          persist-credentials: false
+      - name: Run the frozen candidate only on verified in-bin quote evidence
+        working-directory: frozen-evaluator
+        env:
+          ROOT_START: ${{ needs.acquire.outputs.root_start }}
+          WINDOW_END: ${{ needs.acquire.outputs.window_end }}
+        run: |
+          set -euo pipefail
+          python3 -m H2X_HOURLY_DOUBLE.quote_campaign_replay "$GITHUB_WORKSPACE/evidence" \
+            --start "$ROOT_START" --end "$WINDOW_END" > "$GITHUB_WORKSPACE/campaign-candidate.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-quote-campaign-${{ needs.acquire.outputs.campaign }}-candidate
+          path: campaign-candidate.json
+          if-no-files-found: error
+          retention-days: 14
