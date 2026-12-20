@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0111  
+**Checkpoint:** H2X-CP-0112  
 **Date:** 20 December 2026  
 **Cycle duration:** 60 minutes  
 **Response language:** Normal Hindi/Hinglish
@@ -345,3 +345,10 @@ All six 24-hour diagnostic ending capitals are unknown under fail-closed reconci
 - Hourly same-thread monitoring was enabled for new finalized scheduled evidence. It checks the exact pinned quote files and manifests, records newly confirmed gaps, and runs the unchanged independent quote audit only after a complete eligible 24-hour window. It emits no duplicate checkpoint or report if evidence has not changed. Push smoke and unfinished sessions do not count as coverage.
 - Latest ledger review: 37/720 recorded slots, six successful and 31 missed, with run 50592197399 still the latest persisted success. The last rolling window ending 2026-12-20 07:39:07.923499Z retains the exact uncovered interval 2026-12-19 07:39:07.923499Z–2026-12-20 06:39:07.923499Z (23 h). Subsequent time is pending fresh finalized evidence, not assigned a final missed status by this checkpoint.
 - The current workflow serializes entire observer jobs. Warm-up, final refresh and publication occur outside their nominal 60-minute quote intervals, so the existing lane cannot ensure adjacent intervals and an hourly cron alone cannot prove uninterrupted coverage. Never bridge those gaps by counting elapsed runner time. Further acquisition work must preserve actual evidence and project isolation. No new return claims, live trades, paper promotion or paid expenditure.
+
+
+## CP-0112 — old ChatGPT tasks paused, verified replay gate in existing CI
+- The H2X Workflow Watch and H2X Autonomous Research ChatGPT tasks were already paused. The hourly H2X quote-coverage ChatGPT monitor was also paused and all three states were read back. The existing public GitHub quote collector remains the research data source; no new schedule was created.
+- Verified-window evaluator c5e1eab3991cdb38c89af81ee4b5c0a31d9215dd independently reads and decompresses the session quote files, checks valid decimal books and poll-grid coverage, fingerprints each quote input, excludes invalid sessions and recomputes actual fixed or rolling coverage. A replay runs only for complete verified input. Boundary probes are clipped to the chosen interval, including later entry and exit quotes. Session probes remain separate and are not a strategy capital series.
+- The existing GitHub observer checks its coverage outputs and conditionally publishes verified full-window replays for qualifying scheduled windows (76897944952dbb19d53ca5ad9daebd59f56f5355). The approved frozen research parameters are unchanged. No additional collector or ChatGPT automation was created.
+- [CI 50602006967](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50602006967) passed. The pinned real scheduled manifest and quote fixture reproduced verified SHA-256 and 3,600 s covered versus 82,800 s missing; neither local nor CI gate launched a complete-window replay. Existing observer workflow's incomplete branch was also exercised locally; the full-coverage trigger remains unobserved with real data. No live orders, paper promotion, or new paid expenditure.
