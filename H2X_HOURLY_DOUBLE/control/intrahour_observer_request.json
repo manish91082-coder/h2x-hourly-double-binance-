@@ -1,6 +1,6 @@
 {
-  "request_id": "H2X-CP-0103-QUOTE-EVIDENCE-SMOKE",
-  "requested_at_utc": "2026-12-20T06:28:26.349Z",
+  "request_id": "H2X-CP-0103-QUOTE-EVIDENCE-SMOKE‑RETRY",
+  "requested_at_utc": "2026-12-20T06:29:25.341Z",
   "purpose": "Bounded public observer smoke for receipt-bounded top-of-book prices, quantities and captured symbol filters. Excluded from formal scheduled observation.",
   "trigger_source": "push",
   "duration_seconds": 60,
