@@ -1,0 +1,105 @@
+name: H2X bounded public quote overlap pilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - H2X_HOURLY_DOUBLE/control/quote_overlap_pilot.json
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      symbols: ${{ steps.plan.outputs.symbols }}
+      start_a: ${{ steps.plan.outputs.start_a }}
+      start_b: ${{ steps.plan.outputs.start_b }}
+      end: ${{ steps.plan.outputs.end }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Freeze public universe and UTC pilot boundaries
+        id: plan
+        run: |
+          set -euo pipefail
+          symbols=$(python3 -m H2X_HOURLY_DOUBLE.quote_shard_capture freeze-universe)
+          echo "symbols=$symbols" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          import os
+
+          start = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(seconds=120)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"start_a={start.isoformat()}", file=output)
+              print(f"start_b={(start + timedelta(seconds=30)).isoformat()}", file=output)
+              print(f"end={(start + timedelta(seconds=105)).isoformat()}", file=output)
+          PY
+
+  capture:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [a, b]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture one bounded public quote shard
+        env:
+          SHARD: ${{ matrix.shard }}
+          SYMBOLS: ${{ needs.prepare.outputs.symbols }}
+          START_A: ${{ needs.prepare.outputs.start_a }}
+          START_B: ${{ needs.prepare.outputs.start_b }}
+        run: |
+          set -euo pipefail
+          start="$START_A"
+          if [[ "$SHARD" == b ]]; then
+            start="$START_B"
+          fi
+          python3 -m H2X_HOURLY_DOUBLE.quote_shard_capture capture "shard-$SHARD" \
+            --campaign "$GITHUB_RUN_ID" --shard "$SHARD" --symbols "$SYMBOLS" --start "$start" --duration 75
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quote-overlap-shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}/
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    needs: [prepare, capture]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: quote-overlap-shard-*
+          path: evidence
+      - name: Verify exact quote receipts and handoff
+        env:
+          START: ${{ needs.prepare.outputs.start_a }}
+          END: ${{ needs.prepare.outputs.end }}
+        run: |
+          set -euo pipefail
+          python3 -m H2X_HOURLY_DOUBLE.quote_shard_capture verify evidence --start "$START" --end "$END" \
+            | tee quote-overlap-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quote-overlap-report
+          path: quote-overlap-report.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Report whether observed overlap and cadence passed
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("quote-overlap-report.json").read_text())
+          if not report["all_symbol_sampling_gate_pass"] or not report["all_symbols_with_overlapping_handoff"]:
+              raise SystemExit("Public quote handoff or sampling failed; see persisted report.")
+          PY
