@@ -60,3 +60,12 @@ class QuoteEntryAuditTests(unittest.TestCase):
         self.assertEqual(diagnostic["outcomes"]["MODELED_ROUND_TRIP"], 1)
         self.assertEqual(diagnostic["profitable_probes"], 1)
         self.assertFalse(diagnostic["capital_path_reconciled"])
+
+        clipped = audit(
+            manifest, rows, hold_ms=500,
+            probe_window=((start + timedelta(milliseconds=1500)).isoformat(),
+                          (start + timedelta(seconds=3, milliseconds=5)).isoformat()),
+        )
+        self.assertEqual(clipped["outcomes"], {"NO_SUBSEQUENT_QUOTE": 1})
+        self.assertEqual(clipped["usable_non_warmup_rows"], 4)
+        self.assertEqual(clipped["standalone_round_trip_probes"]["outcomes"], {})
