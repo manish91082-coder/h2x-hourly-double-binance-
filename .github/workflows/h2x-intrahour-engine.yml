@@ -121,10 +121,42 @@ jobs:
           python -m H2X_HOURLY_DOUBLE.quote_entry_audit "$manifest" "$quotes" --hold-ms 5000 \
             | tee quote-round-trip-audit.json
 
+      - name: Reconcile fixed and rolling 24-hour quote coverage
+        env:
+          SESSION_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mapfile -t manifests < <(find H2X_HOURLY_DOUBLE/data/intrahour -type f -name 'session_*.json' | sort)
+          mapfile -t current < <(printf '%s\n' "${manifests[@]}" | grep "/session_${SESSION_ID}\.json$")
+          if [[ "${#current[@]}" != 1 ]]; then
+            echo "Expected exactly one persisted session manifest"
+            exit 1
+          fi
+          read -r fixed_start rolling_start < <(python - "${current[0]}" <<'PY'
+          from datetime import datetime, timedelta
+          import json
+          from pathlib import Path
+          import sys
+
+          manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          cycle_start = datetime.fromisoformat(manifest["session_start_utc"])
+          cycle_end = datetime.fromisoformat(manifest["paper_cycle"]["cycle_end_utc"])
+          print(cycle_start.replace(hour=0, minute=0, second=0, microsecond=0).isoformat(),
+                (cycle_end - timedelta(days=1)).isoformat())
+          PY
+          )
+          python -m H2X_HOURLY_DOUBLE.forward_quote_coverage "$fixed_start" "${manifests[@]}" \
+            > quote-coverage-fixed.json
+          python -m H2X_HOURLY_DOUBLE.forward_quote_coverage "$rolling_start" "${manifests[@]}" \
+            > quote-coverage-rolling.json
+
       - name: Publish observational quote audit
         uses: actions/upload-artifact@v4
         with:
           name: h2x-quote-round-trip-audit-${{ github.run_id }}
-          path: quote-round-trip-audit.json
+          path: |
+            quote-round-trip-audit.json
+            quote-coverage-fixed.json
+            quote-coverage-rolling.json
           if-no-files-found: error
           retention-days: 30
