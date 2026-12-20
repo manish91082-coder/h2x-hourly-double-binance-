@@ -52,22 +52,30 @@ def _entry_status(quote, filters, equity):
     return "MODELED_ENTRY_FEASIBLE"
 
 
-def _round_trip(rows, requests, entry_index, filters, capital, latency, max_wait, hold):
+def _round_trip(rows, requests, entry_index, filters, capital, latency, max_wait, hold, *, risk_equity=None, decision_quote=None):
     _, entered, entry = rows[entry_index]
-    bid, ask, _, ask_size = _book_prices(entry)
+    entry_bid, entry_ask, _, ask_size = _book_prices(entry)
+    bid, ask = (entry_bid, entry_ask) if decision_quote is None else _book_prices(decision_quote)[:2]
+    if decision_quote is not None and (entry_ask > ask or not _price_allowed(ask, filters)):
+        return "BUY_LIMIT_NOT_MARKETABLE", None
     stop = min(bid, ask * (1 - STOP_DISTANCE))
     loss_per_unit = ask * (1 + FEE) - stop * (1 - FEE)
+    risk_fraction = Decimal(str(DEFAULT_MAX_RISK_FRACTION))
+    risk_cap = (capital if risk_equity is None else risk_equity) * risk_fraction
+    if risk_equity is not None:
+        risk_fraction = risk_cap / capital
     allocation = min(
         Decimal(str(DEFAULT_MAX_POSITION_FRACTION)),
-        Decimal(str(DEFAULT_MAX_RISK_FRACTION)) * ask * (1 + FEE) / loss_per_unit,
+        risk_fraction * ask * (1 + FEE) / loss_per_unit,
     )
     sizing = assess(capital, ask, filters, allocation=allocation, fee=FEE)
     quantity = Decimal(sizing["quantity"])
     if (not sizing["modeled_gate_pass"] or quantity > ask_size
-            or quantity * loss_per_unit > capital * Decimal(str(DEFAULT_MAX_RISK_FRACTION))):
+            or quantity * loss_per_unit > risk_cap):
         return "ROUND_TRIP_SIZE_REJECTED", None
 
-    exit_signal = entered + hold
+    stop_at_entry = decision_quote is not None and entry_bid <= stop
+    exit_signal = entered if stop_at_entry else entered + hold
     # A stop is observable only when the lower bid has been received by the collector.
     for index in range(entry_index + 1, len(rows)):
         _, received, quote = rows[index]
@@ -88,16 +96,10 @@ def _round_trip(rows, requests, entry_index, filters, capital, latency, max_wait
             or ("NOTIONAL" in filters and notional > Decimal(filters["NOTIONAL"]["maxNotional"]))):
         return "EXIT_FILTER_OR_SIZE_REJECTED", None
     pnl = notional * (1 - FEE) - ask * quantity * (1 + FEE)
-    return "MODELED_ROUND_TRIP", pnl
+    return "MODELED_ROUND_TRIP", (pnl, rows[index][1])
 
 
-def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000,
-          hold_ms=None, probe_window=None):
-    if not 0 <= latency_ms < max_wait_ms or (hold_ms is not None and hold_ms <= 0):
-        raise ValueError("invalid latency or wait")
-    capital = Decimal(equity)
-    if not capital.is_finite() or capital <= 0:
-        raise ValueError("invalid equity")
+def _prepare_quotes(manifest, quotes):
     evidence = manifest["quote_evidence"]
     if evidence["schema_version"] != 1 or evidence["timestamp_basis"] != "collector_wall_clock_request_interval":
         raise ValueError("unsupported quote evidence")
@@ -138,6 +140,18 @@ def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000,
     if len(seen) != evidence["rows"] or warmup_rows != evidence["warmup_rows"]:
         raise ValueError("manifest quote counts differ from evidence")
 
+    return evidence, symbols, start, end, filters, timeline, late_rows
+
+
+def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000,
+          hold_ms=None, probe_window=None):
+    if not 0 <= latency_ms < max_wait_ms or (hold_ms is not None and hold_ms <= 0):
+        raise ValueError("invalid latency or wait")
+    capital = Decimal(equity)
+    if not capital.is_finite() or capital <= 0:
+        raise ValueError("invalid equity")
+    evidence, symbols, start, end, filters, timeline, late_rows = _prepare_quotes(manifest, quotes)
+
     if probe_window is not None:
         probe_start, probe_end = map(_timestamp, probe_window)
         if probe_start >= probe_end:
@@ -167,12 +181,12 @@ def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000,
             status = _entry_status(candidate, filters[symbol], capital)
             counts[status] += 1
             if hold is not None and status in {"MODELED_ENTRY_FEASIBLE", "DISPLAYED_ASK_TOO_SMALL"}:
-                exit_status, pnl = _round_trip(
+                exit_status, modeled_close = _round_trip(
                     rows, requests, next_index, filters[symbol], capital, latency, max_wait, hold,
                 )
                 round_trips[exit_status] += 1
-                if pnl is not None:
-                    returns.append(pnl)
+                if modeled_close is not None:
+                    returns.append(modeled_close[0])
     receipt_gaps = {}
     for symbol in sorted(symbols):
         receipts = sorted(row[1] for row in timeline.get(symbol, ()))
