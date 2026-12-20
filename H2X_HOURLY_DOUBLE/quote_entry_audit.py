@@ -165,6 +165,16 @@ def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000, 
                 round_trips[exit_status] += 1
                 if pnl is not None:
                     returns.append(pnl)
+    receipt_gaps = {}
+    for symbol in sorted(symbols):
+        receipts = sorted(row[1] for row in timeline.get(symbol, ()))
+        boundaries = [start, *receipts, end]
+        gaps = [right - left for left, right in zip(boundaries, boundaries[1:])]
+        receipt_gaps[symbol] = {
+            "rows": len(receipts),
+            "max_gap_ms": round(max(gaps).total_seconds() * 1000, 3),
+            "gaps_exceeding_wait_limit": sum(gap > max_wait for gap in gaps),
+        }
     usable = sum(map(len, timeline.values()))
     expected = evidence["expected_non_warmup_rows"]
     report = {
@@ -177,6 +187,7 @@ def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000, 
         "usable_non_warmup_rows": usable,
         "missing_expected_rows": max(0, expected - usable),
         "outside_window_rows": late_rows,
+        "receipt_gaps_by_symbol": receipt_gaps,
         "outcomes": dict(sorted(counts.items())),
         "execution_verified": False,
     }
