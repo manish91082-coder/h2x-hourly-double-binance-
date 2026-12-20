@@ -12,6 +12,7 @@ import sys
 import time
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -310,6 +311,32 @@ def _fetch_book_tickers(symbols: list[str]) -> dict[str, dict[str, Any]]:
     return books
 
 
+def _quote_evidence(
+    book: dict[str, Any], symbol: str, request_started: datetime,
+    received: datetime, poll_index: int, *, warmup: bool,
+) -> dict[str, Any]:
+    if book.get("symbol") != symbol or received < request_started:
+        raise ValueError("invalid quote identity or receipt interval")
+    fields = ("bidPrice", "bidQty", "askPrice", "askQty")
+    raw = {field: book[field] for field in fields}
+    if any(not isinstance(value, str) for value in raw.values()):
+        raise ValueError("quote prices and quantities must be decimal strings")
+    try:
+        bid, bid_qty, ask, ask_qty = (Decimal(raw[field]) for field in fields)
+    except InvalidOperation as exc:
+        raise ValueError("invalid quote decimal") from exc
+    if any(not value.is_finite() or value <= 0 for value in (bid, bid_qty, ask, ask_qty)) or bid > ask:
+        raise ValueError("invalid top-of-book prices or quantities")
+    return {
+        "symbol": symbol,
+        "request_started_utc": request_started.isoformat(),
+        "received_utc": received.isoformat(),
+        "poll_index": poll_index,
+        "warmup": warmup,
+        **raw,
+    }
+
+
 def _empty_book_accumulator() -> dict[str, Any]:
     return {
         "samples": 0,
@@ -400,7 +427,9 @@ def run_session(
     initialization_started = datetime.now(timezone.utc)
     session_id = run_id or (initialization_started.strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8])
 
+    filters_requested_at = datetime.now(timezone.utc)
     exchange_info = request_json("/api/v3/exchangeInfo")
+    filters_received_at = datetime.now(timezone.utc)
     tickers = request_json("/api/v3/ticker/24hr")
     if not isinstance(exchange_info, dict) or not isinstance(tickers, list):
         raise RuntimeError("Binance exchangeInfo/24hr ticker response schema invalid")
@@ -412,6 +441,7 @@ def run_session(
     feature_cache: dict[str, dict[str, Any]] = {}
     data_errors: dict[str, str] = {}
     records: list[dict[str, Any]] = []
+    quote_records: list[dict[str, Any]] = []
     total_book_poll_cycles = 0
     successful_book_poll_cycles = 0
     feature_refreshes = 0
@@ -465,17 +495,30 @@ def run_session(
                 })
             book_acc[symbol] = _empty_book_accumulator()
 
-    # Warm up data and order-book polling before the 60-minute capital clock starts.
-    initial_books = _fetch_book_tickers(symbols)
-    total_book_poll_cycles += 1
-    if initial_books:
-        successful_book_poll_cycles += 1
-    for symbol, book in initial_books.items():
-        if symbol in book_acc:
+    def collect_book_poll(*, warmup: bool) -> None:
+        nonlocal total_book_poll_cycles, successful_book_poll_cycles
+        total_book_poll_cycles += 1
+        request_started = datetime.now(timezone.utc)
+        books = _fetch_book_tickers(symbols)
+        received = datetime.now(timezone.utc)
+        if books:
+            successful_book_poll_cycles += 1
+        for symbol, book in books.items():
+            if symbol not in book_acc:
+                continue
             try:
                 _update_book_accumulator(book_acc[symbol], book)
             except Exception as exc:
                 data_errors[f"{symbol}:book"] = f"{type(exc).__name__}: {exc}"[:300]
+            try:
+                quote_records.append(_quote_evidence(
+                    book, symbol, request_started, received, total_book_poll_cycles, warmup=warmup,
+                ))
+            except (KeyError, ValueError) as exc:
+                data_errors[f"{symbol}:quote_evidence"] = f"{type(exc).__name__}: {exc}"[:300]
+
+    # Warm up data and order-book polling before the 60-minute capital clock starts.
+    collect_book_poll(warmup=True)
 
     last_server_time_ms, last_feature_at = refresh_features()
     session_start = datetime.now(timezone.utc)
@@ -492,17 +535,8 @@ def run_session(
             break
 
         if now >= next_book_poll:
-            total_book_poll_cycles += 1
             try:
-                books = _fetch_book_tickers(symbols)
-                if books:
-                    successful_book_poll_cycles += 1
-                for symbol, book in books.items():
-                    if symbol in book_acc:
-                        try:
-                            _update_book_accumulator(book_acc[symbol], book)
-                        except Exception as exc:
-                            data_errors[f"{symbol}:book"] = f"{type(exc).__name__}: {exc}"[:300]
+                collect_book_poll(warmup=False)
             except Exception as exc:
                 data_errors["book_ticker_batch"] = f"{type(exc).__name__}: {exc}"[:500]
 
@@ -545,6 +579,8 @@ def run_session(
     compressed_path = session_dir / f"session_{session_id}.jsonl.gz"
     manifest_path = session_dir / f"session_{session_id}.json"
     _write_gzip_jsonl(compressed_path, records)
+    quotes_path = session_dir / f"session_{session_id}.quotes.jsonl.gz"
+    _write_gzip_jsonl(quotes_path, quote_records)
 
     record_by_symbol = {
         symbol: next(
@@ -646,6 +682,22 @@ def run_session(
         "feature_refreshes": feature_refreshes,
         "minute_feature_records": len(records),
         "compressed_records_path": str(compressed_path),
+        "quote_evidence": {
+            "schema_version": 1,
+            "source_endpoint": "/api/v3/ticker/bookTicker",
+            "timestamp_basis": "collector_wall_clock_request_interval",
+            "exchange_event_timestamps_available": False,
+            "path": str(quotes_path),
+            "rows": len(quote_records),
+            "warmup_rows": sum(row["warmup"] for row in quote_records),
+            "expected_non_warmup_rows": (expected_book_cycles - 1) * len(symbols),
+            "exchange_info": {
+                "source_endpoint": "/api/v3/exchangeInfo",
+                "request_started_utc": filters_requested_at.isoformat(),
+                "received_utc": filters_received_at.isoformat(),
+                "symbols": [row for row in exchange_info["symbols"] if row["symbol"] in metadata],
+            },
+        },
         "daily_quality_snapshot_path": str(snapshot_path),
         "snapshot_status": snapshot["snapshot_status"],
         "symbols_valid": valid_core_count,
