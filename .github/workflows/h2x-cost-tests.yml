@@ -5,6 +5,8 @@ on:
     paths:
       - H2X_HOURLY_DOUBLE/cost_sensitivity.py
       - H2X_HOURLY_DOUBLE/tests/test_cost_sensitivity.py
+      - H2X_HOURLY_DOUBLE/capital_reconciliation.py
+      - H2X_HOURLY_DOUBLE/tests/test_capital_reconciliation.py
       - .github/workflows/h2x-cost-tests.yml
 permissions:
   contents: read
@@ -18,3 +20,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_cost_sensitivity.py -v
+
+      - run: python -m unittest discover -s H2X_HOURLY_DOUBLE/tests -p test_capital_reconciliation.py -v
