@@ -1,4 +1,4 @@
-"""Coverage gate for fixed 24-hour scheduled quote-evidence windows."""
+"""Coverage gate for fixed and rolling 24-hour scheduled quote-evidence windows."""
 import argparse
 from datetime import timedelta
 import json
@@ -10,8 +10,6 @@ from H2X_HOURLY_DOUBLE.quote_entry_audit import _timestamp
 def coverage(manifests, window_start_utc):
     """Count scheduled collection time using nominal boundaries, with no gap filling."""
     start = _timestamp(window_start_utc)
-    if start.hour or start.minute or start.second or start.microsecond:
-        raise ValueError("fixed daily window must start at UTC midnight")
     end = start + timedelta(days=1)
     hour = timedelta(hours=1)
     intervals = []
