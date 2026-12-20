@@ -26,6 +26,8 @@ def _read_session(path, manifest):
             or result["usable_non_warmup_rows"] != (polls - 1) * symbols
             or result["outside_window_rows"] or result["missing_expected_rows"]):
         raise ValueError("quote rows do not cover the reported polling grid")
+    if any(gaps["gaps_exceeding_wait_limit"] for gaps in result["receipt_gaps_by_symbol"].values()):
+        raise ValueError("in-session receipt gap exceeds the frozen quote wait limit")
     return {
         "manifest": manifest,
         "quotes": quotes,
