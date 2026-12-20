@@ -148,6 +148,7 @@ def evaluate_campaign(root, start, end):
         "modeled_ending_equity_usdt": None,
         "hourly_doubling_hits": None,
         "fully_scored_utc_hours": None,
+        "best_modeled_utc_hour": None,
         "execution_verified": False,
         "formal_ledger_written": False,
     }
@@ -185,6 +186,8 @@ def evaluate_campaign(root, start, end):
     current_date = start.date()
     runs = []
     hits = scored_hours = 0
+    best_hour = None
+    best_multiple = Decimal(0)
     for index, ((left, right), chosen) in enumerate(zip(intervals, slots), 1):
         if left.date() != current_date:
             daily_opening, current_date = equity, left.date()
@@ -204,8 +207,18 @@ def evaluate_campaign(root, start, end):
         if right - left == timedelta(hours=1):
             scored_hours += 1
             hits += equity >= 2 * opening
+            multiple = equity / opening
+            if best_hour is None or multiple > best_multiple:
+                best_multiple = multiple
+                best_hour = {
+                    "start_utc": left.isoformat(), "end_utc": right.isoformat(),
+                    "opening_equity_usdt": str(opening), "ending_equity_usdt": str(equity),
+                    "net_equity_multiple": str(multiple),
+                    "shortfall_to_2x_usdt": str(max(Decimal(0), 2 * opening - equity)),
+                }
     result.update(candidate_replayed=True, modeled_ending_equity_usdt=str(equity),
                   hourly_doubling_hits=hits, fully_scored_utc_hours=scored_hours, slices=runs,
+                  best_modeled_utc_hour=best_hour,
                   performance_summary=_summarize_replay(runs, equity))
     return result
 
