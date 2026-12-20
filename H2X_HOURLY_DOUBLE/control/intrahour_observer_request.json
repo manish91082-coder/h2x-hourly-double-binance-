@@ -1,7 +1,7 @@
 {
-  "request_id": "H2X-CP-0103-QUOTE-EVIDENCE-SMOKE‑RETRY",
-  "requested_at_utc": "2026-12-20T06:29:25.341Z",
-  "purpose": "Bounded public observer smoke for receipt-bounded top-of-book prices, quantities and captured symbol filters. Excluded from formal scheduled observation.",
+  "request_id": "H2X-CP-0106-QUOTE-AUDIT-PIPELINE-SMOKE",
+  "requested_at_utc": "2026-12-20T06:39:35.031Z",
+  "purpose": "Bounded public observation smoke to verify the automatic fixed-parameter quote audit and artifact upload. Excluded from formal scheduled observation.",
   "trigger_source": "push",
   "duration_seconds": 60,
   "poll_interval_seconds": 5,
@@ -60,6 +60,7 @@
     "live_orders_placed": 0,
     "private_account_access": false,
     "paper_strategy_active": false,
-    "quote_evidence_present": true
+    "quote_evidence_present": true,
+    "quote_round_trip_audit_artifact_present": true
   }
 }
