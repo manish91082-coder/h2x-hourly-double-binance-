@@ -1,0 +1,6 @@
+{
+  "request_id": "H2X-CP-0114-24H-QUOTE-CAMPAIGN",
+  "requested_at_utc": "2026-12-20T08:48:31.940Z",
+  "purpose": "One-shot public standard-runner capture only: six bounded overlapping quote shards and exact 24-hour evidence verification. No new recurring schedule, paid runner, credentials, formal ledger writes or trades.",
+  "verified_pilot_run": 50603245177
+}
