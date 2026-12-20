@@ -56,3 +56,4 @@ jobs:
           python -m H2X_HOURLY_DOUBLE.quote_entry_audit
           H2X_HOURLY_DOUBLE/data/intrahour/2026-12-20/session_50591348037.json
           H2X_HOURLY_DOUBLE/data/intrahour/2026-12-20/session_50591348037.quotes.jsonl.gz
+          --hold-ms 5000
