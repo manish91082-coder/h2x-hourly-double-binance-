@@ -52,23 +52,26 @@ def _entry_status(quote, filters, equity):
     return "MODELED_ENTRY_FEASIBLE"
 
 
-def _round_trip(rows, requests, entry_index, filters, capital, latency, max_wait, hold, *, risk_equity=None, decision_quote=None):
+def _round_trip(rows, requests, entry_index, filters, capital, latency, max_wait, hold, *, risk_equity=None, decision_quote=None,
+                slippage=Decimal(0)):
     _, entered, entry = rows[entry_index]
     entry_bid, entry_ask, _, ask_size = _book_prices(entry)
     bid, ask = (entry_bid, entry_ask) if decision_quote is None else _book_prices(decision_quote)[:2]
     if decision_quote is not None and (entry_ask > ask or not _price_allowed(ask, filters)):
         return "BUY_LIMIT_NOT_MARKETABLE", None
     stop = min(bid, ask * (1 - STOP_DISTANCE))
-    loss_per_unit = ask * (1 + FEE) - stop * (1 - FEE)
+    entry_factor = (1 + FEE) * (1 + slippage)
+    exit_factor = (1 - FEE) * (1 - slippage)
+    loss_per_unit = ask * entry_factor - stop * exit_factor
     risk_fraction = Decimal(str(DEFAULT_MAX_RISK_FRACTION))
     risk_cap = (capital if risk_equity is None else risk_equity) * risk_fraction
     if risk_equity is not None:
         risk_fraction = risk_cap / capital
     allocation = min(
         Decimal(str(DEFAULT_MAX_POSITION_FRACTION)),
-        risk_fraction * ask * (1 + FEE) / loss_per_unit,
+        risk_fraction * ask * entry_factor / loss_per_unit,
     )
-    sizing = assess(capital, ask, filters, allocation=allocation, fee=FEE)
+    sizing = assess(capital, ask, filters, allocation=allocation, fee=entry_factor - 1)
     quantity = Decimal(sizing["quantity"])
     if (not sizing["modeled_gate_pass"] or quantity > ask_size
             or quantity * loss_per_unit > risk_cap):
@@ -95,7 +98,7 @@ def _round_trip(rows, requests, entry_index, filters, capital, latency, max_wait
             or any(notional < Decimal(limit["minNotional"]) for limit in limits)
             or ("NOTIONAL" in filters and notional > Decimal(filters["NOTIONAL"]["maxNotional"]))):
         return "EXIT_FILTER_OR_SIZE_REJECTED", None
-    pnl = notional * (1 - FEE) - ask * quantity * (1 + FEE)
+    pnl = notional * exit_factor - ask * quantity * entry_factor
     return "MODELED_ROUND_TRIP", (pnl, rows[index][1])
 
 
