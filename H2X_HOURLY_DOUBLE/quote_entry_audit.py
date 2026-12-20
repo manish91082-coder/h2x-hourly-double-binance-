@@ -91,7 +91,8 @@ def _round_trip(rows, requests, entry_index, filters, capital, latency, max_wait
     return "MODELED_ROUND_TRIP", pnl
 
 
-def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000, hold_ms=None):
+def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000,
+          hold_ms=None, probe_window=None):
     if not 0 <= latency_ms < max_wait_ms or (hold_ms is not None and hold_ms <= 0):
         raise ValueError("invalid latency or wait")
     capital = Decimal(equity)
@@ -137,6 +138,11 @@ def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000, 
     if len(seen) != evidence["rows"] or warmup_rows != evidence["warmup_rows"]:
         raise ValueError("manifest quote counts differ from evidence")
 
+    if probe_window is not None:
+        probe_start, probe_end = map(_timestamp, probe_window)
+        if probe_start >= probe_end:
+            raise ValueError("invalid probe window")
+
     latency = timedelta(milliseconds=latency_ms)
     max_wait = timedelta(milliseconds=max_wait_ms)
     counts = Counter()
@@ -144,6 +150,8 @@ def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000, 
     returns = []
     hold = timedelta(milliseconds=hold_ms) if hold_ms is not None else None
     for symbol, rows in timeline.items():
+        if probe_window is not None:
+            rows = [row for row in rows if probe_start <= row[0] <= row[1] < probe_end]
         rows.sort(key=lambda row: (row[0], row[2]["poll_index"]))
         requests = [row[0] for row in rows]
         for index, (_, signal_available, _) in enumerate(rows):
