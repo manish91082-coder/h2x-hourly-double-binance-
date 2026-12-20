@@ -195,7 +195,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: 7d2db92058d46aed4b56a38ab14002a9b59509e2
+          ref: d778fada3c6d298c5746db265c53136c7718cd53
           path: frozen-evaluator
           persist-credentials: false
       - name: Run the frozen candidate only on verified in-bin quote evidence
