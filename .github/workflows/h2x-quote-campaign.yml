@@ -1,0 +1,194 @@
+name: H2X one-shot overlapping public quote campaign
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - H2X_HOURLY_DOUBLE/control/quote_campaign_request.json
+  workflow_dispatch:
+    inputs:
+      campaign:
+        required: true
+        type: string
+      root_start:
+        required: true
+        type: string
+      shard:
+        required: true
+        type: string
+      symbols:
+        required: true
+        type: string
+      revision:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 280
+    permissions:
+      actions: write
+      contents: read
+    concurrency:
+      group: h2x-quote-campaign-${{ inputs.campaign || github.run_id }}-${{ inputs.shard || '0' }}
+      cancel-in-progress: false
+    outputs:
+      campaign: ${{ steps.plan.outputs.campaign }}
+      shard: ${{ steps.plan.outputs.shard }}
+      root_start: ${{ steps.plan.outputs.root_start }}
+      window_end: ${{ steps.plan.outputs.window_end }}
+      revision: ${{ steps.plan.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - name: Resolve bounded quote shard and handoff
+        id: plan
+        env:
+          CAMPAIGN_INPUT: ${{ inputs.campaign }}
+          ROOT_INPUT: ${{ inputs.root_start }}
+          SHARD_INPUT: ${{ inputs.shard }}
+          SYMBOLS_INPUT: ${{ inputs.symbols }}
+          REVISION_INPUT: ${{ inputs.revision }}
+        run: |
+          python3 - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          import json
+          import os
+          import re
+
+          from H2X_HOURLY_DOUBLE.quote_shard_capture import freeze_universe
+
+          now = datetime.now(timezone.utc)
+          if os.environ["GITHUB_EVENT_NAME"] == "push":
+              campaign = os.environ["GITHUB_RUN_ID"]
+              root = now.replace(microsecond=0) + timedelta(minutes=2)
+              shard = 0
+              symbols = freeze_universe()
+              revision = os.environ["GITHUB_SHA"]
+          else:
+              campaign = os.environ["CAMPAIGN_INPUT"]
+              root = datetime.fromisoformat(os.environ["ROOT_INPUT"])
+              shard = int(os.environ["SHARD_INPUT"])
+              symbols = json.loads(os.environ["SYMBOLS_INPUT"])
+              revision = os.environ["REVISION_INPUT"]
+
+          if (not re.fullmatch(r"[0-9]{1,20}", campaign) or not 0 <= shard < 6
+                  or root.utcoffset() != timedelta(0) or not re.fullmatch(r"[0-9a-f]{40}", revision)
+                  or not isinstance(symbols, list) or not 1 <= len(symbols) <= 30
+                  or not all(isinstance(symbol, str) and re.fullmatch(r"[A-Z0-9]+USDT", symbol) for symbol in symbols)
+                  or len(set(symbols)) != len(symbols)):
+              raise SystemExit("Invalid campaign handoff inputs")
+          start = root + timedelta(hours=4 * shard)
+          if not now - timedelta(minutes=20) <= start <= now + timedelta(minutes=20):
+              raise SystemExit("Shard start is outside the permissible handoff window")
+
+          settings = {
+              "campaign": campaign, "root_start": root.isoformat(), "shard": shard,
+              "symbols": json.dumps(symbols, separators=(",", ":")), "revision": revision,
+              "start": start.isoformat(), "handoff_at": int((start + timedelta(hours=3, minutes=55)).timestamp()),
+              "window_end": (root + timedelta(hours=24)).isoformat(),
+          }
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              for key, value in settings.items():
+                  print(f"{key}={value}", file=output)
+          PY
+
+      - name: Collect public quotes and dispatch one overlapping successor
+        env:
+          CAMPAIGN: ${{ steps.plan.outputs.campaign }}
+          ROOT_START: ${{ steps.plan.outputs.root_start }}
+          SHARD: ${{ steps.plan.outputs.shard }}
+          SYMBOLS: ${{ steps.plan.outputs.symbols }}
+          REVISION: ${{ steps.plan.outputs.revision }}
+          START: ${{ steps.plan.outputs.start }}
+          HANDOFF_AT: ${{ steps.plan.outputs.handoff_at }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if (( SHARD == 5 )); then
+            env -u GH_TOKEN python3 -m H2X_HOURLY_DOUBLE.quote_shard_capture capture shard \
+              --campaign "$CAMPAIGN" --shard "$SHARD" --symbols "$SYMBOLS" --start "$START" --duration 15600
+            exit
+          fi
+
+          env -u GH_TOKEN python3 -m H2X_HOURLY_DOUBLE.quote_shard_capture capture shard \
+            --campaign "$CAMPAIGN" --shard "$SHARD" --symbols "$SYMBOLS" --start "$START" --duration 15600 &
+          collector=$!
+          trap 'kill "$collector" 2>/dev/null || true' EXIT
+          while (( $(date +%s) < HANDOFF_AT )); do
+            if ! kill -0 "$collector" 2>/dev/null; then
+              wait "$collector"
+              echo "Collector stopped before handoff." >&2
+              exit 1
+            fi
+            sleep 15
+          done
+          next=$((SHARD + 1))
+          # One dispatch only. An ambiguous failure stays visible rather than risking duplicate shards.
+          gh workflow run h2x-quote-campaign.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f campaign="$CAMPAIGN" -f root_start="$ROOT_START" -f shard="$next" \
+            -f symbols="$SYMBOLS" -f revision="$REVISION"
+          wait "$collector"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-quote-campaign-${{ steps.plan.outputs.campaign }}-shard-${{ steps.plan.outputs.shard }}
+          path: shard/
+          if-no-files-found: error
+          retention-days: 14
+
+  verify:
+    if: needs.acquire.outputs.shard == '5'
+    needs: acquire
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.acquire.outputs.revision }}
+          persist-credentials: false
+      - name: Verify six persisted shards over the exact 24-hour window
+        env:
+          CAMPAIGN: ${{ needs.acquire.outputs.campaign }}
+          ROOT_START: ${{ needs.acquire.outputs.root_start }}
+          WINDOW_END: ${{ needs.acquire.outputs.window_end }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for shard in 0 1 2 3 4 5; do
+            name="h2x-quote-campaign-$CAMPAIGN-shard-$shard"
+            run=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/artifacts" -f name="$name" \
+              --jq '[.artifacts[] | select(.expired == false) | .workflow_run.id] | if length == 1 then .[0] else empty end')
+            if [[ -z "$run" ]]; then
+              echo "Expected exactly one retained artifact for $name" >&2
+              exit 1
+            fi
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "evidence/$shard"
+          done
+          python3 -m H2X_HOURLY_DOUBLE.quote_shard_capture verify evidence \
+            --start "$ROOT_START" --end "$WINDOW_END" | tee campaign-coverage.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: h2x-quote-campaign-${{ needs.acquire.outputs.campaign }}-coverage
+          path: campaign-coverage.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Enforce measured 24-hour sampling and all five handoffs
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("campaign-coverage.json").read_text())
+          if not report["all_symbol_sampling_gate_pass"] or any(
+              row["observed_overlapping_handoffs"] != 5 for row in report["by_symbol"].values()
+          ):
+              raise SystemExit("24-hour quote evidence or handoff gate failed; see artifact.")
+          PY
