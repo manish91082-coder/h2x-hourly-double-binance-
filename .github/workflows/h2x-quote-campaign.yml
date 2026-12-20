@@ -132,10 +132,12 @@ jobs:
           done
           next=$((SHARD + 1))
           # One dispatch only. An ambiguous failure stays visible rather than risking duplicate shards.
+          handoff_exit=0
           gh workflow run h2x-quote-campaign.yml --repo "$GITHUB_REPOSITORY" --ref main \
             -f campaign="$CAMPAIGN" -f root_start="$ROOT_START" -f shard="$next" \
-            -f symbols="$SYMBOLS" -f revision="$REVISION"
+            -f symbols="$SYMBOLS" -f revision="$REVISION" || handoff_exit=$?
           wait "$collector"
+          printf '{"next_shard": %s, "dispatch_exit_code": %s}\n' "$next" "$handoff_exit" > shard/handoff.json
 
       - uses: actions/upload-artifact@v4
         with:
@@ -143,6 +145,18 @@ jobs:
           path: shard/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Check the handoff after persisting the quote shard
+        if: steps.plan.outputs.shard != '5'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          result = json.loads(Path("shard/handoff.json").read_text())
+          if result["dispatch_exit_code"] != 0:
+              raise SystemExit("Successor dispatch failed or was ambiguous. Shard retained; do not retry without checking.")
+          PY
 
   verify:
     if: needs.acquire.outputs.shard == '5'
