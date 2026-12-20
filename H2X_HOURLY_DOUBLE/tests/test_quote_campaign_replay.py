@@ -64,6 +64,10 @@ class QuoteCampaignReplayTests(unittest.TestCase):
         self.assertEqual(result["hourly_doubling_hits"], 0)
         self.assertEqual(result["modeled_ending_equity_usdt"], "10")
         self.assertFalse(result["execution_verified"])
+        best = result["best_modeled_utc_hour"]
+        self.assertEqual(best["start_utc"], START.isoformat())
+        self.assertEqual(best["net_equity_multiple"], "1")
+        self.assertEqual(best["shortfall_to_2x_usdt"], "10")
 
     def test_clock_offset_excludes_fractional_bins_without_faking_coverage(self):
         offset = START + timedelta(seconds=7)
