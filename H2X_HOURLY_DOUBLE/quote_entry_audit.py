@@ -8,7 +8,12 @@ import gzip
 import json
 from pathlib import Path
 
+from H2X_HOURLY_DOUBLE.intrahour_cycle import DEFAULT_MAX_POSITION_FRACTION, DEFAULT_MAX_RISK_FRACTION
 from H2X_HOURLY_DOUBLE.quantity_feasibility import assess
+
+
+FEE = Decimal("0.001")
+STOP_DISTANCE = Decimal("0.0025")
 
 
 def _timestamp(value):
@@ -18,17 +23,26 @@ def _timestamp(value):
     return timestamp
 
 
-def _entry_status(quote, filters, equity):
+def _book_prices(quote):
     bid, ask, bid_size, ask_size = (
         Decimal(quote[field]) for field in ("bidPrice", "askPrice", "bidQty", "askQty")
     )
     if any(not value.is_finite() or value <= 0 for value in (bid, ask, bid_size, ask_size)) or bid > ask:
         raise ValueError("invalid top-of-book evidence")
+    return bid, ask, bid_size, ask_size
+
+
+def _price_allowed(price, filters):
     price_filter = filters["PRICE_FILTER"]
     low, high, tick = (Decimal(price_filter[field]) for field in ("minPrice", "maxPrice", "tickSize"))
     if any(not value.is_finite() or value < 0 for value in (low, high, tick)):
         raise ValueError("invalid price filter")
-    if (low and ask < low) or (high and ask > high) or (tick and ask % tick):
+    return not ((low and price < low) or (high and price > high) or (tick and price % tick))
+
+
+def _entry_status(quote, filters, equity):
+    _, ask, _, ask_size = _book_prices(quote)
+    if not _price_allowed(ask, filters):
         return "PRICE_FILTER"
     sizing = assess(equity, ask, filters)
     if not sizing["modeled_gate_pass"]:
@@ -38,8 +52,47 @@ def _entry_status(quote, filters, equity):
     return "MODELED_ENTRY_FEASIBLE"
 
 
-def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000):
-    if not 0 <= latency_ms < max_wait_ms:
+def _round_trip(rows, requests, entry_index, filters, capital, latency, max_wait, hold):
+    _, entered, entry = rows[entry_index]
+    bid, ask, _, ask_size = _book_prices(entry)
+    stop = min(bid, ask * (1 - STOP_DISTANCE))
+    loss_per_unit = ask * (1 + FEE) - stop * (1 - FEE)
+    allocation = min(
+        Decimal(str(DEFAULT_MAX_POSITION_FRACTION)),
+        Decimal(str(DEFAULT_MAX_RISK_FRACTION)) * ask * (1 + FEE) / loss_per_unit,
+    )
+    sizing = assess(capital, ask, filters, allocation=allocation, fee=FEE)
+    quantity = Decimal(sizing["quantity"])
+    if (not sizing["modeled_gate_pass"] or quantity > ask_size
+            or quantity * loss_per_unit > capital * Decimal(str(DEFAULT_MAX_RISK_FRACTION))):
+        return "ROUND_TRIP_SIZE_REJECTED", None
+
+    exit_signal = entered + hold
+    # A stop is observable only when the lower bid has been received by the collector.
+    for index in range(entry_index + 1, len(rows)):
+        _, received, quote = rows[index]
+        if received >= exit_signal:
+            break
+        if _book_prices(quote)[0] <= stop:
+            exit_signal = received
+            break
+    index = bisect_left(requests, exit_signal + latency, lo=entry_index + 1)
+    if index == len(rows) or rows[index][1] > exit_signal + max_wait:
+        return "EXIT_QUOTE_UNAVAILABLE", None
+
+    exit_bid, _, bid_size, _ = _book_prices(rows[index][2])
+    notional = exit_bid * quantity
+    limits = [filters[name] for name in ("MIN_NOTIONAL", "NOTIONAL") if name in filters]
+    if (quantity > bid_size or not _price_allowed(exit_bid, filters)
+            or any(notional < Decimal(limit["minNotional"]) for limit in limits)
+            or ("NOTIONAL" in filters and notional > Decimal(filters["NOTIONAL"]["maxNotional"]))):
+        return "EXIT_FILTER_OR_SIZE_REJECTED", None
+    pnl = notional * (1 - FEE) - ask * quantity * (1 + FEE)
+    return "MODELED_ROUND_TRIP", pnl
+
+
+def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000, hold_ms=None):
+    if not 0 <= latency_ms < max_wait_ms or (hold_ms is not None and hold_ms <= 0):
         raise ValueError("invalid latency or wait")
     capital = Decimal(equity)
     if not capital.is_finite() or capital <= 0:
@@ -87,6 +140,9 @@ def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000):
     latency = timedelta(milliseconds=latency_ms)
     max_wait = timedelta(milliseconds=max_wait_ms)
     counts = Counter()
+    round_trips = Counter()
+    returns = []
+    hold = timedelta(milliseconds=hold_ms) if hold_ms is not None else None
     for symbol, rows in timeline.items():
         rows.sort(key=lambda row: (row[0], row[2]["poll_index"]))
         requests = [row[0] for row in rows]
@@ -100,10 +156,18 @@ def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000):
             if received > signal_available + max_wait:
                 counts["QUOTE_TIMEOUT"] += 1
                 continue
-            counts[_entry_status(candidate, filters[symbol], capital)] += 1
+            status = _entry_status(candidate, filters[symbol], capital)
+            counts[status] += 1
+            if hold is not None and status in {"MODELED_ENTRY_FEASIBLE", "DISPLAYED_ASK_TOO_SMALL"}:
+                exit_status, pnl = _round_trip(
+                    rows, requests, next_index, filters[symbol], capital, latency, max_wait, hold,
+                )
+                round_trips[exit_status] += 1
+                if pnl is not None:
+                    returns.append(pnl)
     usable = sum(map(len, timeline.values()))
     expected = evidence["expected_non_warmup_rows"]
-    return {
+    report = {
         "session_id": manifest["session_id"],
         "trigger_source": manifest["trigger_source"],
         "reference_equity_usdt": str(capital),
@@ -116,16 +180,29 @@ def audit(manifest, quotes, *, equity="10", latency_ms=250, max_wait_ms=10_000):
         "outcomes": dict(sorted(counts.items())),
         "execution_verified": False,
     }
+    if hold is not None:
+        report["standalone_round_trip_probes"] = {
+            "hold_ms": hold_ms,
+            "stop_distance": str(STOP_DISTANCE),
+            "fee_rate_per_side": str(FEE),
+            "outcomes": dict(sorted(round_trips.items())),
+            "profitable_probes": sum(value > 0 for value in returns),
+            "min_pnl_usdt": str(min(returns)) if returns else None,
+            "max_pnl_usdt": str(max(returns)) if returns else None,
+            "capital_path_reconciled": False,
+        }
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("quotes", type=Path)
+    parser.add_argument("--hold-ms", type=int, help="Optional standalone round-trip probe holding time")
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     with gzip.open(args.quotes, "rt", encoding="utf-8") as handle:
-        report = audit(manifest, (json.loads(line) for line in handle))
+        report = audit(manifest, (json.loads(line) for line in handle), hold_ms=args.hold_ms)
     print(json.dumps(report, indent=2, sort_keys=True))
 
 
