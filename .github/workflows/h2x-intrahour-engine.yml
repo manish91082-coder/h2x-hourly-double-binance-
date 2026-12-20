@@ -105,3 +105,26 @@ jobs:
           snapshot_file="$(find H2X_HOURLY_DOUBLE/data/snapshots -maxdepth 1 -type f -name '*.jsonl' | sort | tail -n1)"
           test -n "$snapshot_file"
           python H2X_HOURLY_DOUBLE/validate_market_snapshot.py --path "$snapshot_file"
+
+      - name: Audit persisted quotes with fixed research parameters
+        env:
+          SESSION_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mapfile -t manifests < <(find H2X_HOURLY_DOUBLE/data/intrahour -type f -name "session_${SESSION_ID}.json")
+          if [[ "${#manifests[@]}" != 1 ]]; then
+            echo "Expected exactly one persisted session manifest"
+            exit 1
+          fi
+          manifest="${manifests[0]}"
+          quotes="${manifest%.json}.quotes.jsonl.gz"
+          python -m H2X_HOURLY_DOUBLE.quote_entry_audit "$manifest" "$quotes" --hold-ms 5000 \
+            | tee quote-round-trip-audit.json
+
+      - name: Publish observational quote audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: h2x-quote-round-trip-audit-${{ github.run_id }}
+          path: quote-round-trip-audit.json
+          if-no-files-found: error
+          retention-days: 30
