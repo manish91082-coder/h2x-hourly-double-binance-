@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0110  
+**Checkpoint:** H2X-CP-0111  
 **Date:** 20 December 2026  
 **Cycle duration:** 60 minutes  
 **Response language:** Normal Hindi/Hinglish
@@ -338,3 +338,10 @@ All six 24-hour diagnostic ending capitals are unknown under fail-closed reconci
 - The verified scheduled CP-0109 run provides one of 24 required hours for its evaluated daily windows. The ledger still shows 37/720 recorded slots, including six successes and 31 misses. The five other successful sessions have no persisted quote evidence.
 - Corrected developmental replay had 0/720 hourly hits in both cost scenarios. On the independent historical print-label holdout, the zero baseline outperformed each frozen ridge candidate. In the separate scheduled quote diagnostic, 0/1,428 completed modeled probes were profitable and the worst modeled loss exceeded the planned 0.025 USDT reference. The probes overlap and must not be treated as independent returns or aggregated into a strategy capital path.
 - P4 remains unmet under RESEARCH_PLAN.md. P5's 30-day strategy paper trial has not started. Any new candidate needs a fresh chronological holdout and a causal, non-overlapping, liquidity- and fee-aware equity reconciliation with positive independent net performance. A complete 24-hour strategy capital path is required before H2X-MAF can rank a verified result. Existing observational scheduling remains configured. No live trading or new paid expenditure.
+
+
+## CP-0111 — hourly coverage monitoring and per-session coverage reports
+- Existing scheduled observer now publishes fixed UTC and trailing 24-hour coverage JSON alongside the quote-probe audit, in the same public standard-runner job (workflow commit ed0044d3d1480233582d35aa8eac681499beb9c3). No extra GitHub Actions schedule or runner was added. The exact Bash step passed locally against the CP-0109 persisted manifest and independently reproduced 3,600 s covered and 82,800 s uncovered in both windows. [Deterministic CI 50600804002](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50600804002) passed; first scheduled coverage artifact from this revision is pending.
+- Hourly same-thread monitoring was enabled for new finalized scheduled evidence. It checks the exact pinned quote files and manifests, records newly confirmed gaps, and runs the unchanged independent quote audit only after a complete eligible 24-hour window. It emits no duplicate checkpoint or report if evidence has not changed. Push smoke and unfinished sessions do not count as coverage.
+- Latest ledger review: 37/720 recorded slots, six successful and 31 missed, with run 50592197399 still the latest persisted success. The last rolling window ending 2026-12-20 07:39:07.923499Z retains the exact uncovered interval 2026-12-19 07:39:07.923499Z–2026-12-20 06:39:07.923499Z (23 h). Subsequent time is pending fresh finalized evidence, not assigned a final missed status by this checkpoint.
+- The current workflow serializes entire observer jobs. Warm-up, final refresh and publication occur outside their nominal 60-minute quote intervals, so the existing lane cannot ensure adjacent intervals and an hourly cron alone cannot prove uninterrupted coverage. Never bridge those gaps by counting elapsed runner time. Further acquisition work must preserve actual evidence and project isolation. No new return claims, live trades, paper promotion or paid expenditure.
