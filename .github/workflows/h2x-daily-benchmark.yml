@@ -96,7 +96,7 @@ jobs:
               m=json.loads(p.read_text())
               panel=json.loads((p.parent/'panel.json').read_text())
               outcomes={s:list(labels(json.loads((p.parent/(s+'-features.json')).read_text()))) for s in m['symbols']}
-              panel=enrich(panel)
+              panel=list(enrich(panel))
               rows.extend(join(panel,outcomes))
               hourly_rows[m['start_ms']]=list(eligible(panel,outcomes,m['start_ms'],m['end_ms']))
           start=report['start_ms']
