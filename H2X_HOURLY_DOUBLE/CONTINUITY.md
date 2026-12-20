@@ -1,6 +1,6 @@
 # H2X Mission Continuity Anchor
 
-**Checkpoint:** H2X-CP-0118  
+**Checkpoint:** H2X-CP-0119  
 **Date:** 20 December 2026  
 **Cycle duration:** 60 minutes  
 **Response language:** Normal Hindi/Hinglish
@@ -390,3 +390,7 @@ All six 24-hour diagnostic ending capitals are unknown under fail-closed reconci
 ## CP-0118 — preserve evidence if a successor dispatch fails
 - Acquisition wrapper 5ad6534426e2f2a5b1991e86d2a05f4aa37b7694 now waits for the collector and uploads its shard and exact handoff status before failing the job on a failed or ambiguous successor dispatch. It dispatches only once; do not retry an ambiguous request until GitHub confirms no successor exists. A collector failure still fails closed. Local YAML and shell-step integration using stubbed successful and failed dispatch verified one dispatch, retention of the completed shard and correct final exit status.
 - The in-flight first shard of [50603841236](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50603841236) still uses its launch revision. This change can apply to later dispatches on main and does not change or restart shard 0. At the last poll shard 0 was collecting and no artifacts or handoff were available. No market result, changes to frozen candidate, live trades, additional paid spend or recurring schedules.
+
+## CP-0119 — explicit modeled hourly 2x comparison
+- Completed replays now report the strongest full UTC hour by net equity multiple, the exact UTC bounds and opening/ending equity, and its remaining USDT shortfall to 2x. Ties keep the earliest hour. Partial edge slices are excluded; an unresolved replay leaves the comparison unset. A single observed best hour is a descriptive statistic, not a future performance bound.
+- The pinned evaluator 75ddda11466934b1f69858dbbb83c5a527c923ab keeps entry, fee, sizing, stop, execution and evidence rules unchanged. The synthetic flat control produced 1.00x and a 10 USDT shortfall as expected. [CI 50617883079](https://github.com/manish91082-coder/h2x-hourly-double-binance-/actions/runs/50617883079) passed. The first campaign run remained in acquisition at the last check, with no new independent market result. No live trades, new recurring schedules or paid spending.
