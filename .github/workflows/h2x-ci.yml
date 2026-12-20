@@ -57,3 +57,22 @@ jobs:
           H2X_HOURLY_DOUBLE/data/intrahour/2026-12-20/session_50591348037.json
           H2X_HOURLY_DOUBLE/data/intrahour/2026-12-20/session_50591348037.quotes.jsonl.gz
           --hold-ms 5000
+
+      - name: Verify scheduled quote bytes and reject an incomplete 24-hour replay
+        run: |
+          python -m H2X_HOURLY_DOUBLE.verified_quote_window \
+            2026-12-19T07:39:07.923499Z \
+            H2X_HOURLY_DOUBLE/data/intrahour/2026-12-20/session_50592197399.json > quote-window.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("quote-window.json").read_text())
+          assert report["verified_quote_evidence"]["50592197399"]["sha256"] == (
+              "745bf5b59b42427f57afd97daab5cdd52e001577afab90abfb27b76e8b5bb629"
+          )
+          assert report["coverage"]["covered_seconds"] == 3600
+          assert report["coverage"]["missing_seconds"] == 82800
+          assert not report["complete_window_replay_run"]
+          print("Verified 1 hour of quote input; full-window replay stayed gated.")
+          PY
