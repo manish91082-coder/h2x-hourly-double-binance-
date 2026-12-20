@@ -9,6 +9,7 @@ on:
       - 'H2X_HOURLY_DOUBLE/tests/test_relative_strength.py'
       - 'H2X_HOURLY_DOUBLE/nonlinear_baseline.py'
       - 'H2X_HOURLY_DOUBLE/tests/test_nonlinear_baseline.py'
+      - 'H2X_HOURLY_DOUBLE/hourly_eligibility.py'
       - 'H2X_HOURLY_DOUBLE/opportunity_audit.py'
       - 'H2X_HOURLY_DOUBLE/tests/test_opportunity_audit.py'
       - 'H2X_HOURLY_DOUBLE/cost_sensitivity.py'
@@ -88,12 +89,16 @@ jobs:
           from H2X_HOURLY_DOUBLE.dataset_join import join, partition
           from H2X_HOURLY_DOUBLE.predictive_baseline import benchmark
           from H2X_HOURLY_DOUBLE.relative_strength import enrich
+          from H2X_HOURLY_DOUBLE.hourly_eligibility import eligible
           rows=[]
+          hourly_rows={}
           for p in sorted(Path('input').rglob('manifest.json')):
               m=json.loads(p.read_text())
               panel=json.loads((p.parent/'panel.json').read_text())
               outcomes={s:list(labels(json.loads((p.parent/(s+'-features.json')).read_text()))) for s in m['symbols']}
-              rows.extend(join(enrich(panel),outcomes))
+              panel=enrich(panel)
+              rows.extend(join(panel,outcomes))
+              hourly_rows[m['start_ms']]=list(eligible(panel,outcomes,m['start_ms'],m['end_ms']))
           start=report['start_ms']
           parts=partition(rows,start+12*3600000,start+18*3600000)
           result={'partition_counts':{k:len(v) for k,v in parts.items()},'validation':[benchmark(parts['train'],parts['validation'],h) for h in (60,300)],'test':[benchmark(parts['train'],parts['test'],h) for h in (60,300)],'executable_return_verified':False}
@@ -116,6 +121,34 @@ jobs:
           opp=[{'partition':k,'horizon':h,'cost_bps':list(c),'result':evaluate(parts[k],h,*c)} for k in ('validation','test') for h in (60,300) for c in scenarios]
           print(json.dumps({'opportunity_audit':opp,'exploratory_reused_holdout':True}))
           Path('output/opportunity.json').write_text(json.dumps(opp,indent=2))
+          from H2X_HOURLY_DOUBLE.capital_reconciliation import reconcile as reconcile_capital
+          hourly_audits=[]
+          for h in (60,300):
+              for c in scenarios:
+                  hours=[]
+                  for t, candidates in sorted(hourly_rows.items()):
+                      outcome=evaluate(candidates,h,*c)
+                      complete=outcome['full_path_verified']
+                      hours.append({
+                          'start_ms':t,'end_ms':t+3600000,
+                          'factor':1+outcome['complete_case_diagnostic']['net_return'] if complete else None,
+                          **outcome,
+                      })
+                  path=reconcile_capital(hours)
+                  row={'horizon':h,'cost_bps':list(c),'hours':hours,'capital_path':path}
+                  hourly_audits.append(row)
+                  print(json.dumps({
+                      'horizon':h,'cost_bps':list(c),
+                      'selected':sum(hour['selected'] for hour in hours),
+                      'missing_selected':sum(hour['missing_selected_outcomes'] for hour in hours),
+                      'hours_with_missing_selected':sum(not hour['full_path_verified'] for hour in hours),
+                      'diagnostic_ending_capital':path['ending_capital'],
+                      'executable_return_verified':False,
+                  }))
+          Path('output/hourly-opportunity.json').write_text(json.dumps({
+              'exploratory_reused_holdout':True,'execution_model':'print_cost_sensitivity',
+              'audits':hourly_audits,
+          },indent=2))
           PY
       - uses: actions/upload-artifact@v4
         with:
