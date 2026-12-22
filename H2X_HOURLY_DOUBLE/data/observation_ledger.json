@@ -3,9 +3,9 @@
   "formal_window_end_exclusive_utc": "2027-01-17T18:00:00Z",
   "formal_window_start_utc": "2026-12-18T18:00:00Z",
   "formal_window_status": "IN_PROGRESS",
-  "last_processed_run_id": "51116592668",
+  "last_processed_run_id": "51183380221",
   "last_processed_snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-22.jsonl",
-  "last_update_utc": "2026-12-22T17:59:25.296268+00:00",
+  "last_update_utc": "2026-12-22T23:12:55.172487+00:00",
   "late_or_out_of_order_attempts": [],
   "post_window_attempts": [],
   "prestart_attempts": [],
@@ -626,15 +626,54 @@
       "status": "SUCCESS",
       "symbols_valid": 4,
       "workflow_run_id": "51116592668"
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-22T17:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-22T18:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-22T19:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-22T20:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-22T21:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "collected_at_utc": "2026-12-22T23:12:54.638604+00:00",
+      "cycle_start_utc": "2026-12-22T22:12:51.863142+00:00",
+      "slot_utc": "2026-12-22T22:00:00Z",
+      "snapshot_status": "DATA_VALID",
+      "status": "SUCCESS",
+      "symbols_valid": 4,
+      "workflow_run_id": "51183380221"
     }
   ],
   "summary": {
     "failed_slots": 0,
-    "missed_slots": 80,
+    "missed_slots": 85,
     "partial_slots": 0,
-    "recorded_slots": 95,
-    "remaining_slots": 625,
-    "success_slots": 15
+    "recorded_slots": 101,
+    "remaining_slots": 619,
+    "success_slots": 16
   },
   "target_days": 30,
   "target_slots": 720,
