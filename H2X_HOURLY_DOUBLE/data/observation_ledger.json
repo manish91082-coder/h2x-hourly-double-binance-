@@ -3,9 +3,9 @@
   "formal_window_end_exclusive_utc": "2027-01-17T18:00:00Z",
   "formal_window_start_utc": "2026-12-18T18:00:00Z",
   "formal_window_status": "IN_PROGRESS",
-  "last_processed_run_id": "52117117601",
+  "last_processed_run_id": "52156042345",
   "last_processed_snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-27.jsonl",
-  "last_update_utc": "2026-12-27T14:42:30.507410+00:00",
+  "last_update_utc": "2026-12-27T19:58:29.334886+00:00",
   "late_or_out_of_order_attempts": [],
   "post_window_attempts": [],
   "prestart_attempts": [],
@@ -1385,15 +1385,48 @@
       "status": "SUCCESS",
       "symbols_valid": 4,
       "workflow_run_id": "52117117601"
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-27T14:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-27T15:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-27T16:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-27T17:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "collected_at_utc": "2026-12-27T19:58:28.825722+00:00",
+      "cycle_start_utc": "2026-12-27T18:58:26.669585+00:00",
+      "slot_utc": "2026-12-27T18:00:00Z",
+      "snapshot_status": "DATA_VALID",
+      "status": "SUCCESS",
+      "symbols_valid": 4,
+      "workflow_run_id": "52156042345"
     }
   ],
   "summary": {
     "failed_slots": 0,
-    "missed_slots": 178,
+    "missed_slots": 182,
     "partial_slots": 0,
-    "recorded_slots": 212,
-    "remaining_slots": 508,
-    "success_slots": 34
+    "recorded_slots": 217,
+    "remaining_slots": 503,
+    "success_slots": 35
   },
   "target_days": 30,
   "target_slots": 720,
