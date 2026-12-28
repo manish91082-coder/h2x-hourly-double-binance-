@@ -3,9 +3,9 @@
   "formal_window_end_exclusive_utc": "2027-01-17T18:00:00Z",
   "formal_window_start_utc": "2026-12-18T18:00:00Z",
   "formal_window_status": "IN_PROGRESS",
-  "last_processed_run_id": "52213289829",
+  "last_processed_run_id": "52289694547",
   "last_processed_snapshot_path": "H2X_HOURLY_DOUBLE/data/snapshots/2026-12-28.jsonl",
-  "last_update_utc": "2026-12-28T03:58:19.800181+00:00",
+  "last_update_utc": "2026-12-28T12:56:00.991279+00:00",
   "late_or_out_of_order_attempts": [],
   "post_window_attempts": [],
   "prestart_attempts": [],
@@ -1472,15 +1472,72 @@
       "status": "SUCCESS",
       "symbols_valid": 4,
       "workflow_run_id": "52213289829"
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-28T03:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-28T04:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-28T05:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-28T06:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-28T07:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-28T08:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-28T09:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "reason": "No persisted scheduled snapshot for expected UTC hour",
+      "slot_utc": "2026-12-28T10:00:00Z",
+      "status": "MISSED",
+      "workflow_run_id": null
+    },
+    {
+      "collected_at_utc": "2026-12-28T12:56:00.478028+00:00",
+      "cycle_start_utc": "2026-12-28T11:55:57.196959+00:00",
+      "slot_utc": "2026-12-28T11:00:00Z",
+      "snapshot_status": "DATA_VALID",
+      "status": "SUCCESS",
+      "symbols_valid": 4,
+      "workflow_run_id": "52289694547"
     }
   ],
   "summary": {
     "failed_slots": 0,
-    "missed_slots": 188,
+    "missed_slots": 196,
     "partial_slots": 0,
-    "recorded_slots": 225,
-    "remaining_slots": 495,
-    "success_slots": 37
+    "recorded_slots": 234,
+    "remaining_slots": 486,
+    "success_slots": 38
   },
   "target_days": 30,
   "target_slots": 720,
